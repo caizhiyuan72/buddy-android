@@ -287,13 +287,16 @@ final class Models {
             levels = agentEfforts(s.backend);
             if (levels.isEmpty() && "codex".equals(key(s.backend))) {
                 // An API-only Codex connection can work before Codex reports its model list.
-                levels = split("low,medium,high,xhigh");
+                levels = split("low,medium,high,xhigh,max");
             }
             org.json.JSONObject m = p.modelInfo(Providers.model(ref));
             org.json.JSONArray e = m == null ? null : m.optJSONArray("efforts");
             if (e != null && e.length() > 0) {
                 java.util.Set<String> has = new java.util.HashSet<>();
                 for (int j = 0; j < e.length(); j++) has.add(e.optString(j));
+                if ("codex".equals(key(s.backend)) && has.contains("max") && !levels.contains("max")) {
+                    levels.add("max");
+                }
                 levels.retainAll(has);
             }
         } else {
