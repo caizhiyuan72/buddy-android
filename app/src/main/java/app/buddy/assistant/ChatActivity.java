@@ -4236,7 +4236,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             live = on;
             paintLast();
             paintHead();
-            if (!userToggled) setOpen(on);
+            if (!userToggled) setOpen(on && Prefs.autoExpandToolCalls(ChatActivity.this));
         }
 
         void finish() {

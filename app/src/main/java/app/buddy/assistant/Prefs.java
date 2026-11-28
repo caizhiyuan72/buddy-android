@@ -403,6 +403,14 @@ final class Prefs {
         sp(c).edit().putString("tap_action", action).apply();
     }
 
+    static boolean autoExpandToolCalls(Context c) {
+        return sp(c).getBoolean("auto_expand_tool_calls", false);
+    }
+
+    static void setAutoExpandToolCalls(Context c, boolean on) {
+        sp(c).edit().putBoolean("auto_expand_tool_calls", on).apply();
+    }
+
     /** The chat panel: "full" (the screen, clear of the edge gestures) or "compact" (smaller, more room at the edges). */
     static String panelSize(Context c) {
         return sp(c).getString("panel_size", "full");

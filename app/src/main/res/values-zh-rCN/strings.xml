@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Every text Buddy shows, in Simplified Chinese (zh-CN). English source: res/values/strings.xml. -->
 <resources>
+    <string name="setup_auto_expand_tool_calls">自动展开工具调用</string>
+    <string name="setup_auto_expand_tool_calls_info">Buddy 工作时自动展开工具调用详情。关闭后，点击工具调用次数即可展开。</string>
     <string name="service_label">Buddy 助手</string>
     <string name="service_description">显示 Buddy 聊天气泡，并让在本机 Buddy 中运行的、你所选的智能体（Claude Code、Codex、OpenCode、Antigravity、Grok、Copilot 或 Pi）替你读取屏幕、点按、输入和滚动。除了智能体自身发送给其 AI 服务（Anthropic、OpenAI、Google、xAI、GitHub 或你所用 OpenCode 或 Pi 模型的提供商）的内容外，任何数据都不会离开手机。</string>
 

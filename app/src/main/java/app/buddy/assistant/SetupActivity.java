@@ -1270,6 +1270,10 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
     /** Bubble and chat: the bubble itself, what a tap on it does, the panel's size. */
     private void bubbleSection() {
         LinearLayout ex = card();
+        ex.addView(switchRow(this, getString(R.string.setup_auto_expand_tool_calls),
+                getString(R.string.setup_auto_expand_tool_calls_info),
+                Prefs.autoExpandToolCalls(this), on -> Prefs.setAutoExpandToolCalls(this, on)), full());
+        ex.addView(divider(), lineParams());
         ex.addView(switchRow(this, getString(R.string.setup_chat_bubble), getString(R.string.setup_chat_bubble_info),
                 Prefs.bubbleEnabled(this), on -> {
             Prefs.setBubbleEnabled(this, on);

@@ -3847,7 +3847,7 @@ final class Bubble implements ChatHub.Listener {
             live = on;
             if (lastMark != null) mark(lastMark, on);
             mark(headMark, on);
-            if (!userToggled) setOpen(on);
+            if (!userToggled) setOpen(on && Prefs.autoExpandToolCalls(svc));
         }
 
         void finish() {
