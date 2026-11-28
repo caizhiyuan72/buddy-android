@@ -285,6 +285,10 @@ final class Models {
         if (p != null) {
             // a service's model: what the agent accepts at all, less what the service says the model lacks
             levels = agentEfforts(s.backend);
+            if (levels.isEmpty() && "codex".equals(key(s.backend))) {
+                // An API-only Codex connection can work before Codex reports its model list.
+                levels = split("low,medium,high,xhigh");
+            }
             org.json.JSONObject m = p.modelInfo(Providers.model(ref));
             org.json.JSONArray e = m == null ? null : m.optJSONArray("efforts");
             if (e != null && e.length() > 0) {
