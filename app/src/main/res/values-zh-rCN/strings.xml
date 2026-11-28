@@ -4,7 +4,7 @@
     <string name="setup_auto_expand_tool_calls">自动展开工具调用</string>
     <string name="setup_auto_expand_tool_calls_info">Buddy 工作时自动展开工具调用详情。关闭后，点击工具调用次数即可展开。</string>
     <string name="service_label">Buddy 助手</string>
-    <string name="service_description">显示 Buddy 聊天气泡，并让在本机 Buddy 中运行的、你所选的智能体（Claude Code、Codex、OpenCode、Antigravity、Grok、Copilot 或 Pi）替你读取屏幕、点按、输入和滚动。除了智能体自身发送给其 AI 服务（Anthropic、OpenAI、Google、xAI、GitHub 或你所用 OpenCode 或 Pi 模型的提供商）的内容外，任何数据都不会离开手机。</string>
+    <string name="service_description">让在本机 Buddy 中运行的、你所选的智能体（Claude Code、Codex、OpenCode、Antigravity、Grok、Copilot 或 Pi）替你读取屏幕、点按、输入和滚动。除了智能体自身发送给其 AI 服务（Anthropic、OpenAI、Google、xAI、GitHub 或你所用 OpenCode 或 Pi 模型的提供商）的内容外，任何数据都不会离开手机。</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -25,7 +25,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">认识一下 Buddy</string>
-    <string name="onboarding_welcome_text">一个能替你操作手机的聊天气泡。</string>
+    <string name="onboarding_welcome_text">一个能替你操作手机的聊天助手。</string>
     <string name="onboarding_welcome_ask_title">像聊天一样提要求</string>
     <!-- Two example requests a user could type. Translate them naturally and use your language's quotation marks. -->
     <string name="onboarding_welcome_ask_text">“回复小王说我要迟到了”、“把牛奶加入购物车”。</string>
@@ -62,7 +62,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">让 Buddy 能看、能点</string>
     <string name="onboarding_access_done">无障碍服务已开启。</string>
-    <string name="onboarding_access_text">Buddy 的无障碍服务用于显示气泡，并且只在你让它做事时，才允许智能体读取屏幕、点按和输入。</string>
+    <string name="onboarding_access_text">Buddy 的无障碍服务只在你让它做事时，才允许智能体读取屏幕、点按和输入。</string>
     <!-- %1$s = the agent's name (Claude Code or Codex); %2$s = the company it sends to (Anthropic or OpenAI). -->
     <string name="onboarding_access_privacy">除了 %1$s 为回复你而发送给 %2$s 的内容外，任何数据都不会离开手机。发送、发布、购买和删除之前，总会先请你确认。</string>
     <!-- Same as onboarding_access_privacy, when both Claude Code and Codex are set up. -->
@@ -165,7 +165,7 @@
     <!-- Home screen: the chat list. -->
     <!-- Floating button that starts a chat, and the title of the sheet that picks its agent. Keep short. -->
     <string name="main_new_chat">新对话</string>
-    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:8765). -->
+    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:18765). -->
     <string name="main_status_ready">就绪 · %1$s</string>
     <!-- Small lowercase mono status while setup isn't finished: %1$d steps done out of %2$d. -->
     <string name="main_status_setup">设置 %1$d/%2$d</string>
@@ -849,7 +849,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Buddy 如何使用无障碍功能</string>
-    <string name="ui_a11y_what">Buddy 使用 Android 的无障碍服务在其他应用中完成你的要求：它会读取屏幕上的内容，并替你点按、输入和滚动。它还会显示悬浮气泡。</string>
+    <string name="ui_a11y_what">Buddy 使用 Android 的无障碍服务在其他应用中完成你的要求：它会读取屏幕上的内容，并替你点按、输入和滚动。</string>
     <string name="ui_a11y_data">任务运行期间，屏幕内容（可能包含消息、姓名或地址等个人信息）会被发送到你所选智能体的 AI 服务（Claude Code 对应 Anthropic，Codex 对应 OpenAI，Antigravity 对应 Google，Grok 对应 xAI，Copilot 对应 GitHub，OpenCode 和 Pi 则对应你所用模型的提供商），仅用于执行你的请求。</string>
     <string name="ui_a11y_no_servers">Buddy 没有自己的服务器。它不会收集、出售或分享这些数据，也不会将其用于广告。</string>
     <string name="ui_a11y_asks">在执行任何发送、发布、购买或删除操作之前，Buddy 都会先请你确认。你可以随时在 Android 的无障碍设置中关闭此服务。</string>
@@ -877,8 +877,8 @@
     <string name="service_paused_toast">已暂停。你可以使用手机，之后点按气泡旁的“已暂停”即可继续。</string>
     <!-- Note in the chat when the user resumes the agent. -->
     <string name="service_resumed_note">已继续</string>
-    <string name="service_autopaused_touch">你触碰了屏幕，已暂停。点按气泡旁的“已暂停”即可继续。</string>
-    <string name="service_autopaused_call">因来电或通话，已暂停。点按气泡旁的“已暂停”即可继续。</string>
+    <string name="service_autopaused_touch">你触碰了屏幕，已暂停。</string>
+    <string name="service_autopaused_call">因来电或通话，已暂停。</string>
 
     <!-- Voice input and output -->
     <!-- 🎙 = the mic button. -->
@@ -1160,7 +1160,7 @@
     <!-- %1$s = name of the next unfinished setup step, e.g. "Install Claude Code". -->
     <string name="setup_next_step">下一步：%1$s</string>
     <string name="setup_step_a11y_title">开启 Buddy 无障碍服务</string>
-    <string name="setup_step_a11y_body">用于显示气泡，并让 Buddy 替你读取屏幕、点按和输入。</string>
+    <string name="setup_step_a11y_body">让 Buddy 替你读取屏幕、点按和输入。</string>
     <!-- Second paragraph of the accessibility step on Android 13+. "Restricted setting", "App info" and "Allow restricted settings" are Android's own labels: use the wording Android uses in your language. ⋮ is the three-dot menu icon. -->
     <string name="setup_step_a11y_restricted">开关呈灰色（“受限制的设置”）？对于通过文件安装的应用，Android 会阻止此操作。请点按“应用信息”，然后点按右上角的 ⋮ →“允许受限制的设置”，再重试。</string>
     <!-- Button: opens Android's accessibility settings. -->
@@ -1199,9 +1199,9 @@
     <string name="setup_allow">允许</string>
     <!-- Name of the last setup step: try Buddy out. -->
     <string name="setup_step_try_title">试一试</string>
-    <string name="setup_step_try_done">Buddy 已回复你。随时点按气泡，提出更多要求。</string>
+    <string name="setup_step_try_done">Buddy 已回复，你可以在应用中继续对话。</string>
     <!-- "open Messenger" is an example of what to say to Buddy: translate it. -->
-    <string name="setup_step_try_body">点按屏幕边缘的气泡，说出类似“打开微信”的请求，或者在这里开始对话。</string>
+    <string name="setup_step_try_body">在这里开始对话，请 Buddy 帮你操作手机。</string>
     <string name="setup_step_try_wait">请先完成上面的步骤。</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">开启无障碍服务</string>
@@ -1221,7 +1221,7 @@
     <string name="setup_face">Buddy 的形象</string>
     <string name="setup_face_buddy">原版</string>
     <string name="setup_face_picture">你的图片</string>
-    <string name="setup_face_note">背景透明的 PNG 或 WebP 效果最好。它会显示在气泡上和 Buddy 的回复旁边。</string>
+    <string name="setup_face_note">背景透明的 PNG 或 WebP 效果最好。</string>
     <string name="setup_face_change">选择其他图片</string>
     <string name="setup_face_unreadable">无法读取这张图片。请试试 PNG 或 WebP。</string>
     <!-- Read by TalkBack: the swatch that opens the custom colour sheet. -->
@@ -1268,7 +1268,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">在你自己的会话中使用手机工具</string>
-    <string name="setup_phone_tools_info">Buddy 的手机工具是这部手机上的一个标准 MCP 服务器。在手机上的终端（例如 Termux）中运行一次此命令，该智能体就能在每个会话中使用手机工具，即使不通过气泡也可以。</string>
+    <string name="setup_phone_tools_info">Buddy 的手机工具是这部手机上的一个标准 MCP 服务器。在手机上的终端（例如 Termux）中运行一次此命令，该智能体就能在每个会话中使用手机工具。</string>
     <!-- Button. -->
     <string name="setup_copy_command">复制命令</string>
     <string name="setup_command_copied">已复制。请粘贴到你的终端中。</string>
@@ -2307,7 +2307,7 @@
     <string name="tools_sms_codes_info">除非开启此项，消息中的一次性验证码和 PIN 会显示为 [code hidden]</string>
     <string name="hub_tool_call_log">正在读取通话记录</string>
     <string name="hub_tool_sms_list">正在读取短信</string>
-    <string name="setup_face_too_big">该动画超过 16 MB，气泡会将其显示为静态图片。</string>
+    <string name="setup_face_too_big">该动画超过 16 MB，将以静态图片显示。</string>
     <string name="background_older">更新前的助手仍在运行，因此后台对话可能仍可使用。要启动新的助手，Buddy 需要一次无线调试：点按“立即启动”。</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2954,4 +2954,7 @@
     <string name="prefs_surface_slate">蓝灰</string>
     <string name="agy_usage_five_label">5 小时剩余</string>
     <string name="agy_usage_week_label">每周剩余</string>
+    <string name="chat_option_on">已开启</string>
+    <string name="chat_option_off">已关闭</string>
+    <string name="chat_attachment_queued">带附件的消息已排队，将在下一轮发送。</string>
 </resources>

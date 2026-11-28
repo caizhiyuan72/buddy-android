@@ -28,7 +28,7 @@ import static app.buddy.assistant.Ui.*;
 
 /**
  * Settings: a menu (the setup card, then one row per page) and, with the extra "page", one of its pages: agents and
- * models, bubble and chat, voice, safety and approvals, background and automation, tools and connections,
+ * models, chat, safety and approvals, background and automation, tools and connections,
  * appearance, backup and about. One long screen of everything had become hard to find anything on.
  */
 public class SetupActivity extends Screen implements Account.Listener, RemoteSession.Listener, SshServer.Listener,
@@ -180,7 +180,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         }).start();
     }
 
-    /** The bubble, and these settings, show the face just picked. */
+    /** Refresh the preview after a face is picked. */
     private void faceChanged() {
         BuddyService svc = BuddyService.get();
         if (svc != null) svc.applyFace();
@@ -216,10 +216,6 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             case "bubble":
                 bubbleSection();
                 break;
-            case "voice":
-                voiceSection();
-                readAloudSection();
-                break;
             case "safety":
                 safetySection();
                 break;
@@ -247,7 +243,6 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         return new Object[][]{
                 {"agents", R.drawable.ms_auto_awesome, R.string.settings_agents, R.string.settings_agents_sub},
                 {"bubble", R.drawable.ms_chat_bubble, R.string.settings_bubble, R.string.settings_bubble_sub},
-                {"voice", R.drawable.ms_mic, R.string.setup_voice, R.string.settings_voice_sub},
                 {"safety", R.drawable.ms_shield_person, R.string.settings_safety, R.string.settings_safety_sub},
                 {"background", R.drawable.ms_layers, R.string.settings_background, R.string.settings_background_sub},
                 {"tools", R.drawable.ms_terminal, R.string.settings_tools, R.string.settings_tools_sub},
@@ -457,7 +452,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             }
         }), fp);
         ap.addView(fr, topGap(10));
-        ap.addView(text(this, getString(R.string.setup_face_note) + " " + getString(R.string.setup_face_gif), 13, MUTED),
+        ap.addView(text(this, getString(R.string.setup_face_note), 13, MUTED),
                 topGap(8));
         if (own) {
             TextView change = text(this, getString(R.string.setup_face_change), 14, ACCENT_TEXT);
@@ -465,7 +460,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             change.setOnClickListener(v -> pickFace());
             ap.addView(change, topGap(6));
         }
-        if (own && Face.animated(this)) { // how an animated picture plays on the bubble (issue #68)
+        if (own && Face.animated(this)) {
             ap.addView(fieldLabel(getString(R.string.setup_face_anim), null), topGap(14));
             ap.addView(segmented(this, new String[][]{{"loop", getString(R.string.setup_face_anim_loop)},
                     {"once", getString(R.string.setup_face_anim_once)}, {"off", getString(R.string.setup_face_anim_off)}},
@@ -985,137 +980,6 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         addCard(tn);
     }
 
-    /** Voice: how Buddy listens and speaks, its languages, the assistant gesture, live voice. */
-    private void voiceSection() {
-        LinearLayout vc = card();
-        vc.setPaddingRelative(dp(this, 16), dp(this, 14), dp(this, 16), dp(this, 16));
-        vc.addView(fieldLabel(getString(R.string.setup_voice_input), null));
-        String engine = Prefs.voiceEngine(this);
-        // Claude's dictation needs Claude Code signed in, ChatGPT's voice needs Codex: otherwise greyed out
-        java.util.Set<String> noVoice = new java.util.HashSet<>();
-        if (!SetupState.planSignedIn(this, "claude")) noVoice.add("claude");
-        if (!SetupState.planSignedIn(this, "codex")) noVoice.add("chatgpt");
-        vc.addView(segmented(this, new String[][]{{"phone", getString(R.string.setup_voice_phone)}, {"claude", "Claude"},
-                        {"chatgpt", "ChatGPT"}},
-                engine, false, v -> {
-                    Prefs.setVoiceEngine(this, v);
-                    render();
-                }, noVoice, this::needSignIn), topGap(8));
-        String engineNote = getString("claude".equals(engine) ? R.string.setup_voice_input_claude
-                : "chatgpt".equals(engine) ? R.string.setup_voice_input_chatgpt : R.string.setup_voice_input_phone);
-        vc.addView(text(this, engineNote, 13, MUTED), topGap(8));
-        // when listening ends: the engine waits for quiet, which noise around never gives (#60)
-        vc.addView(fieldLabel(getString(R.string.setup_voice_pause), null), topGap(16));
-        vc.addView(segmented(this, new String[][]{{"0", getString(R.string.setup_voice_auto)},
-                        {"1000", getString(R.string.rules_seconds, 1)}, {"2000", getString(R.string.rules_seconds, 2)},
-                        {"3000", getString(R.string.rules_seconds, 3)}},
-                String.valueOf(Prefs.voicePauseMs(this)), false, v -> {
-                    Prefs.setVoicePauseMs(this, Long.parseLong(v));
-                    render();
-                }), topGap(8));
-        vc.addView(text(this, getString(R.string.setup_voice_pause_info), 13, MUTED), topGap(8));
-        vc.addView(fieldLabel(getString(R.string.setup_voice_max), null), topGap(16));
-        vc.addView(segmented(this, new String[][]{{"0", getString(R.string.setup_voice_no_limit)},
-                        {"60000", getString(R.string.rules_minutes, 1)}, {"120000", getString(R.string.rules_minutes, 2)},
-                        {"300000", getString(R.string.rules_minutes, 5)}},
-                String.valueOf(Prefs.voiceMaxMs(this)), false, v -> {
-                    Prefs.setVoiceMaxMs(this, Long.parseLong(v));
-                    render();
-                }), topGap(8));
-        vc.addView(fieldLabel(getString(R.string.setup_voice_output), null), topGap(16));
-        String speech = Prefs.speechEngine(this);
-        vc.addView(segmented(this, new String[][]{{"phone", getString(R.string.setup_voice_phone)}, {"chatgpt", "ChatGPT"}},
-                speech, false, v -> {
-            Prefs.setSpeechEngine(this, v);
-            render();
-        }, noVoice, this::needSignIn), topGap(8));
-        vc.addView(text(this, getString("chatgpt".equals(speech) ? R.string.setup_voice_output_chatgpt
-                : R.string.setup_voice_output_phone), 13, MUTED), topGap(8));
-        if ("chatgpt".equals(speech)) {
-            LinearLayout voices = segmented(this, CodexSpeech.VOICES, Prefs.speechVoice(this), false, v -> {
-                Prefs.setSpeechVoice(this, v);
-                render();
-                Voice.stopSpeaking();
-                Voice.speak(this, getString(R.string.setup_voice_sample));
-            });
-            vc.addView(voices, topGap(8));
-        }
-        vc.addView(fieldLabel(getString(R.string.setup_languages), Voice.languageName(Prefs.voiceLang(this))), topGap(16));
-        TextView lh = text(this, getString(R.string.setup_languages_hint), 13, MUTED);
-        vc.addView(lh, topGap(4));
-        java.util.List<String> chosen = new java.util.ArrayList<>(java.util.Arrays.asList(Prefs.voiceLangs(this).split(",")));
-        LinearLayout chipRow = null;
-        int inRow = 0;
-        for (String[] lang : Voice.LANGUAGES) {
-            if (chipRow == null || inRow == 3) {
-                chipRow = row(this);
-                vc.addView(chipRow, topGap(8));
-                inRow = 0;
-            }
-            boolean on = chosen.contains(lang[0]);
-            boolean def = lang[0].equals(Prefs.voiceLang(this));
-            TextView chip = text(this, (def ? "★ " : "") + lang[1], 13, on ? ACCENT_TEXT : TEXT);
-            chip.setTypeface(sans(this, on ? 600 : 400));
-            chip.setGravity(Gravity.CENTER);
-            chip.setSingleLine(true);
-            chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            chip.setPaddingRelative(dp(this, 8), dp(this, 8), dp(this, 8), dp(this, 8));
-            chip.setBackground(on ? outlined(this, ACCENT_SOFT, 10, Theme.withAlpha(ACCENT, 0x66), 1)
-                    : outlined(this, 0x00000000, 10, OUTLINE, 1));
-            chip.setOnClickListener(v -> {
-                java.util.List<String> cur = new java.util.ArrayList<>(java.util.Arrays.asList(Prefs.voiceLangs(this).split(",")));
-                if (cur.contains(lang[0])) {
-                    if (cur.size() == 1) return; // keep at least one
-                    cur.remove(lang[0]);
-                } else {
-                    cur.add(lang[0]);
-                }
-                Prefs.setVoiceLangs(this, android.text.TextUtils.join(",", cur));
-                render();
-            });
-            chip.setOnLongClickListener(v -> {
-                java.util.List<String> cur = new java.util.ArrayList<>(java.util.Arrays.asList(Prefs.voiceLangs(this).split(",")));
-                if (!cur.contains(lang[0])) cur.add(0, lang[0]);
-                Prefs.setVoiceLangs(this, android.text.TextUtils.join(",", cur));
-                Prefs.setVoiceLang(this, lang[0]);
-                render();
-                return true;
-            });
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-            if (inRow > 0) cp.setMarginStart(dp(this, 6));
-            chipRow.addView(chip, cp);
-            inRow++;
-        }
-        while (chipRow != null && inRow++ < 3) chipRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-        // what long-pressing power does once Buddy is the phone's assistant app (AssistActivity)
-        vc.addView(fieldLabel(getString(R.string.setup_assist), null), topGap(16));
-        vc.addView(segmented(this, new String[][]{{"talk", getString(R.string.bubble_talk)},
-                {"live", getString(R.string.live_option)}}, Prefs.assistMode(this), false, v -> {
-            Prefs.setAssistMode(this, v);
-            render();
-        }), topGap(10));
-        vc.addView(text(this, getString(R.string.setup_assist_info), 13, MUTED), topGap(8));
-        vc.addView(switchRow(this, getString(R.string.setup_assist_unlocked), getString(R.string.setup_assist_unlocked_info),
-                Prefs.assistUnlockedOnly(this), on -> Prefs.setAssistUnlockedOnly(this, on)), topGap(8));
-        // the agent of the new chat that live voice starts from the hold menu or the power button
-        vc.addView(fieldLabel(getString(R.string.setup_live_agent), null), topGap(16));
-        vc.addView(segmented(this, new String[][]{{"", getString(R.string.setup_live_agent_default)},
-                        {"claude", "Claude Code"}, {"codex", "Codex"}, {"opencode", "OpenCode"}, {"agy", "Antigravity"},
-                        {"grok", "Grok"}, {"copilot", "Copilot"}, {"pi", "Pi"}}, Prefs.liveAgent(this), false, v -> {
-                    Prefs.setLiveAgent(this, v);
-                    render();
-                }, notReady(), v -> {
-                    Toast.makeText(this, getString(R.string.setup_set_up_first, Account.nameOf(v)), Toast.LENGTH_SHORT).show();
-                    openAgent(v);
-                }), topGap(10));
-        vc.addView(text(this, getString(R.string.setup_live_agent_info, Account.nameOf(Prefs.backend(this))), 13, MUTED),
-                topGap(8));
-        vc.addView(switchRow(this, getString(R.string.setup_live_continue), getString(R.string.setup_live_continue_info),
-                Prefs.liveContinue(this), on -> Prefs.setLiveContinue(this, on)), topGap(8));
-        addCard(vc);
-
-    }
-
     /** Remote Control, the Codex session for the ChatGPT app, SSH; chats left from the Termux days. */
     private void remoteSection() {
         list.addView(sectionLabel(this, getString(R.string.setup_remote_control)));
@@ -1273,52 +1137,6 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         ex.addView(switchRow(this, getString(R.string.setup_auto_expand_tool_calls),
                 getString(R.string.setup_auto_expand_tool_calls_info),
                 Prefs.autoExpandToolCalls(this), on -> Prefs.setAutoExpandToolCalls(this, on)), full());
-        addCard(ex);
-    }
-
-    /** Reading replies aloud, and what goes with it. */
-    private void readAloudSection() {
-        LinearLayout ex = card();
-        // these two only do something while replies are read aloud: without it they show as off, greyed out and
-        // not tappable; what the user chose is kept and comes back with it
-        final boolean speak = Prefs.speakReplies(this);
-        LinearLayout pauseMedia = switchRow(this, getString(R.string.setup_pause_media),
-                getString(R.string.setup_pause_media_info), speak && Prefs.pauseMediaForSpeech(this),
-                on -> {
-                    Prefs.setPauseMediaForSpeech(this, on);
-                    if (on && !NotificationWatcher.enabled(this)) { // that is how Buddy sees what plays
-                        Toast.makeText(this, R.string.rules_access_off_title, Toast.LENGTH_LONG).show();
-                        startActivity(new Intent(this, CheckActivity.class));
-                    }
-                });
-        LinearLayout voiceCards = switchRow(this, getString(R.string.setup_voice_cards),
-                getString(R.string.setup_voice_cards_info), speak && Prefs.voiceCards(this),
-                on -> Prefs.setVoiceCards(this, on));
-        for (LinearLayout r : new LinearLayout[]{pauseMedia, voiceCards}) {
-            r.setAlpha(speak ? 1f : 0.4f);
-            r.setEnabled(speak);
-            r.setClickable(speak);
-        }
-        // while Buddy listens: on its own, whether replies are read aloud or not (#56)
-        ex.addView(switchRow(this, getString(R.string.setup_pause_listening), getString(R.string.setup_pause_listening_info),
-                Prefs.pauseMediaForListening(this), on -> {
-                    Prefs.setPauseMediaForListening(this, on);
-                    if (on && !NotificationWatcher.enabled(this)) { // that is how Buddy sees what plays
-                        Toast.makeText(this, R.string.rules_access_off_title, Toast.LENGTH_LONG).show();
-                        startActivity(new Intent(this, CheckActivity.class));
-                    }
-                }), full());
-        ex.addView(divider(), lineParams());
-        ex.addView(switchRow(this, getString(R.string.setup_read_aloud), getString(R.string.setup_read_aloud_info),
-                speak, on -> {
-                    Prefs.setSpeakReplies(this, on);
-                    if (!on) Voice.stopSpeaking();
-                    render();
-                }), full());
-        ex.addView(divider(), lineParams());
-        ex.addView(pauseMedia, full());
-        ex.addView(divider(), lineParams());
-        ex.addView(voiceCards, full());
         addCard(ex);
     }
 
@@ -1991,15 +1809,15 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         });
     }
 
-    /** The Termux command that lets Termux in (SshServer): its key, sent with the one-time code, then `ssh buddy`. */
+    /** The Termux command that lets Termux in (SshServer): its key, sent with the one-time code, then `ssh buddy-custom`. */
     private static String sshCommand(String code) {
         return "{ command -v ssh && command -v curl; } >/dev/null || pkg install -y openssh curl;"
                 + " mkdir -p ~/.ssh && { [ -f ~/.ssh/id_ed25519 ] || ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519; }"
                 + " && curl -sS --fail-with-body -H 'Authorization: Bearer " + code + "' --data-binary @$HOME/.ssh/id_ed25519.pub"
                 + " http://127.0.0.1:" + McpServer.PORT + "/ssh-key"
-                + " && { grep -qx 'Host buddy' ~/.ssh/config 2>/dev/null || printf '\\nHost buddy\\n  HostName 127.0.0.1\\n  Port "
+                + " && { grep -qx 'Host buddy-custom' ~/.ssh/config 2>/dev/null || printf '\\nHost buddy-custom\\n  HostName 127.0.0.1\\n  Port "
                 + SshServer.PORT + "\\n  User root\\n' >> ~/.ssh/config; }"
-                + " && ssh -o StrictHostKeyChecking=accept-new buddy true";
+                + " && ssh -o StrictHostKeyChecking=accept-new buddy-custom true";
     }
 
     private java.util.List<Sessions.Session> termuxChats() {
@@ -2051,15 +1869,6 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         java.util.Set<String> s = new java.util.HashSet<>();
         for (Account a : Account.ALL) if (!SetupState.signedIn(this, a.agent)) s.add(a.agent);
         return s;
-    }
-
-    /** A greyed-out voice option was tapped: say which agent it needs, and offer to set it up. */
-    private void needSignIn(String option) {
-        String agent = "claude".equals(option) ? "claude" : "codex";
-        confirmSheet(this, getString(R.string.setup_sign_in_first, Account.nameOf(agent)),
-                getString("claude".equals(option) ? R.string.setup_needs_claude : R.string.setup_needs_chatgpt,
-                        Account.nameOf(agent)),
-                getString(R.string.setup_set_up_agent, Account.nameOf(agent)), false, () -> openAgent(agent));
     }
 
     /**

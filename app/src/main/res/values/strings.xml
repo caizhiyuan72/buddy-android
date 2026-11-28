@@ -5,7 +5,7 @@
     <string name="setup_auto_expand_tool_calls_info">Open tool call details while Buddy works. When off, tap the tool call count to open them.</string>
     <string name="app_name" translatable="false">Buddy</string>
     <string name="service_label">Buddy assistant</string>
-    <string name="service_description">Shows the Buddy chat bubble and lets the agent you choose (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot or Pi), running inside Buddy on this phone, read the screen and tap, type and scroll for you. Nothing leaves the phone except what the agent itself sends to its AI service (Anthropic, OpenAI, Google, xAI, GitHub or the provider of your OpenCode or Pi model).</string>
+    <string name="service_description">Lets the agent you choose (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot or Pi), running inside Buddy on this phone, read the screen and tap, type and scroll for you. Nothing leaves the phone except what the agent itself sends to its AI service (Anthropic, OpenAI, Google, xAI, GitHub or the provider of your OpenCode or Pi model).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -26,7 +26,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Meet Buddy</string>
-    <string name="onboarding_welcome_text">A chat bubble that can use your phone for you.</string>
+    <string name="onboarding_welcome_text">A chat assistant that can use your phone for you.</string>
     <string name="onboarding_welcome_ask_title">Ask in plain words</string>
     <!-- Two example requests a user could type. Translate them naturally and use your language's quotation marks. -->
     <string name="onboarding_welcome_ask_text">\"Reply to Sam that I\'m late\", \"add milk to my basket\".</string>
@@ -69,7 +69,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Let Buddy see and tap</string>
     <string name="onboarding_access_done">Accessibility is on.</string>
-    <string name="onboarding_access_text">Buddy\'s accessibility service shows the bubble and lets the agent read the screen, tap and type, only when you ask it to do something.</string>
+    <string name="onboarding_access_text">Buddy\'s accessibility service lets the agent read the screen, tap and type, only when you ask it to do something.</string>
     <!-- %1$s = the agent's name (Claude Code or Codex); %2$s = the company it sends to (Anthropic or OpenAI). -->
     <string name="onboarding_access_privacy">Nothing leaves the phone except what %1$s sends to %2$s to answer you. Sending, posting, buying and deleting always ask for your OK first.</string>
     <!-- Fills %2$s of onboarding_access_privacy for Pi ("… what Pi sends to the provider you connect to it …"). -->
@@ -180,7 +180,7 @@
     <!-- Home screen: the chat list. -->
     <!-- Floating button that starts a chat, and the title of the sheet that picks its agent. Keep short. -->
     <string name="main_new_chat">New chat</string>
-    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:8765). -->
+    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:18765). -->
     <string name="main_status_ready">ready · %1$s</string>
     <!-- Small lowercase mono status while setup isn't finished: %1$d steps done out of %2$d. -->
     <string name="main_status_setup">setup %1$d/%2$d</string>
@@ -945,7 +945,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">How Buddy uses accessibility</string>
-    <string name="ui_a11y_what">Buddy uses Android\'s accessibility service to do what you ask in other apps: it reads what\'s on the screen and taps, types and scrolls for you. It also shows the floating bubble.</string>
+    <string name="ui_a11y_what">Buddy uses Android\'s accessibility service to do what you ask in other apps: it reads what\'s on the screen and taps, types and scrolls for you.</string>
     <string name="ui_a11y_data">While a task runs, the screen content, which can include personal information such as messages, names or addresses, is sent to the AI service of the agent you choose (Anthropic for Claude Code, OpenAI for Codex, Google for Antigravity, xAI for Grok, GitHub for Copilot, or the provider of your OpenCode or Pi model), only to carry out your request.</string>
     <string name="ui_a11y_no_servers">Buddy has no servers of its own. It doesn\'t collect, sell or share this data, and doesn\'t use it for ads.</string>
     <string name="ui_a11y_asks">Before anything that sends, posts, buys or deletes, Buddy asks for your OK. You can turn the service off anytime in Android\'s accessibility settings.</string>
@@ -973,8 +973,8 @@
     <string name="service_paused_toast">Paused. Use your phone, then tap Paused next to the bubble to resume.</string>
     <!-- Note in the chat when the user resumes the agent. -->
     <string name="service_resumed_note">Resumed</string>
-    <string name="service_autopaused_touch">Paused because you touched the screen. Tap Paused next to the bubble to resume.</string>
-    <string name="service_autopaused_call">Paused because of a call. Tap Paused next to the bubble to resume.</string>
+    <string name="service_autopaused_touch">Paused because you touched the screen.</string>
+    <string name="service_autopaused_call">Paused because of a call.</string>
 
     <!-- Voice input and output -->
     <!-- 🎙 = the mic button. -->
@@ -1292,7 +1292,7 @@
     <!-- %1$s = name of the next unfinished setup step, e.g. "Install Claude Code". -->
     <string name="setup_next_step">Next: %1$s</string>
     <string name="setup_step_a11y_title">Turn on the Buddy accessibility service</string>
-    <string name="setup_step_a11y_body">This shows the bubble and lets Buddy read the screen, tap and type for you.</string>
+    <string name="setup_step_a11y_body">Lets Buddy read the screen, tap and type for you.</string>
     <!-- Second paragraph of the accessibility step on Android 13+. "Restricted setting", "App info" and "Allow restricted settings" are Android's own labels: use the wording Android uses in your language. ⋮ is the three-dot menu icon. -->
     <string name="setup_step_a11y_restricted">Switch greyed out (\"Restricted setting\")? Android blocks this for apps installed from a file. Tap App info, then ⋮ in the top right → Allow restricted settings, and try again.</string>
     <!-- Button: opens Android's accessibility settings. -->
@@ -1335,9 +1335,9 @@
     <string name="setup_allow">Allow</string>
     <!-- Name of the last setup step: try Buddy out. -->
     <string name="setup_step_try_title">Try it</string>
-    <string name="setup_step_try_done">Buddy has answered you. Tap the bubble anytime to ask for more.</string>
+    <string name="setup_step_try_done">Buddy has answered. You can keep chatting in the app.</string>
     <!-- "open Messenger" is an example of what to say to Buddy: translate it. -->
-    <string name="setup_step_try_body">Tap the bubble on the edge of your screen and ask something like \"open Messenger\", or start a chat here.</string>
+    <string name="setup_step_try_body">Start a chat here and ask Buddy to do something on your phone.</string>
     <string name="setup_step_try_wait">Finish the steps above first.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">Turn on the accessibility service</string>
@@ -1360,7 +1360,7 @@
     <string name="setup_face_buddy">Original</string>
     <!-- Choice: a picture the user picks from the phone. Keep it short. -->
     <string name="setup_face_picture">Your picture</string>
-    <string name="setup_face_note">A PNG or WebP with a transparent background works best. It shows on the bubble and next to Buddy\'s replies.</string>
+    <string name="setup_face_note">A PNG or WebP with a transparent background works best.</string>
     <string name="setup_face_change">Choose another picture</string>
     <string name="setup_face_unreadable">Couldn\'t read that picture. Try a PNG or WebP.</string>
     <!-- Read by TalkBack: the swatch that opens the custom colour sheet. -->
@@ -1407,7 +1407,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Phone tools in your own sessions</string>
-    <string name="setup_phone_tools_info">Buddy\'s phone tools are a regular MCP server on this phone. Run this once in a terminal on the phone (Termux, for example) and that agent gets the phone tools in every session, even without the bubble.</string>
+    <string name="setup_phone_tools_info">Buddy\'s phone tools are a regular MCP server on this phone. Run this once in a terminal on the phone (Termux, for example) and that agent gets the phone tools in every session.</string>
     <!-- Button. -->
     <string name="setup_copy_command">Copy command</string>
     <string name="setup_command_copied">Copied. Paste it in your terminal.</string>
@@ -2576,7 +2576,7 @@
     <string name="tools_sms_codes_info">One-time codes and PINs in messages show as [code hidden] unless this is on</string>
     <string name="hub_tool_call_log">Reading the call log</string>
     <string name="hub_tool_sms_list">Reading SMS</string>
-    <string name="setup_face_too_big">That animation is over 16 MB, so the bubble shows it as a still picture.</string>
+    <string name="setup_face_too_big">That animation exceeds 16 MB and will appear as a still image.</string>
     <string name="background_older">The helper from before the update still runs, so background chats may still work. Buddy needs Wireless debugging once to start the new one: tap Start now.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -3258,4 +3258,7 @@
     <string name="prefs_surface_slate">Slate</string>
     <string name="agy_usage_five_label">5-hour remaining</string>
     <string name="agy_usage_week_label">Weekly remaining</string>
+    <string name="chat_option_on">On</string>
+    <string name="chat_option_off">Off</string>
+    <string name="chat_attachment_queued">Attachment message queued for the next turn.</string>
 </resources>

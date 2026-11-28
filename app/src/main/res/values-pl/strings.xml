@@ -2,7 +2,7 @@
 <!-- Polish translation of Buddy's UI. Source: res/values/strings.xml. -->
 <resources>
     <string name="service_label">Asystent Buddy</string>
-    <string name="service_description">Wyświetla dymek czatu Buddy i pozwala wybranemu agentowi (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot lub Pi), działającemu w Buddy na tym telefonie, odczytywać ekran oraz klikać, pisać i przewijać za ciebie. Nic nie opuszcza telefonu poza tym, co sam agent wysyła do swojej usługi AI (Anthropic, OpenAI, Google, xAI, GitHub lub dostawcy modelu wybranego w OpenCode lub Pi).</string>
+    <string name="service_description">Pozwala wybranemu agentowi (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot lub Pi), działającemu w Buddy na tym telefonie, odczytywać ekran oraz klikać, pisać i przewijać za ciebie. Nic nie opuszcza telefonu poza tym, co sam agent wysyła do swojej usługi AI (Anthropic, OpenAI, Google, xAI, GitHub lub dostawcy modelu wybranego w OpenCode lub Pi).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -17,7 +17,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Oto Buddy</string>
-    <string name="onboarding_welcome_text">Dymek czatu, który może obsługiwać telefon za ciebie.</string>
+    <string name="onboarding_welcome_text">Asystent czatu, który może obsługiwać telefon za ciebie.</string>
     <string name="onboarding_welcome_ask_title">Proś zwykłymi słowami</string>
     <string name="onboarding_welcome_ask_text">„Odpisz Kasi, że się spóźnię”, „dodaj mleko do koszyka”.</string>
     <string name="onboarding_welcome_plan_title">Twój własny plan, bez klucza API</string>
@@ -49,7 +49,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Pozwól, by Buddy widział i klikał</string>
     <string name="onboarding_access_done">Usługa ułatwień dostępu jest włączona.</string>
-    <string name="onboarding_access_text">Usługa ułatwień dostępu Buddy wyświetla dymek i pozwala agentowi odczytywać ekran, klikać i pisać – tylko wtedy, gdy o coś go poprosisz.</string>
+    <string name="onboarding_access_text">Usługa ułatwień dostępu Buddy pozwala agentowi odczytywać ekran, klikać i pisać – tylko wtedy, gdy o coś go poprosisz.</string>
     <string name="onboarding_access_privacy">Nic nie opuszcza telefonu poza tym, co %1$s wysyła do %2$s, żeby ci odpowiedzieć. Wysyłanie, publikowanie, kupowanie i usuwanie zawsze najpierw wymaga twojej zgody.</string>
     <string name="onboarding_access_privacy_both">Nic nie opuszcza telefonu poza tym, co Claude Code i Codex wysyłają do Anthropic i OpenAI, żeby ci odpowiedzieć. Wysyłanie, publikowanie, kupowanie i usuwanie zawsze najpierw wymaga twojej zgody.</string>
     <string name="onboarding_access_privacy_opencode">Nic nie opuszcza telefonu poza tym, co %1$s wysyła do dostawcy modelu, żeby ci odpowiedzieć. Wysyłanie, publikowanie, kupowanie i usuwanie zawsze najpierw wymaga twojej zgody.</string>
@@ -667,7 +667,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Jak Buddy korzysta z ułatwień dostępu</string>
-    <string name="ui_a11y_what">Buddy korzysta z usługi ułatwień dostępu Androida, by robić w innych aplikacjach to, o co prosisz: odczytuje zawartość ekranu oraz klika, pisze i przewija za ciebie. Wyświetla też pływający dymek.</string>
+    <string name="ui_a11y_what">Buddy korzysta z usługi ułatwień dostępu Androida, by robić w innych aplikacjach to, o co prosisz: odczytuje zawartość ekranu oraz klika, pisze i przewija za ciebie.</string>
     <string name="ui_a11y_data">Podczas wykonywania zadania zawartość ekranu, która może obejmować dane osobowe, takie jak wiadomości, imiona i nazwiska czy adresy, jest wysyłana do usługi AI wybranego agenta (Anthropic w przypadku Claude Code, OpenAI w przypadku Codex, Google w przypadku Antigravity, xAI w przypadku Grok, GitHub w przypadku Copilot lub dostawcy modelu wybranego w OpenCode lub Pi) wyłącznie w celu wykonania twojej prośby.</string>
     <string name="ui_a11y_no_servers">Buddy nie ma własnych serwerów. Nie zbiera, nie sprzedaje ani nie udostępnia tych danych i nie wykorzystuje ich do reklam.</string>
     <string name="ui_a11y_asks">Przed każdym wysłaniem, opublikowaniem, zakupem czy usunięciem Buddy prosi o twoją zgodę. Usługę możesz w każdej chwili wyłączyć w ustawieniach ułatwień dostępu Androida.</string>
@@ -686,8 +686,8 @@
     <string name="service_paused_note">Wstrzymano: telefon jest twój, dopóki nie wznowisz</string>
     <string name="service_paused_toast">Wstrzymano. Korzystaj z telefonu, a potem dotknij „Wstrzymano” obok dymka, by wznowić.</string>
     <string name="service_resumed_note">Wznowiono</string>
-    <string name="service_autopaused_touch">Wstrzymano, bo dotknięto ekranu. Dotknij „Wstrzymano” obok dymka, by wznowić.</string>
-    <string name="service_autopaused_call">Wstrzymano z powodu połączenia. Dotknij „Wstrzymano” obok dymka, by wznowić.</string>
+    <string name="service_autopaused_touch">Wstrzymano, bo dotknięto ekranu.</string>
+    <string name="service_autopaused_call">Wstrzymano z powodu połączenia.</string>
 
     <!-- Voice input and output -->
     <string name="voice_mic_needed">Buddy potrzebuje mikrofonu. Otwórz aplikację Buddy i raz kliknij 🎙, by na to zezwolić.</string>
@@ -901,7 +901,7 @@
     <string name="setup_all_set">Wszystko skonfigurowane. Buddy jest gotowy.</string>
     <string name="setup_next_step">Następny krok: %1$s</string>
     <string name="setup_step_a11y_title">Włącz usługę ułatwień dostępu Buddy</string>
-    <string name="setup_step_a11y_body">Wyświetla dymek i pozwala Buddy odczytywać ekran, klikać i pisać za ciebie.</string>
+    <string name="setup_step_a11y_body">Pozwala Buddy odczytywać ekran, klikać i pisać za ciebie.</string>
     <string name="setup_step_a11y_restricted">Przełącznik jest wyszarzony („Ustawienie z ograniczonym dostępem”)? Android blokuje to w aplikacjach zainstalowanych z pliku. Kliknij Informacje o aplikacji, a potem ⋮ w prawym górnym rogu → Zezwól na ustawienia z ograniczonym dostępem i spróbuj ponownie.</string>
     <string name="setup_open_settings">Otwórz ustawienia</string>
     <string name="setup_app_info">Informacje o aplikacji</string>
@@ -926,8 +926,8 @@
     <string name="setup_step_background_body">Żeby telefon nie zatrzymywał Buddy w celu oszczędzania baterii, gdy agent pracuje.</string>
     <string name="setup_allow">Zezwól</string>
     <string name="setup_step_try_title">Wypróbuj</string>
-    <string name="setup_step_try_done">Buddy już ci odpowiedział. Kliknij dymek w dowolnej chwili, by poprosić o więcej.</string>
-    <string name="setup_step_try_body">Kliknij dymek przy krawędzi ekranu i poproś np. „otwórz Messengera” albo zacznij czat tutaj.</string>
+    <string name="setup_step_try_done">Buddy już odpowiedział. Możesz kontynuować rozmowę w aplikacji.</string>
+    <string name="setup_step_try_body">Zacznij tutaj czat i poproś Buddy o wykonanie zadania na telefonie.</string>
     <string name="setup_step_try_wait">Najpierw wykonaj powyższe kroki.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">Włącz usługę ułatwień dostępu</string>
@@ -943,7 +943,7 @@
     <string name="setup_face">Wygląd Buddy\'ego</string>
     <string name="setup_face_buddy">Oryginalny</string>
     <string name="setup_face_picture">Twój obrazek</string>
-    <string name="setup_face_note">Najlepiej sprawdzi się PNG lub WebP z przezroczystym tłem. Pojawia się na dymku i obok odpowiedzi Buddy\'ego.</string>
+    <string name="setup_face_note">Najlepiej sprawdzi się PNG lub WebP z przezroczystym tłem.</string>
     <string name="setup_face_change">Wybierz inny obrazek</string>
     <string name="setup_face_unreadable">Nie udało się odczytać tego obrazka. Spróbuj PNG lub WebP.</string>
     <string name="setup_custom_colour">Własny kolor</string>
@@ -982,7 +982,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Narzędzia telefonu we własnych sesjach</string>
-    <string name="setup_phone_tools_info">Narzędzia telefonu Buddy to zwykły serwer MCP na tym telefonie. Uruchom to raz w terminalu na telefonie (np. w Termux), a ten agent dostanie narzędzia telefonu w każdej sesji, nawet bez dymka.</string>
+    <string name="setup_phone_tools_info">Narzędzia telefonu Buddy to zwykły serwer MCP na tym telefonie. Uruchom to raz w terminalu na telefonie (np. w Termux), a ten agent dostanie narzędzia telefonu w każdej sesji.</string>
     <string name="setup_copy_command">Kopiuj polecenie</string>
     <string name="setup_command_copied">Skopiowano. Wklej je w terminalu.</string>
     <string name="setup_outside_background">Pracuj w tle</string>
@@ -1897,7 +1897,7 @@
     <string name="tools_sms_codes_info">Jednorazowe kody i PIN-y w wiadomościach są widoczne jako [code hidden], chyba że to jest włączone</string>
     <string name="hub_tool_call_log">Czyta rejestr połączeń</string>
     <string name="hub_tool_sms_list">Czyta SMS-y</string>
-    <string name="setup_face_too_big">Ta animacja ma ponad 16 MB, więc dymek pokazuje ją jako nieruchomy obraz.</string>
+    <string name="setup_face_too_big">Ta animacja ma ponad 16 MB i będzie wyświetlana jako nieruchomy obraz.</string>
     <string name="background_older">Pomocnik sprzed aktualizacji nadal działa, więc czaty w tle mogą działać. Aby uruchomić nowy, Buddy raz potrzebuje debugowania bezprzewodowego: dotknij Uruchom teraz.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2580,4 +2580,7 @@
     <string name="prefs_surface_slate">Niebieskoszary</string>
     <string name="agy_usage_five_label">Pozostało w limicie 5 godzin</string>
     <string name="agy_usage_week_label">Pozostało w limicie tygodniowym</string>
+    <string name="chat_option_on">Włączony</string>
+    <string name="chat_option_off">Wyłączony</string>
+    <string name="chat_attachment_queued">Wiadomość z załącznikami zostanie wysłana w następnej turze.</string>
 </resources>

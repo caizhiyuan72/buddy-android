@@ -387,21 +387,21 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         r.addView(col, weight1());
         r.addView(icon(this, R.drawable.ms_chevron_right, MUTED, 22));
         r.setOnClickListener(v -> {
-            bubble.bringForward(card[0], card[1]);
+            Bubble.Card selected = bubble.bringForward(card[0], card[1], card.length > 3 ? card[3] : null, "ask".equals(card[2]));
             if (ses != null) open(ses);
-            else showOutsideCard(bubble, card.length > 3 ? card[3] : null);
+            else if (bubble.isShownOutside(selected)) showOutsideCard(bubble, selected);
         });
         return r;
     }
 
     /** In-app approval/question sheet for an outside session (no chat of its own, and no floating bubble). */
-    private void showOutsideCard(Bubble bubble, String from) {
-        String ask = bubble.pendingConfirmText();
-        if (ask == null) return;
-        List<String> options = bubble.pendingOptions();
+    private void showOutsideCard(Bubble bubble, Bubble.Card card) {
+        if (!bubble.isShownOutside(card)) return;
+        String ask = card.text;
+        List<String> options = card.options;
         boolean asking = options != null;
         LinearLayout box = column(this);
-        String heading = from != null ? from : getString(R.string.main_card_other_session);
+        String heading = card.from != null ? card.from : getString(R.string.main_card_other_session);
         box.addView(title(this, heading, 18));
         TextView body = text(this, ask, 15, TEXT);
         body.setPaddingRelative(0, dp(this, 10), 0, dp(this, 14));
@@ -412,7 +412,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
                 Button b = button(this, o, false);
                 b.setBackground(outlined(this, CARD2, 12, Theme.withAlpha(ACCENT, 0x40), 1));
                 b.setOnClickListener(v -> {
-                    bubble.pickFromApp(o);
+                    if (bubble.isShownOutside(card)) bubble.pickFromApp(o);
                     if (holder[0] != null) holder[0].dismiss();
                     render();
                 });
@@ -433,7 +433,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
             LinearLayout btns = row(this);
             Button skip = button(this, getString(R.string.card_skip), false);
             skip.setOnClickListener(v -> {
-                bubble.answerFromApp(false);
+                if (bubble.isShownOutside(card)) bubble.answerFromApp(false);
                 if (holder[0] != null) holder[0].dismiss();
                 render();
             });
@@ -441,7 +441,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
             send.setOnClickListener(v -> {
                 String t = own.getText().toString().trim();
                 if (t.isEmpty()) return;
-                bubble.changeFromApp(t);
+                if (bubble.isShownOutside(card)) bubble.changeFromApp(t);
                 if (holder[0] != null) holder[0].dismiss();
                 render();
             });
@@ -458,13 +458,13 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
             deny.setTextColor(ERR);
             deny.setBackground(rounded(this, ERR_SOFT, 14));
             deny.setOnClickListener(v -> {
-                bubble.answerFromApp(false);
+                if (bubble.isShownOutside(card)) bubble.answerFromApp(false);
                 if (holder[0] != null) holder[0].dismiss();
                 render();
             });
             Button approve = button(this, getString(R.string.card_approve), true);
             approve.setOnClickListener(v -> {
-                bubble.answerFromApp(true);
+                if (bubble.isShownOutside(card)) bubble.answerFromApp(true);
                 if (holder[0] != null) holder[0].dismiss();
                 render();
             });

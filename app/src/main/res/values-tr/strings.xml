@@ -2,7 +2,7 @@
 <!-- Turkish translation of Buddy's UI. Source: res/values/strings.xml. -->
 <resources>
     <string name="service_label">Buddy asistanı</string>
-    <string name="service_description">Buddy sohbet baloncuğunu gösterir; bu telefonda Buddy içinde çalışan, seçtiğiniz ajanın (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot veya Pi) ekranı okumasını ve sizin yerinize dokunmasını, yazmasını ve kaydırmasını sağlar. Ajanın kendisinin yapay zeka hizmetine (Anthropic, OpenAI, Google, xAI, GitHub veya OpenCode ya da Pi modelinizin sağlayıcısı) gönderdikleri dışında hiçbir şey telefondan çıkmaz.</string>
+    <string name="service_description">Bu telefonda Buddy içinde çalışan, seçtiğiniz ajanın (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot veya Pi) ekranı okumasını ve sizin yerinize dokunmasını, yazmasını ve kaydırmasını sağlar. Ajanın kendisinin yapay zeka hizmetine (Anthropic, OpenAI, Google, xAI, GitHub veya OpenCode ya da Pi modelinizin sağlayıcısı) gönderdikleri dışında hiçbir şey telefondan çıkmaz.</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -17,7 +17,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Buddy ile tanışın</string>
-    <string name="onboarding_welcome_text">Telefonunuzu sizin yerinize kullanabilen bir sohbet baloncuğu.</string>
+    <string name="onboarding_welcome_text">Telefonunuzu sizin yerinize kullanabilen bir sohbet asistanı.</string>
     <string name="onboarding_welcome_ask_title">Gündelik bir dille isteyin</string>
     <string name="onboarding_welcome_ask_text">“Ayşe\'ye geç kalacağımı yaz”, “sepetime süt ekle”.</string>
     <string name="onboarding_welcome_plan_title">Kendi planınız, API anahtarı yok</string>
@@ -49,7 +49,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Buddy\'nin görmesine ve dokunmasına izin verin</string>
     <string name="onboarding_access_done">Erişilebilirlik hizmeti açık.</string>
-    <string name="onboarding_access_text">Buddy\'nin erişilebilirlik hizmeti baloncuğu gösterir ve ajanın ekranı okumasına, dokunmasına ve yazmasına yalnızca siz bir şey istediğinizde izin verir.</string>
+    <string name="onboarding_access_text">Buddy\'nin erişilebilirlik hizmeti ajanın ekranı okumasına, dokunmasına ve yazmasına yalnızca siz bir şey istediğinizde izin verir.</string>
     <string name="onboarding_access_privacy">Size yanıt vermek için %1$s tarafından %2$s şirketine gönderilenler dışında hiçbir şey telefondan çıkmaz. Gönderme, paylaşma, satın alma ve silme işlemleri için her zaman önce onayınız istenir.</string>
     <string name="onboarding_access_privacy_both">Size yanıt vermek için Claude Code ve Codex tarafından Anthropic ve OpenAI\'a gönderilenler dışında hiçbir şey telefondan çıkmaz. Gönderme, paylaşma, satın alma ve silme işlemleri için her zaman önce onayınız istenir.</string>
     <string name="onboarding_access_privacy_opencode">Size yanıt vermek için %1$s tarafından modelin sağlayıcısına gönderilenler dışında hiçbir şey telefondan çıkmaz. Gönderme, paylaşma, satın alma ve silme işlemleri için her zaman önce onayınız istenir.</string>
@@ -651,7 +651,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Buddy erişilebilirliği nasıl kullanır?</string>
-    <string name="ui_a11y_what">Buddy, diğer uygulamalarda istediklerinizi yapmak için Android\'in erişilebilirlik hizmetini kullanır: ekranda ne olduğunu okur, sizin yerinize dokunur, yazar ve kaydırır. Ayrıca kayan baloncuğu da gösterir.</string>
+    <string name="ui_a11y_what">Buddy, diğer uygulamalarda istediklerinizi yapmak için Android\'in erişilebilirlik hizmetini kullanır: ekranda ne olduğunu okur, sizin yerinize dokunur, yazar ve kaydırır.</string>
     <string name="ui_a11y_data">Bir görev çalışırken mesajlar, adlar veya adresler gibi kişisel bilgiler içerebilen ekran içeriği, yalnızca isteğinizi yerine getirmek için seçtiğiniz ajanın yapay zeka hizmetine (Claude Code için Anthropic, Codex için OpenAI, Antigravity için Google, Grok için xAI, Copilot için GitHub veya OpenCode ya da Pi modelinizin sağlayıcısı) gönderilir.</string>
     <string name="ui_a11y_no_servers">Buddy\'nin kendine ait sunucusu yoktur. Bu verileri toplamaz, satmaz, paylaşmaz ve reklamlar için kullanmaz.</string>
     <string name="ui_a11y_asks">Buddy, bir şey gönderen, paylaşan, satın alan veya silen her işlemden önce onayınızı ister. Hizmeti istediğiniz zaman Android\'in erişilebilirlik ayarlarından kapatabilirsiniz.</string>
@@ -670,8 +670,8 @@
     <string name="service_paused_note">Duraklatıldı: devam ettirene kadar telefon sizde</string>
     <string name="service_paused_toast">Duraklatıldı. Telefonunuzu kullanın, ardından devam etmek için baloncuğun yanındaki “Duraklatıldı” yazısına dokunun.</string>
     <string name="service_resumed_note">Devam ettirildi</string>
-    <string name="service_autopaused_touch">Ekrana dokunduğunuz için duraklatıldı. Devam etmek için baloncuğun yanındaki “Duraklatıldı” yazısına dokunun.</string>
-    <string name="service_autopaused_call">Bir arama nedeniyle duraklatıldı. Devam etmek için baloncuğun yanındaki “Duraklatıldı” yazısına dokunun.</string>
+    <string name="service_autopaused_touch">Ekrana dokunduğunuz için duraklatıldı.</string>
+    <string name="service_autopaused_call">Bir arama nedeniyle duraklatıldı.</string>
 
     <!-- Voice input and output -->
     <string name="voice_mic_needed">Buddy\'nin mikrofona ihtiyacı var. Buddy uygulamasını açın ve izin vermek için bir kez 🎙 simgesine dokunun.</string>
@@ -883,7 +883,7 @@
     <string name="setup_all_set">Her şey tamam. Buddy kullanıma hazır.</string>
     <string name="setup_next_step">Sıradaki: %1$s</string>
     <string name="setup_step_a11y_title">Buddy erişilebilirlik hizmetini açın</string>
-    <string name="setup_step_a11y_body">Bu, baloncuğu gösterir ve Buddy\'nin sizin için ekranı okumasına, dokunmasına ve yazmasına izin verir.</string>
+    <string name="setup_step_a11y_body">Buddy’nin sizin için ekranı okumasına, dokunmasına ve yazmasına izin verir.</string>
     <string name="setup_step_a11y_restricted">Anahtar gri mi görünüyor (“Kısıtlanmış ayar”)? Android, dosyadan yüklenen uygulamalarda bunu engeller. Uygulama bilgileri düğmesine, ardından sağ üstteki ⋮ → Kısıtlanmış ayarlara izin ver seçeneğine dokunun ve tekrar deneyin.</string>
     <string name="setup_open_settings">Ayarları aç</string>
     <string name="setup_app_info">Uygulama bilgileri</string>
@@ -908,8 +908,8 @@
     <string name="setup_step_background_body">Böylece ajan çalışırken telefonunuz pil tasarrufu için Buddy\'yi durdurmaz.</string>
     <string name="setup_allow">İzin ver</string>
     <string name="setup_step_try_title">Deneyin</string>
-    <string name="setup_step_try_done">Buddy size yanıt verdi. Daha fazlası için istediğiniz zaman baloncuğa dokunun.</string>
-    <string name="setup_step_try_body">Ekranınızın kenarındaki baloncuğa dokunun ve “Messenger\'ı aç” gibi bir şey isteyin ya da burada bir sohbet başlatın.</string>
+    <string name="setup_step_try_done">Buddy size yanıt verdi. Sohbete uygulamada devam edebilirsiniz.</string>
+    <string name="setup_step_try_body">Burada sohbet başlatıp Buddy’den telefonunuzda bir işlem yapmasını isteyin.</string>
     <string name="setup_step_try_wait">Önce yukarıdaki adımları tamamlayın.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">Erişilebilirlik hizmetini açın</string>
@@ -925,7 +925,7 @@
     <string name="setup_face">Buddy\'nin görünümü</string>
     <string name="setup_face_buddy">Orijinal</string>
     <string name="setup_face_picture">Kendi resmin</string>
-    <string name="setup_face_note">En iyi sonucu şeffaf arka planlı bir PNG veya WebP verir. Baloncukta ve Buddy\'nin yanıtlarının yanında görünür.</string>
+    <string name="setup_face_note">En iyi sonucu şeffaf arka planlı bir PNG veya WebP verir.</string>
     <string name="setup_face_change">Başka bir resim seç</string>
     <string name="setup_face_unreadable">Bu resim okunamadı. Bir PNG veya WebP dene.</string>
     <string name="setup_custom_colour">Özel renk</string>
@@ -964,7 +964,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Kendi oturumlarınızda telefon araçları</string>
-    <string name="setup_phone_tools_info">Buddy\'nin telefon araçları, bu telefonda çalışan sıradan bir MCP sunucusudur. Bunu telefondaki bir terminalde (örneğin Termux\'ta) bir kez çalıştırın; o ajan, baloncuk olmadan bile her oturumda telefon araçlarına sahip olur.</string>
+    <string name="setup_phone_tools_info">Buddy\'nin telefon araçları, bu telefonda çalışan sıradan bir MCP sunucusudur. Bunu telefondaki bir terminalde (örneğin Termux\'ta) bir kez çalıştırın; o ajan, her oturumda telefon araçlarına sahip olur.</string>
     <string name="setup_copy_command">Komutu kopyala</string>
     <string name="setup_command_copied">Kopyalandı. Terminalinize yapıştırın.</string>
     <string name="setup_outside_background">Arka planda çalış</string>
@@ -1871,7 +1871,7 @@
     <string name="tools_sms_codes_info">Mesajlardaki tek kullanımlık kodlar ve PIN\'ler, bu açık değilse [code hidden] olarak görünür</string>
     <string name="hub_tool_call_log">Arama kaydını okuyor</string>
     <string name="hub_tool_sms_list">SMS\'leri okuyor</string>
-    <string name="setup_face_too_big">Bu animasyon 16 MB\'tan büyük, bu yüzden baloncuk onu sabit resim olarak gösterir.</string>
+    <string name="setup_face_too_big">Bu animasyon 16 MB’ı aştığı için sabit resim olarak gösterilecek.</string>
     <string name="background_older">Güncellemeden önceki yardımcı hâlâ çalışıyor, bu yüzden arka plan sohbetleri çalışabilir. Yenisini başlatmak için Buddy\'nin bir kez Kablosuz hata ayıklamaya ihtiyacı var: Şimdi başlat\'a dokunun.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2530,4 +2530,7 @@
     <string name="prefs_surface_slate">Mavi gri</string>
     <string name="agy_usage_five_label">5 saatlik kalan kota</string>
     <string name="agy_usage_week_label">Haftalık kalan kota</string>
+    <string name="chat_option_on">Açık</string>
+    <string name="chat_option_off">Kapalı</string>
+    <string name="chat_attachment_queued">Ekli mesaj bir sonraki turda gönderilecek.</string>
 </resources>

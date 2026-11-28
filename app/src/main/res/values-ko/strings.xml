@@ -2,7 +2,7 @@
 <!-- Every text Buddy shows, in Korean (해요체). Source of truth: res/values/strings.xml. -->
 <resources>
     <string name="service_label">Buddy 어시스턴트</string>
-    <string name="service_description">Buddy 채팅 버블을 표시하고, 이 휴대전화의 Buddy 안에서 실행되는, 선택한 에이전트(Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot 또는 Pi)가 화면을 읽고 대신 탭, 입력, 스크롤할 수 있게 해요. 에이전트가 직접 자신의 AI 서비스(Anthropic, OpenAI, Google, xAI, GitHub 또는 선택한 OpenCode나 Pi 모델의 제공업체)로 보내는 내용 외에는 아무것도 휴대전화 밖으로 나가지 않아요.</string>
+    <string name="service_description">이 휴대전화의 Buddy 안에서 실행되는, 선택한 에이전트(Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot 또는 Pi)가 화면을 읽고 대신 탭, 입력, 스크롤할 수 있게 해요. 에이전트가 직접 자신의 AI 서비스(Anthropic, OpenAI, Google, xAI, GitHub 또는 선택한 OpenCode나 Pi 모델의 제공업체)로 보내는 내용 외에는 아무것도 휴대전화 밖으로 나가지 않아요.</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -17,7 +17,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Buddy를 만나 보세요</string>
-    <string name="onboarding_welcome_text">휴대전화를 대신 사용해 주는 채팅 버블이에요.</string>
+    <string name="onboarding_welcome_text">휴대전화를 대신 사용해 주는 채팅 도우미예요.</string>
     <string name="onboarding_welcome_ask_title">평소 말투로 부탁하세요</string>
     <string name="onboarding_welcome_ask_text">“민수에게 늦는다고 답장해 줘”, “장바구니에 우유 담아 줘”처럼요.</string>
     <string name="onboarding_welcome_plan_title">API 키 없이 내 플랜으로</string>
@@ -49,7 +49,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Buddy가 보고 탭할 수 있게 하기</string>
     <string name="onboarding_access_done">접근성이 켜져 있어요.</string>
-    <string name="onboarding_access_text">Buddy의 접근성 서비스는 버블을 표시하고, 무언가를 요청했을 때만 에이전트가 화면을 읽고 탭하고 입력할 수 있게 해요.</string>
+    <string name="onboarding_access_text">Buddy의 접근성 서비스는 무언가를 요청했을 때만 에이전트가 화면을 읽고 탭하고 입력할 수 있게 해요.</string>
     <string name="onboarding_access_privacy">%1$s가 답하기 위해 %2$s에 보내는 내용 외에는 아무것도 휴대전화 밖으로 나가지 않아요. 보내기, 게시, 구매, 삭제는 항상 먼저 승인을 요청해요.</string>
     <string name="onboarding_access_privacy_both">Claude Code와 Codex가 답하기 위해 Anthropic과 OpenAI에 보내는 내용 외에는 아무것도 휴대전화 밖으로 나가지 않아요. 보내기, 게시, 구매, 삭제는 항상 먼저 승인을 요청해요.</string>
     <string name="onboarding_access_privacy_opencode">%1$s가 답하기 위해 모델 제공업체에 보내는 내용 외에는 아무것도 휴대전화 밖으로 나가지 않아요. 보내기, 게시, 구매, 삭제는 항상 먼저 승인을 요청해요.</string>
@@ -639,7 +639,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Buddy가 접근성을 사용하는 방식</string>
-    <string name="ui_a11y_what">Buddy는 Android 접근성 서비스를 사용해 다른 앱에서 요청한 작업을 수행해요. 화면에 표시된 내용을 읽고, 대신 탭하고 입력하고 스크롤해요. 플로팅 버블을 표시하는 데에도 사용해요.</string>
+    <string name="ui_a11y_what">Buddy는 Android 접근성 서비스를 사용해 다른 앱에서 요청한 작업을 수행해요. 화면에 표시된 내용을 읽고, 대신 탭하고 입력하고 스크롤해요.</string>
     <string name="ui_a11y_data">작업이 실행되는 동안 화면 내용(메시지, 이름, 주소 같은 개인 정보가 포함될 수 있음)은 요청을 수행하기 위한 목적으로만, 선택한 에이전트의 AI 서비스(Claude Code는 Anthropic, Codex는 OpenAI, Antigravity는 Google, Grok은 xAI, Copilot은 GitHub, OpenCode와 Pi는 선택한 모델의 제공업체)로 전송돼요.</string>
     <string name="ui_a11y_no_servers">Buddy에는 자체 서버가 없어요. 이 데이터를 수집, 판매, 공유하지 않으며 광고에도 사용하지 않아요.</string>
     <string name="ui_a11y_asks">보내기, 게시, 구매, 삭제를 하기 전에는 Buddy가 승인을 요청해요. 이 서비스는 Android 접근성 설정에서 언제든지 끌 수 있어요.</string>
@@ -658,8 +658,8 @@
     <string name="service_paused_note">일시중지됨: 재개할 때까지 휴대전화를 직접 쓸 수 있어요</string>
     <string name="service_paused_toast">일시중지했어요. 휴대전화를 쓴 다음 버블 옆의 ‘일시중지됨’을 탭해 재개하세요.</string>
     <string name="service_resumed_note">재개했어요</string>
-    <string name="service_autopaused_touch">화면을 터치해서 일시중지했어요. 버블 옆의 ‘일시중지됨’을 탭하면 재개해요.</string>
-    <string name="service_autopaused_call">전화 때문에 일시중지했어요. 버블 옆의 ‘일시중지됨’을 탭하면 재개해요.</string>
+    <string name="service_autopaused_touch">화면을 터치해서 일시중지했어요.</string>
+    <string name="service_autopaused_call">전화 때문에 일시중지했어요.</string>
 
     <!-- Voice input and output -->
     <string name="voice_mic_needed">Buddy에 마이크 권한이 필요해요. Buddy 앱을 열고 🎙를 한 번 탭해 허용하세요.</string>
@@ -870,7 +870,7 @@
     <string name="setup_all_set">모두 끝났어요. Buddy를 사용할 준비가 됐어요.</string>
     <string name="setup_next_step">다음: %1$s</string>
     <string name="setup_step_a11y_title">Buddy 접근성 서비스 켜기</string>
-    <string name="setup_step_a11y_body">버블을 표시하고, Buddy가 대신 화면을 읽고 탭하고 입력할 수 있게 해요.</string>
+    <string name="setup_step_a11y_body">Buddy가 대신 화면을 읽고 탭하고 입력할 수 있게 해요.</string>
     <string name="setup_step_a11y_restricted">스위치가 회색(‘제한된 설정’)인가요? Android는 파일로 설치한 앱에서 이 설정을 차단해요. ‘앱 정보’를 탭한 다음 오른쪽 위 ⋮ → ‘제한된 설정 허용’을 탭하고 다시 시도하세요.</string>
     <string name="setup_open_settings">설정 열기</string>
     <string name="setup_app_info">앱 정보</string>
@@ -895,8 +895,8 @@
     <string name="setup_step_background_body">에이전트가 작업하는 동안 휴대전화가 배터리를 아끼려고 Buddy를 멈추지 않게 해요.</string>
     <string name="setup_allow">허용</string>
     <string name="setup_step_try_title">사용해 보기</string>
-    <string name="setup_step_try_done">Buddy가 답했어요. 더 부탁할 일이 있으면 언제든지 버블을 탭하세요.</string>
-    <string name="setup_step_try_body">화면 가장자리의 버블을 탭하고 “카카오톡 열어 줘”처럼 말하거나, 여기서 채팅을 시작하세요.</string>
+    <string name="setup_step_try_done">Buddy가 답했어요. 앱에서 채팅을 이어갈 수 있어요.</string>
+    <string name="setup_step_try_body">여기서 채팅을 시작하고 Buddy에게 휴대전화에서 할 일을 부탁해 보세요.</string>
     <string name="setup_step_try_wait">먼저 위 단계를 마치세요.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">접근성 서비스 켜기</string>
@@ -912,7 +912,7 @@
     <string name="setup_face">Buddy 모습</string>
     <string name="setup_face_buddy">기본</string>
     <string name="setup_face_picture">내 이미지</string>
-    <string name="setup_face_note">배경이 투명한 PNG나 WebP가 가장 잘 어울려요. 버블과 Buddy 답장 옆에 표시돼요.</string>
+    <string name="setup_face_note">배경이 투명한 PNG나 WebP가 가장 잘 어울려요.</string>
     <string name="setup_face_change">다른 이미지 선택</string>
     <string name="setup_face_unreadable">이 이미지를 읽을 수 없어요. PNG나 WebP로 시도해 보세요.</string>
     <string name="setup_custom_colour">맞춤 색상</string>
@@ -951,7 +951,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">내 세션에서 휴대전화 도구 사용</string>
-    <string name="setup_phone_tools_info">Buddy의 휴대전화 도구는 이 휴대전화에서 동작하는 일반 MCP 서버예요. 휴대전화의 터미널(예: Termux)에서 이 명령을 한 번 실행하면, 그 에이전트는 버블 없이도 모든 세션에서 휴대전화 도구를 쓸 수 있어요.</string>
+    <string name="setup_phone_tools_info">Buddy의 휴대전화 도구는 이 휴대전화에서 동작하는 일반 MCP 서버예요. 휴대전화의 터미널(예: Termux)에서 이 명령을 한 번 실행하면, 그 에이전트는 모든 세션에서 휴대전화 도구를 쓸 수 있어요.</string>
     <string name="setup_copy_command">명령어 복사</string>
     <string name="setup_command_copied">복사했어요. 터미널에 붙여넣으세요.</string>
     <string name="setup_outside_background">백그라운드에서 작업</string>
@@ -1854,7 +1854,7 @@
     <string name="tools_sms_codes_info">메시지의 일회용 코드와 PIN은 이 설정이 켜져 있지 않으면 [code hidden]으로 표시됩니다</string>
     <string name="hub_tool_call_log">통화 기록 읽는 중</string>
     <string name="hub_tool_sms_list">SMS 읽는 중</string>
-    <string name="setup_face_too_big">이 애니메이션은 16MB가 넘어서 버블에 정지 이미지로 표시됩니다.</string>
+    <string name="setup_face_too_big">이 애니메이션은 16MB를 초과해 정지 이미지로 표시됩니다.</string>
     <string name="background_older">업데이트 이전의 도우미가 아직 실행 중이라 백그라운드 채팅은 작동할 수 있습니다. 새 도우미를 시작하려면 Buddy에 무선 디버깅이 한 번 필요합니다: 지금 시작을 탭하세요.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2501,4 +2501,7 @@
     <string name="prefs_surface_slate">청회색</string>
     <string name="agy_usage_five_label">5시간 한도 잔여량</string>
     <string name="agy_usage_week_label">주간 한도 잔여량</string>
+    <string name="chat_option_on">켜짐</string>
+    <string name="chat_option_off">꺼짐</string>
+    <string name="chat_attachment_queued">첨부파일이 있는 메시지는 다음 턴에 전송됩니다.</string>
 </resources>

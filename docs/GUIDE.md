@@ -100,7 +100,7 @@ The app has three tabs: **Chats**, **Sessions** and **Settings**.
 
 ### Phone tools in your own sessions
 
-Buddy's phone tools are a regular MCP server on the phone (`http://127.0.0.1:8765/mcp`, with a per-install token). Settings → **Phone tools in your own sessions** shows a ready-made command for **Claude Code** (`claude mcp add-json …`), **Codex** (`codex mcp add …`), **OpenCode** (an `OPENCODE_CONFIG_CONTENT` line for `~/.bashrc`) **Antigravity** (`agy mcp add …`), **Grok** (`grok mcp add …`), **Copilot** (a `node -e …` line that adds the phone to `~/.copilot/mcp-config.json`: `copilot mcp add` can't write that file in Buddy's Linux) and **Pi** (`pi mcp add …`), with a Copy button. All but Antigravity's set a 10-minute tool timeout, so an approval card can wait for you (the agents' default is a minute). Run it once in any terminal on the phone (Termux, for example), and every session of that agent gets the `phone` tools, even without the bubble. The token is masked on screen. For MCP clients that can only start a server as a command, [mcp-bridge](../mcp-bridge) passes stdio on to Buddy.
+Buddy's phone tools are a regular MCP server on the phone (`http://127.0.0.1:18765/mcp`, with a per-install token). Settings → **Phone tools in your own sessions** shows a ready-made command for **Claude Code** (`claude mcp add-json …`), **Codex** (`codex mcp add …`), **OpenCode** (an `OPENCODE_CONFIG_CONTENT` line for `~/.bashrc`) **Antigravity** (`agy mcp add …`), **Grok** (`grok mcp add …`), **Copilot** (a `node -e …` line that adds the phone to `~/.copilot/mcp-config.json`: `copilot mcp add` can't write that file in Buddy's Linux) and **Pi** (`pi mcp add …`), with a Copy button. All but Antigravity's set a 10-minute tool timeout, so an approval card can wait for you (the agents' default is a minute). Run it once in any terminal on the phone (Termux, for example), and every session of that agent gets the `phone` tools, even without the bubble. The token is masked on screen. For MCP clients that can only start a server as a command, [mcp-bridge](../mcp-bridge) passes stdio on to Buddy.
 
 ### Remote Control: a Claude Code session in your Claude app
 
@@ -112,7 +112,7 @@ Settings → **Remote Control → Codex session** keeps Codex's app-server with 
 
 ### SSH from Termux
 
-Settings → **Remote Control → SSH from Termux** runs an SSH server (OpenSSH) inside Buddy's Linux, so you can work in it from Termux: `ssh buddy`, `scp`, `sftp`, port forwarding. It listens on `127.0.0.1:8767` only, so only apps on this phone can reach it (from a computer, go through `adb forward tcp:8767 tcp:8767`), and it takes keys only, no passwords. **Copy command** gives a Termux command that makes a key if Termux has none, sends it to Buddy with a one-time code (it works once, within 10 minutes) and adds `Host buddy` to `~/.ssh/config`. Run it once; from then on, `ssh buddy` in Termux opens Buddy's Linux. Buddy keeps the server running, also after an update, until you switch it off.
+Settings → **Remote Control → SSH from Termux** runs an SSH server (OpenSSH) inside Buddy's Linux, so you can work in it from Termux: `ssh buddy-custom`, `scp`, `sftp`, port forwarding. It listens on `127.0.0.1:18767` only, so only apps on this phone can reach it (from a computer, go through `adb forward tcp:18767 tcp:18767`), and it takes keys only, no passwords. **Copy command** gives a Termux command that makes a key if Termux has none, sends it to Buddy with a one-time code (it works once, within 10 minutes) and adds `Host buddy-custom` to `~/.ssh/config`. Run it once; from then on, `ssh buddy-custom` in Termux opens Buddy's Linux. Buddy keeps the server running, also after an update, until you switch it off.
 
 ### When an agent is using your phone
 
@@ -269,7 +269,7 @@ Buddy app / bubble ──► Buddy's Linux (Alpine via proot): buddy-run ──�
         ▲                                                                  │
         └────────────── streamed replies (POST /event) ◄───────────────────┤
                                                                            ▼
-Buddy accessibility service ◄──── MCP over http://127.0.0.1:8765/mcp (phone tools)
+Buddy accessibility service ◄──── MCP over http://127.0.0.1:18765/mcp (phone tools)
 ```
 
 - The **accessibility service** draws the bubble and runs a small local **MCP server** with the phone tools: `read_screen`, `tap`, `long_press`, `type_text`, `scroll`, `swipe`, `press`, `open_app`, `list_apps`, `open_url`, `screenshot`, `wait`, `install_apk`, `wait_for_install`, `confirm`, `ask`, `point_out`, `notify`, `reply_notification` and `update_buddy`.

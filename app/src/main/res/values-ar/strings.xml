@@ -2,7 +2,7 @@
 <!-- Buddy's UI text in Arabic (Modern Standard Arabic). English source: res/values/strings.xml. -->
 <resources>
     <string name="service_label">مساعد Buddy</string>
-    <string name="service_description">تعرض فقاعة المحادثة في Buddy، وتتيح للوكيل الذي تختاره (Claude Code أو Codex أو OpenCode أو Antigravity أو Grok أو Copilot أو Pi)، الذي يعمل داخل Buddy على هذا الهاتف، قراءة الشاشة والنقر والكتابة والتمرير نيابةً عنك. لا يخرج أي شيء من الهاتف إلا ما يرسله الوكيل نفسه إلى خدمة الذكاء الاصطناعي الخاصة به (Anthropic أو OpenAI أو Google أو xAI أو GitHub أو مزوّد النموذج الذي تستخدمه في OpenCode أو Pi).</string>
+    <string name="service_description">تتيح للوكيل الذي تختاره (Claude Code أو Codex أو OpenCode أو Antigravity أو Grok أو Copilot أو Pi)، الذي يعمل داخل Buddy على هذا الهاتف، قراءة الشاشة والنقر والكتابة والتمرير نيابةً عنك. لا يخرج أي شيء من الهاتف إلا ما يرسله الوكيل نفسه إلى خدمة الذكاء الاصطناعي الخاصة به (Anthropic أو OpenAI أو Google أو xAI أو GitHub أو مزوّد النموذج الذي تستخدمه في OpenCode أو Pi).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -17,7 +17,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">تعرّف على Buddy</string>
-    <string name="onboarding_welcome_text">فقاعة محادثة يمكنها استخدام هاتفك نيابةً عنك.</string>
+    <string name="onboarding_welcome_text">مساعد دردشة يمكنه استخدام هاتفك نيابةً عنك.</string>
     <string name="onboarding_welcome_ask_title">اطلب بكلمات بسيطة</string>
     <string name="onboarding_welcome_ask_text">«ردّ على سامي بأنني سأتأخر»، «أضف الحليب إلى سلّتي».</string>
     <string name="onboarding_welcome_plan_title">اشتراكك الخاص، بلا مفتاح API</string>
@@ -49,7 +49,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">اسمح لـ Buddy بالرؤية والنقر</string>
     <string name="onboarding_access_done">تم تفعيل خدمة سهولة الاستخدام.</string>
-    <string name="onboarding_access_text">تعرض خدمة سهولة الاستخدام في Buddy الفقاعة، وتتيح للوكيل قراءة الشاشة والنقر والكتابة، وذلك فقط عندما تطلب منه فعل شيء.</string>
+    <string name="onboarding_access_text">تتيح خدمة سهولة الاستخدام في Buddy للوكيل قراءة الشاشة والنقر والكتابة، وذلك فقط عندما تطلب منه فعل شيء.</string>
     <string name="onboarding_access_privacy">لا يخرج أي شيء من الهاتف إلا ما يرسله %1$s إلى %2$s للرد عليك. وتُطلب موافقتك دائمًا قبل الإرسال أو النشر أو الشراء أو الحذف.</string>
     <string name="onboarding_access_privacy_both">لا يخرج أي شيء من الهاتف إلا ما يرسله Claude Code وCodex إلى Anthropic وOpenAI للرد عليك. وتُطلب موافقتك دائمًا قبل الإرسال أو النشر أو الشراء أو الحذف.</string>
     <string name="onboarding_access_privacy_opencode">لا يخرج أي شيء من الهاتف إلا ما يرسله %1$s إلى مزوّد النموذج للرد عليك. وتُطلب موافقتك دائمًا قبل الإرسال أو النشر أو الشراء أو الحذف.</string>
@@ -677,7 +677,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">كيف يستخدم Buddy خدمة سهولة الاستخدام</string>
-    <string name="ui_a11y_what">يستخدم Buddy خدمة سهولة الاستخدام في Android لتنفيذ ما تطلبه في التطبيقات الأخرى: فهو يقرأ ما على الشاشة وينقر ويكتب ويمرّر نيابةً عنك. كما يعرض الفقاعة العائمة.</string>
+    <string name="ui_a11y_what">يستخدم Buddy خدمة سهولة الاستخدام في Android لتنفيذ ما تطلبه في التطبيقات الأخرى: فهو يقرأ ما على الشاشة وينقر ويكتب ويمرّر نيابةً عنك.</string>
     <string name="ui_a11y_data">أثناء تنفيذ مهمة، يُرسَل محتوى الشاشة، الذي قد يتضمن معلومات شخصية مثل الرسائل أو الأسماء أو العناوين، إلى خدمة الذكاء الاصطناعي الخاصة بالوكيل الذي تختاره (Anthropic لـ Claude Code، أو OpenAI لـ Codex، أو Google لـ Antigravity، أو xAI لـ Grok، أو GitHub لـ Copilot، أو مزوّد النموذج الذي تستخدمه في OpenCode أو Pi)، وذلك لتنفيذ طلبك فقط.</string>
     <string name="ui_a11y_no_servers">ليس لدى Buddy خوادم خاصة به. ولا يجمع هذه البيانات أو يبيعها أو يشاركها، ولا يستخدمها للإعلانات.</string>
     <string name="ui_a11y_asks">قبل أي إجراء يتضمن الإرسال أو النشر أو الشراء أو الحذف، يطلب Buddy موافقتك. ويمكنك إيقاف الخدمة في أي وقت من إعدادات سهولة الاستخدام في Android.</string>
@@ -696,8 +696,8 @@
     <string name="service_paused_note">متوقف مؤقتًا: الهاتف تحت تصرفك حتى تستأنف</string>
     <string name="service_paused_toast">تم الإيقاف المؤقت. استخدم هاتفك، ثم اضغط على «متوقف مؤقتًا» بجانب الفقاعة للاستئناف.</string>
     <string name="service_resumed_note">تم الاستئناف</string>
-    <string name="service_autopaused_touch">توقف مؤقتًا لأنك لمست الشاشة. اضغط على «متوقف مؤقتًا» بجانب الفقاعة للاستئناف.</string>
-    <string name="service_autopaused_call">توقف مؤقتًا بسبب مكالمة. اضغط على «متوقف مؤقتًا» بجانب الفقاعة للاستئناف.</string>
+    <string name="service_autopaused_touch">توقف مؤقتًا لأنك لمست الشاشة.</string>
+    <string name="service_autopaused_call">توقف مؤقتًا بسبب مكالمة.</string>
 
     <!-- Voice input and output -->
     <string name="voice_mic_needed">يحتاج Buddy إلى الميكروفون. افتح تطبيق Buddy وانقر على 🎙 مرة واحدة للسماح بذلك.</string>
@@ -912,7 +912,7 @@
     <string name="setup_all_set">اكتمل الإعداد. أصبح Buddy جاهزًا.</string>
     <string name="setup_next_step">التالي: %1$s</string>
     <string name="setup_step_a11y_title">تفعيل خدمة سهولة الاستخدام في Buddy</string>
-    <string name="setup_step_a11y_body">تعرض هذه الخدمة الفقاعة، وتتيح لـ Buddy قراءة الشاشة والنقر والكتابة نيابةً عنك.</string>
+    <string name="setup_step_a11y_body">تتيح لـ Buddy قراءة الشاشة والنقر والكتابة نيابةً عنك.</string>
     <string name="setup_step_a11y_restricted">مفتاح التبديل معطّل («إعداد محظور»)؟ يحظر Android ذلك للتطبيقات المثبَّتة من ملف. انقر على «معلومات التطبيق»، ثم على ⋮ في أعلى اليسار ← «السماح بالإعدادات المحظورة»، وحاول مرة أخرى.</string>
     <string name="setup_open_settings">فتح الإعدادات</string>
     <string name="setup_app_info">معلومات التطبيق</string>
@@ -937,8 +937,8 @@
     <string name="setup_step_background_body">حتى لا يوقف هاتفك Buddy لتوفير طاقة البطارية أثناء عمل الوكيل.</string>
     <string name="setup_allow">السماح</string>
     <string name="setup_step_try_title">تجربة Buddy</string>
-    <string name="setup_step_try_done">لقد أجابك Buddy. انقر على الفقاعة في أي وقت لطلب المزيد.</string>
-    <string name="setup_step_try_body">انقر على الفقاعة على حافة الشاشة واطلب شيئًا مثل «افتح Messenger»، أو ابدأ محادثة من هنا.</string>
+    <string name="setup_step_try_done">لقد ردّ Buddy. يمكنك متابعة الدردشة في التطبيق.</string>
+    <string name="setup_step_try_body">ابدأ محادثة هنا واطلب من Buddy تنفيذ مهمة على هاتفك.</string>
     <string name="setup_step_try_wait">أكمل الخطوات أعلاه أولًا.</string>
     <string name="setup_step_name_a11y">تفعيل خدمة سهولة الاستخدام</string>
     <string name="setup_step_name_install">تثبيت الوكيل</string>
@@ -953,7 +953,7 @@
     <string name="setup_face">مظهر Buddy</string>
     <string name="setup_face_buddy">الأصلي</string>
     <string name="setup_face_picture">صورتك</string>
-    <string name="setup_face_note">يفضَّل ملف PNG أو WebP بخلفية شفافة. تظهر الصورة على الفقاعة وبجانب ردود Buddy.</string>
+    <string name="setup_face_note">يفضَّل ملف PNG أو WebP بخلفية شفافة.</string>
     <string name="setup_face_change">اختر صورة أخرى</string>
     <string name="setup_face_unreadable">تعذّرت قراءة هذه الصورة. جرّب ملف PNG أو WebP.</string>
     <string name="setup_custom_colour">لون مخصص</string>
@@ -991,7 +991,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">أدوات الهاتف في جلساتك الخاصة</string>
-    <string name="setup_phone_tools_info">أدوات الهاتف في Buddy هي خادم MCP عادي على هذا الهاتف. شغّل هذا الأمر مرة واحدة في طرفية على الهاتف (Termux مثلًا)، وسيحصل ذلك الوكيل على أدوات الهاتف في كل جلسة، حتى بدون الفقاعة.</string>
+    <string name="setup_phone_tools_info">أدوات الهاتف في Buddy هي خادم MCP عادي على هذا الهاتف. شغّل هذا الأمر مرة واحدة في طرفية على الهاتف (Termux مثلًا)، وسيحصل ذلك الوكيل على أدوات الهاتف في كل جلسة.</string>
     <string name="setup_copy_command">نسخ الأمر</string>
     <string name="setup_command_copied">تم النسخ. الصقه في الطرفية.</string>
     <string name="setup_outside_background">العمل في الخلفية</string>
@@ -1915,7 +1915,7 @@
     <string name="tools_sms_codes_info">تظهر الرموز لمرة واحدة وأرقام PIN في الرسائل على شكل [code hidden] ما لم يكن هذا مفعّلًا</string>
     <string name="hub_tool_call_log">جارٍ قراءة سجل المكالمات</string>
     <string name="hub_tool_sms_list">جارٍ قراءة الرسائل النصية</string>
-    <string name="setup_face_too_big">حجم هذه الصورة المتحركة أكبر من 16 ميغابايت، لذا تعرضها الفقاعة كصورة ثابتة.</string>
+    <string name="setup_face_too_big">يتجاوز حجم هذه الصورة المتحركة 16 ميغابايت، لذا ستظهر كصورة ثابتة.</string>
     <string name="background_older">المساعد من قبل التحديث ما زال يعمل، لذا قد تعمل محادثات الخلفية. لتشغيل المساعد الجديد يحتاج Buddy مرة واحدة إلى تصحيح الأخطاء اللاسلكي: اضغط البدء الآن.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2622,4 +2622,7 @@
     <string name="prefs_surface_slate">أزرق رمادي</string>
     <string name="agy_usage_five_label">المتبقي لخمس ساعات</string>
     <string name="agy_usage_week_label">المتبقي أسبوعيًا</string>
+    <string name="chat_option_on">مفعّل</string>
+    <string name="chat_option_off">متوقف</string>
+    <string name="chat_attachment_queued">ستُرسل رسالة المرفقات في الجولة التالية.</string>
 </resources>

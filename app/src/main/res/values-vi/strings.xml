@@ -2,7 +2,7 @@
 <!-- Every text Buddy shows, in Vietnamese (bạn). English source: res/values/strings.xml. -->
 <resources>
     <string name="service_label">Trợ lý Buddy</string>
-    <string name="service_description">Hiển thị bong bóng trò chuyện của Buddy và cho phép agent bạn chọn (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot hoặc Pi), chạy bên trong Buddy trên điện thoại này, đọc màn hình, nhấn, gõ và cuộn thay bạn. Không có gì rời khỏi điện thoại, ngoại trừ những gì chính agent gửi tới dịch vụ AI của nó (Anthropic, OpenAI, Google, xAI, GitHub hoặc nhà cung cấp mô hình OpenCode hay Pi của bạn).</string>
+    <string name="service_description">Cho phép agent bạn chọn (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot hoặc Pi), chạy bên trong Buddy trên điện thoại này, đọc màn hình, nhấn, gõ và cuộn thay bạn. Không có gì rời khỏi điện thoại, ngoại trừ những gì chính agent gửi tới dịch vụ AI của nó (Anthropic, OpenAI, Google, xAI, GitHub hoặc nhà cung cấp mô hình OpenCode hay Pi của bạn).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -23,7 +23,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Làm quen với Buddy</string>
-    <string name="onboarding_welcome_text">Một bong bóng trò chuyện có thể dùng điện thoại thay bạn.</string>
+    <string name="onboarding_welcome_text">Trợ lý trò chuyện có thể dùng điện thoại thay bạn.</string>
     <string name="onboarding_welcome_ask_title">Cứ nói bằng lời bình thường</string>
     <!-- Two example requests a user could type. Translate them naturally and use your language's quotation marks. -->
     <string name="onboarding_welcome_ask_text">“Nhắn Sam là mình đến muộn”, “thêm sữa vào giỏ hàng”.</string>
@@ -62,7 +62,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Cho Buddy nhìn và nhấn</string>
     <string name="onboarding_access_done">Hỗ trợ tiếp cận đã bật.</string>
-    <string name="onboarding_access_text">Dịch vụ hỗ trợ tiếp cận của Buddy hiển thị bong bóng và cho agent đọc màn hình, nhấn và gõ, chỉ khi bạn nhờ nó làm việc gì đó.</string>
+    <string name="onboarding_access_text">Dịch vụ hỗ trợ tiếp cận của Buddy cho agent đọc màn hình, nhấn và gõ, chỉ khi bạn nhờ nó làm việc gì đó.</string>
     <!-- %1$s = the agent's name (Claude Code or Codex); %2$s = the company it sends to (Anthropic or OpenAI). -->
     <string name="onboarding_access_privacy">Không có gì rời khỏi điện thoại, ngoại trừ những gì %1$s gửi tới %2$s để trả lời bạn. Gửi, đăng, mua và xóa luôn cần bạn đồng ý trước.</string>
     <!-- Same as onboarding_access_privacy, when both Claude Code and Codex are set up. -->
@@ -167,7 +167,7 @@
     <!-- Home screen: the chat list. -->
     <!-- Floating button that starts a chat, and the title of the sheet that picks its agent. Keep short. -->
     <string name="main_new_chat">Trò chuyện mới</string>
-    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:8765). -->
+    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:18765). -->
     <string name="main_status_ready">sẵn sàng · %1$s</string>
     <!-- Small lowercase mono status while setup isn't finished: %1$d steps done out of %2$d. -->
     <string name="main_status_setup">thiết lập %1$d/%2$d</string>
@@ -898,7 +898,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Cách Buddy dùng hỗ trợ tiếp cận</string>
-    <string name="ui_a11y_what">Buddy dùng dịch vụ hỗ trợ tiếp cận của Android để làm điều bạn nhờ trong các ứng dụng khác: nó đọc nội dung trên màn hình rồi nhấn, gõ và cuộn thay bạn. Nó cũng hiển thị bong bóng nổi.</string>
+    <string name="ui_a11y_what">Buddy dùng dịch vụ hỗ trợ tiếp cận của Android để làm điều bạn nhờ trong các ứng dụng khác: nó đọc nội dung trên màn hình rồi nhấn, gõ và cuộn thay bạn.</string>
     <string name="ui_a11y_data">Trong lúc một việc đang chạy, nội dung màn hình, có thể gồm thông tin cá nhân như tin nhắn, tên hay địa chỉ, được gửi tới dịch vụ AI của agent bạn chọn (Anthropic cho Claude Code, OpenAI cho Codex, Google cho Antigravity, xAI cho Grok, GitHub cho Copilot, hoặc nhà cung cấp mô hình OpenCode hay Pi của bạn), chỉ để thực hiện yêu cầu của bạn.</string>
     <string name="ui_a11y_no_servers">Buddy không có máy chủ riêng. Buddy không thu thập, bán hay chia sẻ dữ liệu này, và không dùng nó cho quảng cáo.</string>
     <string name="ui_a11y_asks">Trước mọi việc gửi, đăng, mua hoặc xóa, Buddy đều hỏi bạn đồng ý. Bạn có thể tắt dịch vụ này bất cứ lúc nào trong cài đặt hỗ trợ tiếp cận của Android.</string>
@@ -926,8 +926,8 @@
     <string name="service_paused_toast">Đã tạm dừng. Hãy dùng điện thoại, rồi nhấn Đã tạm dừng cạnh bong bóng để tiếp tục.</string>
     <!-- Note in the chat when the user resumes the agent. -->
     <string name="service_resumed_note">Đã tiếp tục</string>
-    <string name="service_autopaused_touch">Đã tạm dừng vì bạn chạm vào màn hình. Nhấn Đã tạm dừng cạnh bong bóng để tiếp tục.</string>
-    <string name="service_autopaused_call">Đã tạm dừng vì có cuộc gọi. Nhấn Đã tạm dừng cạnh bong bóng để tiếp tục.</string>
+    <string name="service_autopaused_touch">Đã tạm dừng vì bạn chạm vào màn hình.</string>
+    <string name="service_autopaused_call">Đã tạm dừng vì có cuộc gọi.</string>
 
     <!-- Voice input and output -->
     <!-- 🎙 = the mic button. -->
@@ -1217,7 +1217,7 @@
     <!-- %1$s = name of the next unfinished setup step, e.g. "Install Claude Code". -->
     <string name="setup_next_step">Tiếp theo: %1$s</string>
     <string name="setup_step_a11y_title">Bật dịch vụ hỗ trợ tiếp cận của Buddy</string>
-    <string name="setup_step_a11y_body">Dịch vụ này hiển thị bong bóng và cho Buddy đọc màn hình, nhấn và gõ thay bạn.</string>
+    <string name="setup_step_a11y_body">Cho phép Buddy đọc màn hình, nhấn và gõ thay bạn.</string>
     <!-- Second paragraph of the accessibility step on Android 13+. "Restricted setting", "App info" and "Allow restricted settings" are Android's own labels: use the wording Android uses in your language. ⋮ is the three-dot menu icon. -->
     <string name="setup_step_a11y_restricted">Công tắc bị mờ (“Cài đặt bị hạn chế”)? Android chặn mục này với ứng dụng cài từ tệp. Nhấn Thông tin ứng dụng, rồi ⋮ ở góc trên bên phải → Cho phép cài đặt bị hạn chế, và thử lại.</string>
     <!-- Button: opens Android's accessibility settings. -->
@@ -1256,9 +1256,9 @@
     <string name="setup_allow">Cho phép</string>
     <!-- Name of the last setup step: try Buddy out. -->
     <string name="setup_step_try_title">Dùng thử</string>
-    <string name="setup_step_try_done">Buddy đã trả lời bạn. Nhấn bong bóng bất cứ lúc nào để nhờ thêm.</string>
+    <string name="setup_step_try_done">Buddy đã trả lời. Bạn có thể tiếp tục trò chuyện trong ứng dụng.</string>
     <!-- "open Messenger" is an example of what to say to Buddy: translate it. -->
-    <string name="setup_step_try_body">Nhấn bong bóng ở cạnh màn hình và nói kiểu như “mở Messenger”, hoặc bắt đầu một cuộc trò chuyện tại đây.</string>
+    <string name="setup_step_try_body">Bắt đầu trò chuyện tại đây và nhờ Buddy làm gì đó trên điện thoại.</string>
     <string name="setup_step_try_wait">Hãy hoàn tất các bước ở trên trước.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">Bật dịch vụ hỗ trợ tiếp cận</string>
@@ -1281,7 +1281,7 @@
     <string name="setup_face_buddy">Gốc</string>
     <!-- Choice: a picture the user picks from the phone. Keep it short. -->
     <string name="setup_face_picture">Ảnh của bạn</string>
-    <string name="setup_face_note">Ảnh PNG hoặc WebP có nền trong suốt là đẹp nhất. Ảnh hiện trên bong bóng và cạnh câu trả lời của Buddy.</string>
+    <string name="setup_face_note">Ảnh PNG hoặc WebP có nền trong suốt là đẹp nhất.</string>
     <string name="setup_face_change">Chọn ảnh khác</string>
     <string name="setup_face_unreadable">Không đọc được ảnh đó. Hãy thử ảnh PNG hoặc WebP.</string>
     <!-- Read by TalkBack: the swatch that opens the custom colour sheet. -->
@@ -1328,7 +1328,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Công cụ điện thoại trong phiên của riêng bạn</string>
-    <string name="setup_phone_tools_info">Công cụ điện thoại của Buddy là một máy chủ MCP bình thường trên điện thoại này. Chạy lệnh này một lần trong terminal trên điện thoại (ví dụ Termux) và agent đó sẽ có công cụ điện thoại trong mọi phiên, kể cả khi không có bong bóng.</string>
+    <string name="setup_phone_tools_info">Công cụ điện thoại của Buddy là một máy chủ MCP bình thường trên điện thoại này. Chạy lệnh này một lần trong terminal trên điện thoại (ví dụ Termux) và agent đó sẽ có công cụ điện thoại trong mọi phiên.</string>
     <!-- Button. -->
     <string name="setup_copy_command">Sao chép lệnh</string>
     <string name="setup_command_copied">Đã sao chép. Hãy dán vào terminal của bạn.</string>
@@ -2444,7 +2444,7 @@
     <string name="tools_sms_codes_info">Mã dùng một lần và mã PIN trong tin nhắn hiện thành [code hidden] trừ khi bật mục này</string>
     <string name="hub_tool_call_log">Đang đọc nhật ký cuộc gọi</string>
     <string name="hub_tool_sms_list">Đang đọc SMS</string>
-    <string name="setup_face_too_big">Ảnh động này lớn hơn 16 MB nên bong bóng hiển thị nó như ảnh tĩnh.</string>
+    <string name="setup_face_too_big">Ảnh động này vượt quá 16 MB và sẽ hiển thị dưới dạng ảnh tĩnh.</string>
     <string name="background_older">Trình trợ giúp từ trước khi cập nhật vẫn đang chạy, nên các cuộc trò chuyện nền có thể vẫn hoạt động. Để khởi động cái mới, Buddy cần Gỡ lỗi không dây một lần: nhấn Khởi động ngay.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -3091,4 +3091,7 @@
     <string name="prefs_surface_slate">Xanh xám</string>
     <string name="agy_usage_five_label">Còn lại trong 5 giờ</string>
     <string name="agy_usage_week_label">Còn lại trong tuần</string>
+    <string name="chat_option_on">Bật</string>
+    <string name="chat_option_off">Tắt</string>
+    <string name="chat_attachment_queued">Tin nhắn có tệp đính kèm sẽ được gửi ở lượt sau.</string>
 </resources>

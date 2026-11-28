@@ -34,7 +34,7 @@ final class Bubble implements ChatHub.Listener {
         }
     }
 
-    private static final class Card {
+    static final class Card {
         final String text, chat;
         String key, from;
         final List<String> options;
@@ -65,7 +65,6 @@ final class Bubble implements ChatHub.Listener {
     private List<String> askOptions;
     private long countdownEnd;
     private long countdownLength;
-    private Runnable voiceWait;
 
     private final Runnable countdownTick = new Runnable() {
         @Override
@@ -94,7 +93,6 @@ final class Bubble implements ChatHub.Listener {
     void remove() {
         if (hub != null) hub.removeListener(this);
         endCountdown();
-        cancelVoiceWait();
         main.removeCallbacksAndMessages(null);
     }
 
@@ -283,7 +281,6 @@ final class Bubble implements ChatHub.Listener {
         }
         shownCard = card;
         endCountdown();
-        cancelVoiceWait();
         pendingConfirm = card.cb;
         cardChat = card.chat == null || sessions == null ? null : sessions.find(card.chat);
         asking = card.options != null;
@@ -292,99 +289,6 @@ final class Bubble implements ChatHub.Listener {
         if (card.countdown > 0) startCountdown(card.countdown);
         notifyChanged();
         noticeWaitingCard();
-        speakCard(card);
-    }
-
-    private void speakCard(final Card card) {
-        if (!Prefs.speakReplies(svc) || CodexLive.on()) return;
-        String said = card.options == null
-                ? svc.getString(R.string.voice_card_approval, card.text)
-                : svc.getString(R.string.voice_card_question, card.text, android.text.TextUtils.join(", ", card.options));
-        final boolean answer = Prefs.voiceCards(svc);
-        if (answer && card.options == null) said += " " + svc.getString(R.string.voice_card_hint);
-        Voice.speak(svc, said);
-        if (!answer) return;
-        final ConfirmCallback cb = card.cb;
-        final long from = SystemClock.elapsedRealtime();
-        cancelVoiceWait();
-        voiceWait = new Runnable() {
-            @Override
-            public void run() {
-                if (pendingConfirm != cb) return;
-                long waited = SystemClock.elapsedRealtime() - from;
-                if ((Voice.isSpeaking() || waited < 2500) && waited < 120_000) {
-                    main.postDelayed(this, 300);
-                    return;
-                }
-                listenForCard(card, 0);
-            }
-        };
-        main.postDelayed(voiceWait, 1200);
-    }
-
-    private void listenForCard(final Card card, final int tries) {
-        final ConfirmCallback cb = card.cb;
-        if (pendingConfirm != cb || Triggers.locked(svc)) return;
-        Voice.listen(svc, new Voice.Listener() {
-            @Override
-            public void onPartial(String text) {
-            }
-
-            @Override
-            public void onFinal(String text) {
-                if (pendingConfirm != cb || Triggers.locked(svc)) return;
-                String heard = " " + text.toLowerCase(Ui.locale(svc))
-                        .replaceAll("[\\p{Punct}¿¡。、，！？]+", " ").replaceAll("\\s+", " ").trim() + " ";
-                if (card.options != null) {
-                    for (String o : card.options) {
-                        String opt = " " + o.toLowerCase(Ui.locale(svc))
-                                .replaceAll("[\\p{Punct}]+", " ").replaceAll("\\s+", " ").trim() + " ";
-                        if (opt.trim().length() > 0 && heard.contains(opt)) {
-                            answerOption(o);
-                            return;
-                        }
-                    }
-                    answerOption(text.trim());
-                    return;
-                }
-                boolean yes = heardOne(heard, R.string.voice_card_yes);
-                boolean no = heardOne(heard, R.string.voice_card_no);
-                if (yes != no) {
-                    answerConfirm(yes);
-                } else if (tries < 2) {
-                    Voice.speak(svc, svc.getString(R.string.voice_card_hint));
-                    cancelVoiceWait();
-                    voiceWait = new Runnable() {
-                        @Override
-                        public void run() {
-                            if (pendingConfirm != cb) return;
-                            if (Voice.isSpeaking()) main.postDelayed(this, 300);
-                            else listenForCard(card, tries + 1);
-                        }
-                    };
-                    main.postDelayed(voiceWait, 1500);
-                }
-            }
-
-            @Override
-            public void onEnd(String message) {
-            }
-        });
-    }
-
-    private void cancelVoiceWait() {
-        if (voiceWait != null) {
-            main.removeCallbacks(voiceWait);
-            voiceWait = null;
-        }
-    }
-
-    private boolean heardOne(String heard, int list) {
-        for (String w : svc.getString(list).split(",")) {
-            String x = w.trim().toLowerCase(Ui.locale(svc));
-            if (!x.isEmpty() && heard.contains(" " + x + " ")) return true;
-        }
-        return false;
     }
 
     private void showNext() {
@@ -422,17 +326,18 @@ final class Bubble implements ChatHub.Listener {
         return false;
     }
 
-    void bringForward(String chat, String text) {
-        if (pendingConfirm == null || shownCard == null || countdownEnd != 0) return;
-        if (Objects.equals(chat, shownCard.chat) && text.equals(shownCard.text)) return;
+    Card bringForward(String chat, String text, String from, boolean question) {
+        if (pendingConfirm == null || shownCard == null) return null;
+        if (matches(shownCard, chat, text, from, question)) return shownCard;
+        if (countdownEnd != 0) return null;
         Card next = null;
-        for (Card c : queued) {
-            if (Objects.equals(chat, c.chat) && text.equals(c.text)) {
-                next = c;
+        for (Card card : queued) {
+            if (matches(card, chat, text, from, question)) {
+                next = card;
                 break;
             }
         }
-        if (next == null) return;
+        if (next == null) return null;
         queued.remove(next);
         queued.addFirst(shownCard);
         pendingConfirm = null;
@@ -440,8 +345,18 @@ final class Bubble implements ChatHub.Listener {
         cardChat = null;
         asking = false;
         askOptions = null;
-        cancelVoiceWait();
         showCard(next);
+        return next;
+    }
+
+    private boolean matches(Card card, String chat, String text, String from, boolean question) {
+        return Objects.equals(chat, card.chat) && text.equals(card.text)
+                && Objects.equals(from, card.from) && question == (card.options != null);
+    }
+
+    boolean isShownOutside(Card card) {
+        return card != null && card.chat == null && pendingChat() == null
+                && shownCard == card && pendingConfirm == card.cb;
     }
 
     int cardCount() {
@@ -530,7 +445,6 @@ final class Bubble implements ChatHub.Listener {
         asking = false;
         askOptions = null;
         endCountdown();
-        cancelVoiceWait();
     }
 
     void answerFromNotice(String chat, String text, boolean approved, String option) {

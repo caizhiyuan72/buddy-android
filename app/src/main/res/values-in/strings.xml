@@ -2,7 +2,7 @@
 <!-- Every text Buddy shows, in Indonesian (Bahasa Indonesia). English source: res/values/strings.xml. -->
 <resources>
     <string name="service_label">Asisten Buddy</string>
-    <string name="service_description">Menampilkan balon chat Buddy dan memungkinkan agen yang Anda pilih (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot, atau Pi), yang berjalan di dalam Buddy di ponsel ini, membaca layar serta mengetuk, mengetik, dan menggulir untuk Anda. Tidak ada data yang keluar dari ponsel kecuali yang dikirim agen itu sendiri ke layanan AI-nya (Anthropic, OpenAI, Google, xAI, GitHub, atau penyedia model OpenCode atau Pi Anda).</string>
+    <string name="service_description">Memungkinkan agen yang Anda pilih (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot, atau Pi), yang berjalan di dalam Buddy di ponsel ini, membaca layar serta mengetuk, mengetik, dan menggulir untuk Anda. Tidak ada data yang keluar dari ponsel kecuali yang dikirim agen itu sendiri ke layanan AI-nya (Anthropic, OpenAI, Google, xAI, GitHub, atau penyedia model OpenCode atau Pi Anda).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -23,7 +23,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Kenali Buddy</string>
-    <string name="onboarding_welcome_text">Balon chat yang bisa mengoperasikan ponsel untuk Anda.</string>
+    <string name="onboarding_welcome_text">Asisten chat yang bisa mengoperasikan ponsel untuk Anda.</string>
     <string name="onboarding_welcome_ask_title">Minta dengan bahasa sehari-hari</string>
     <!-- Two example requests a user could type. Translate them naturally and use your language's quotation marks. -->
     <string name="onboarding_welcome_ask_text">“Balas Sari, bilang saya terlambat”, “tambahkan susu ke keranjang saya”.</string>
@@ -60,7 +60,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Izinkan Buddy melihat dan mengetuk</string>
     <string name="onboarding_access_done">Aksesibilitas aktif.</string>
-    <string name="onboarding_access_text">Layanan aksesibilitas Buddy menampilkan balon dan memungkinkan agen membaca layar, mengetuk, dan mengetik, hanya saat Anda memintanya melakukan sesuatu.</string>
+    <string name="onboarding_access_text">Layanan aksesibilitas Buddy memungkinkan agen membaca layar, mengetuk, dan mengetik, hanya saat Anda memintanya melakukan sesuatu.</string>
     <!-- %1$s = the agent's name (Claude Code or Codex); %2$s = the company it sends to (Anthropic or OpenAI). -->
     <string name="onboarding_access_privacy">Tidak ada data yang keluar dari ponsel kecuali yang dikirim %1$s ke %2$s untuk menjawab Anda. Mengirim, memposting, membeli, dan menghapus selalu meminta persetujuan Anda terlebih dahulu.</string>
     <!-- Same as onboarding_access_privacy, when both Claude Code and Codex are set up. -->
@@ -163,7 +163,7 @@
     <!-- Home screen: the chat list. -->
     <!-- Floating button that starts a chat, and the title of the sheet that picks its agent. Keep short. -->
     <string name="main_new_chat">Chat baru</string>
-    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:8765). -->
+    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:18765). -->
     <string name="main_status_ready">siap · %1$s</string>
     <!-- Small lowercase mono status while setup isn't finished: %1$d steps done out of %2$d. -->
     <string name="main_status_setup">penyiapan %1$d/%2$d</string>
@@ -845,7 +845,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Cara Buddy menggunakan aksesibilitas</string>
-    <string name="ui_a11y_what">Buddy menggunakan layanan aksesibilitas Android untuk melakukan apa yang Anda minta di aplikasi lain: Buddy membaca isi layar serta mengetuk, mengetik, dan menggulir untuk Anda. Buddy juga menampilkan balon mengambang.</string>
+    <string name="ui_a11y_what">Buddy menggunakan layanan aksesibilitas Android untuk melakukan apa yang Anda minta di aplikasi lain: Buddy membaca isi layar serta mengetuk, mengetik, dan menggulir untuk Anda.</string>
     <string name="ui_a11y_data">Selama tugas berjalan, konten layar, yang dapat berisi informasi pribadi seperti pesan, nama, atau alamat, dikirim ke layanan AI dari agen yang Anda pilih (Anthropic untuk Claude Code, OpenAI untuk Codex, Google untuk Antigravity, xAI untuk Grok, GitHub untuk Copilot, atau penyedia model OpenCode atau Pi Anda), hanya untuk menjalankan permintaan Anda.</string>
     <string name="ui_a11y_no_servers">Buddy tidak memiliki server sendiri. Buddy tidak mengumpulkan, menjual, atau membagikan data ini, dan tidak menggunakannya untuk iklan.</string>
     <string name="ui_a11y_asks">Sebelum melakukan apa pun yang mengirim, memposting, membeli, atau menghapus, Buddy meminta persetujuan Anda. Anda dapat menonaktifkan layanan ini kapan saja di setelan aksesibilitas Android.</string>
@@ -873,8 +873,8 @@
     <string name="service_paused_toast">Dijeda. Gunakan ponsel Anda, lalu ketuk “Dijeda” di samping balon untuk melanjutkan.</string>
     <!-- Note in the chat when the user resumes the agent. -->
     <string name="service_resumed_note">Dilanjutkan</string>
-    <string name="service_autopaused_touch">Dijeda karena Anda menyentuh layar. Ketuk “Dijeda” di samping balon untuk melanjutkan.</string>
-    <string name="service_autopaused_call">Dijeda karena ada panggilan. Ketuk “Dijeda” di samping balon untuk melanjutkan.</string>
+    <string name="service_autopaused_touch">Dijeda karena Anda menyentuh layar.</string>
+    <string name="service_autopaused_call">Dijeda karena ada panggilan.</string>
 
     <!-- Voice input and output -->
     <!-- 🎙 = the mic button. -->
@@ -1156,7 +1156,7 @@
     <!-- %1$s = name of the next unfinished setup step, e.g. "Install Claude Code". -->
     <string name="setup_next_step">Berikutnya: %1$s</string>
     <string name="setup_step_a11y_title">Aktifkan layanan aksesibilitas Buddy</string>
-    <string name="setup_step_a11y_body">Layanan ini menampilkan balon dan memungkinkan Buddy membaca layar, mengetuk, dan mengetik untuk Anda.</string>
+    <string name="setup_step_a11y_body">Memungkinkan Buddy membaca layar, mengetuk, dan mengetik untuk Anda.</string>
     <!-- Second paragraph of the accessibility step on Android 13+. "Restricted setting", "App info" and "Allow restricted settings" are Android's own labels: use the wording Android uses in your language. ⋮ is the three-dot menu icon. -->
     <string name="setup_step_a11y_restricted">Tombol berwarna abu-abu (“Setelan terbatas”)? Android memblokir ini untuk aplikasi yang diinstal dari file. Ketuk Info aplikasi, lalu ⋮ di kanan atas → Izinkan setelan terbatas, dan coba lagi.</string>
     <!-- Button: opens Android's accessibility settings. -->
@@ -1195,9 +1195,9 @@
     <string name="setup_allow">Izinkan</string>
     <!-- Name of the last setup step: try Buddy out. -->
     <string name="setup_step_try_title">Coba</string>
-    <string name="setup_step_try_done">Buddy sudah menjawab Anda. Ketuk balon kapan saja untuk meminta hal lain.</string>
+    <string name="setup_step_try_done">Buddy sudah menjawab. Anda bisa melanjutkan chat di aplikasi.</string>
     <!-- "open Messenger" is an example of what to say to Buddy: translate it. -->
-    <string name="setup_step_try_body">Ketuk balon di tepi layar dan minta sesuatu seperti “buka WhatsApp”, atau mulai chat di sini.</string>
+    <string name="setup_step_try_body">Mulai chat di sini dan minta Buddy melakukan sesuatu di ponsel Anda.</string>
     <string name="setup_step_try_wait">Selesaikan langkah di atas terlebih dahulu.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">Aktifkan layanan aksesibilitas</string>
@@ -1217,7 +1217,7 @@
     <string name="setup_face">Tampilan Buddy</string>
     <string name="setup_face_buddy">Asli</string>
     <string name="setup_face_picture">Gambar Anda</string>
-    <string name="setup_face_note">PNG atau WebP dengan latar transparan paling cocok. Gambar muncul di balon dan di samping balasan Buddy.</string>
+    <string name="setup_face_note">PNG atau WebP dengan latar transparan paling cocok.</string>
     <string name="setup_face_change">Pilih gambar lain</string>
     <string name="setup_face_unreadable">Gambar itu tidak bisa dibaca. Coba PNG atau WebP.</string>
     <!-- Read by TalkBack: the swatch that opens the custom colour sheet. -->
@@ -1264,7 +1264,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Alat ponsel di sesi Anda sendiri</string>
-    <string name="setup_phone_tools_info">Alat ponsel Buddy adalah server MCP biasa di ponsel ini. Jalankan perintah ini sekali di terminal ponsel (misalnya Termux), dan agen tersebut akan mendapatkan alat ponsel di setiap sesi, bahkan tanpa balon.</string>
+    <string name="setup_phone_tools_info">Alat ponsel Buddy adalah server MCP biasa di ponsel ini. Jalankan perintah ini sekali di terminal ponsel (misalnya Termux), dan agen tersebut akan mendapatkan alat ponsel di setiap sesi.</string>
     <!-- Button. -->
     <string name="setup_copy_command">Salin perintah</string>
     <string name="setup_command_copied">Disalin. Tempel di terminal Anda.</string>
@@ -2304,7 +2304,7 @@
     <string name="tools_sms_codes_info">Kode sekali pakai dan PIN di pesan tampil sebagai [code hidden] kecuali ini aktif</string>
     <string name="hub_tool_call_log">Membaca log panggilan</string>
     <string name="hub_tool_sms_list">Membaca SMS</string>
-    <string name="setup_face_too_big">Animasi itu lebih dari 16 MB, jadi balon menampilkannya sebagai gambar diam.</string>
+    <string name="setup_face_too_big">Animasi ini lebih dari 16 MB dan akan ditampilkan sebagai gambar diam.</string>
     <string name="background_older">Pembantu dari sebelum pembaruan masih berjalan, jadi chat latar belakang mungkin masih berfungsi. Untuk memulai yang baru, Buddy perlu Debugging nirkabel sekali: ketuk Mulai sekarang.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2951,4 +2951,7 @@
     <string name="prefs_surface_slate">Biru keabu-abuan</string>
     <string name="agy_usage_five_label">Sisa kuota 5 jam</string>
     <string name="agy_usage_week_label">Sisa kuota mingguan</string>
+    <string name="chat_option_on">Aktif</string>
+    <string name="chat_option_off">Nonaktif</string>
+    <string name="chat_attachment_queued">Pesan dengan lampiran akan dikirim pada giliran berikutnya.</string>
 </resources>

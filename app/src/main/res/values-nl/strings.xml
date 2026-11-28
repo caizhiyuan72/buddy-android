@@ -2,7 +2,7 @@
 <!-- Every text Buddy shows, in Dutch (je). Source and translator notes: res/values/strings.xml. -->
 <resources>
     <string name="service_label">Buddy-assistent</string>
-    <string name="service_description">Toont de chatbubbel van Buddy en laat de door jou gekozen agent (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot of Pi), die binnen Buddy op deze telefoon draait, het scherm lezen en voor je tikken, typen en scrollen. Niets verlaat de telefoon, behalve wat de agent zelf naar zijn AI-dienst stuurt (Anthropic, OpenAI, Google, xAI, GitHub of de aanbieder van je OpenCode- of Pi-model).</string>
+    <string name="service_description">Laat de door jou gekozen agent (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot of Pi), die binnen Buddy op deze telefoon draait, het scherm lezen en voor je tikken, typen en scrollen. Niets verlaat de telefoon, behalve wat de agent zelf naar zijn AI-dienst stuurt (Anthropic, OpenAI, Google, xAI, GitHub of de aanbieder van je OpenCode- of Pi-model).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -17,7 +17,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Maak kennis met Buddy</string>
-    <string name="onboarding_welcome_text">Een chatbubbel die je telefoon voor je kan bedienen.</string>
+    <string name="onboarding_welcome_text">Een chatassistent die je telefoon voor je kan bedienen.</string>
     <string name="onboarding_welcome_ask_title">Vraag het in gewone taal</string>
     <string name="onboarding_welcome_ask_text">“Antwoord Sam dat ik later kom”, “zet melk in mijn winkelmandje”.</string>
     <string name="onboarding_welcome_plan_title">Je eigen abonnement, geen API-sleutel</string>
@@ -49,7 +49,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Laat Buddy zien en tikken</string>
     <string name="onboarding_access_done">Toegankelijkheid staat aan.</string>
-    <string name="onboarding_access_text">De toegankelijkheidsservice van Buddy toont de bubbel en laat de agent het scherm lezen, tikken en typen, alleen als je hem vraagt iets te doen.</string>
+    <string name="onboarding_access_text">De toegankelijkheidsservice van Buddy laat de agent het scherm lezen, tikken en typen, alleen als je hem vraagt iets te doen.</string>
     <string name="onboarding_access_privacy">Niets verlaat de telefoon, behalve wat %1$s naar %2$s stuurt om je te antwoorden. Voor verzenden, plaatsen, kopen en verwijderen wordt altijd eerst om je akkoord gevraagd.</string>
     <string name="onboarding_access_privacy_both">Niets verlaat de telefoon, behalve wat Claude Code en Codex naar Anthropic en OpenAI sturen om je te antwoorden. Voor verzenden, plaatsen, kopen en verwijderen wordt altijd eerst om je akkoord gevraagd.</string>
     <string name="onboarding_access_privacy_opencode">Niets verlaat de telefoon, behalve wat %1$s naar de aanbieder van het model stuurt om je te antwoorden. Voor verzenden, plaatsen, kopen en verwijderen wordt altijd eerst om je akkoord gevraagd.</string>
@@ -648,7 +648,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Hoe Buddy toegankelijkheid gebruikt</string>
-    <string name="ui_a11y_what">Buddy gebruikt de toegankelijkheidsservice van Android om in andere apps te doen wat je vraagt: Buddy leest wat er op het scherm staat en tikt, typt en scrolt voor je. Buddy toont ook de zwevende bubbel.</string>
+    <string name="ui_a11y_what">Buddy gebruikt de toegankelijkheidsservice van Android om in andere apps te doen wat je vraagt: Buddy leest wat er op het scherm staat en tikt, typt en scrolt voor je.</string>
     <string name="ui_a11y_data">Terwijl een taak loopt, wordt de scherminhoud, die persoonlijke gegevens kan bevatten zoals berichten, namen of adressen, naar de AI-dienst van de door jou gekozen agent gestuurd (Anthropic voor Claude Code, OpenAI voor Codex, Google voor Antigravity, xAI voor Grok, GitHub voor Copilot of de aanbieder van je OpenCode- of Pi-model), uitsluitend om je verzoek uit te voeren.</string>
     <string name="ui_a11y_no_servers">Buddy heeft geen eigen servers. Buddy verzamelt, verkoopt of deelt deze gegevens niet en gebruikt ze niet voor advertenties.</string>
     <string name="ui_a11y_asks">Voordat er iets wordt verzonden, geplaatst, gekocht of verwijderd, vraagt Buddy om je akkoord. Je kunt de service altijd uitzetten in de toegankelijkheidsinstellingen van Android.</string>
@@ -667,8 +667,8 @@
     <string name="service_paused_note">Gepauzeerd: de telefoon is van jou tot je hervat</string>
     <string name="service_paused_toast">Gepauzeerd. Gebruik je telefoon en tik daarna op ‘Gepauzeerd’ naast de bubbel om te hervatten.</string>
     <string name="service_resumed_note">Hervat</string>
-    <string name="service_autopaused_touch">Gepauzeerd omdat je het scherm aanraakte. Tik op ‘Gepauzeerd’ naast de bubbel om te hervatten.</string>
-    <string name="service_autopaused_call">Gepauzeerd vanwege een oproep. Tik op ‘Gepauzeerd’ naast de bubbel om te hervatten.</string>
+    <string name="service_autopaused_touch">Gepauzeerd omdat je het scherm aanraakte.</string>
+    <string name="service_autopaused_call">Gepauzeerd vanwege een oproep.</string>
 
     <!-- Voice input and output -->
     <string name="voice_mic_needed">Buddy heeft de microfoon nodig. Open de Buddy-app en tik één keer op 🎙 om toegang te geven.</string>
@@ -880,7 +880,7 @@
     <string name="setup_all_set">Alles is ingesteld. Buddy is klaar voor gebruik.</string>
     <string name="setup_next_step">Volgende stap: %1$s</string>
     <string name="setup_step_a11y_title">Toegankelijkheidsservice van Buddy aanzetten</string>
-    <string name="setup_step_a11y_body">Hiermee verschijnt de bubbel en kan Buddy het scherm lezen en voor je tikken en typen.</string>
+    <string name="setup_step_a11y_body">Hiermee kan Buddy je scherm lezen en voor je tikken en typen.</string>
     <string name="setup_step_a11y_restricted">Schakelaar grijs (“Beperkte instelling”)? Android blokkeert dit voor apps die vanuit een bestand zijn geïnstalleerd. Tik op App-info, dan rechtsboven op ⋮ → Beperkte instellingen toestaan, en probeer het opnieuw.</string>
     <string name="setup_open_settings">Instellingen openen</string>
     <string name="setup_app_info">App-info</string>
@@ -905,8 +905,8 @@
     <string name="setup_step_background_body">Zodat je telefoon Buddy niet stopt om batterij te sparen terwijl de agent bezig is.</string>
     <string name="setup_allow">Toestaan</string>
     <string name="setup_step_try_title">Uitproberen</string>
-    <string name="setup_step_try_done">Buddy heeft je geantwoord. Tik wanneer je wilt op de bubbel om meer te vragen.</string>
-    <string name="setup_step_try_body">Tik op de bubbel aan de rand van je scherm en vraag bijvoorbeeld “open Messenger”, of start hier een chat.</string>
+    <string name="setup_step_try_done">Buddy heeft geantwoord. Je kunt in de app verder chatten.</string>
+    <string name="setup_step_try_body">Begin hier een chat en vraag Buddy iets op je telefoon te doen.</string>
     <string name="setup_step_try_wait">Rond eerst de stappen hierboven af.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">Toegankelijkheidsservice aanzetten</string>
@@ -922,7 +922,7 @@
     <string name="setup_face">Uiterlijk van Buddy</string>
     <string name="setup_face_buddy">Origineel</string>
     <string name="setup_face_picture">Eigen afbeelding</string>
-    <string name="setup_face_note">Een PNG of WebP met een transparante achtergrond werkt het best. Hij staat op de bubbel en naast de antwoorden van Buddy.</string>
+    <string name="setup_face_note">Een PNG of WebP met een transparante achtergrond werkt het best.</string>
     <string name="setup_face_change">Andere afbeelding kiezen</string>
     <string name="setup_face_unreadable">Die afbeelding kan niet worden gelezen. Probeer een PNG of WebP.</string>
     <string name="setup_custom_colour">Eigen kleur</string>
@@ -961,7 +961,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Telefoontools in je eigen sessies</string>
-    <string name="setup_phone_tools_info">De telefoontools van Buddy zijn een gewone MCP-server op deze telefoon. Voer deze opdracht één keer uit in een terminal op de telefoon (bijvoorbeeld in Termux), dan krijgt de agent daar de telefoontools in elke sessie, ook zonder de bubbel.</string>
+    <string name="setup_phone_tools_info">De telefoontools van Buddy zijn een gewone MCP-server op deze telefoon. Voer deze opdracht één keer uit in een terminal op de telefoon (bijvoorbeeld in Termux), dan krijgt de agent daar de telefoontools in elke sessie.</string>
     <string name="setup_copy_command">Opdracht kopiëren</string>
     <string name="setup_command_copied">Gekopieerd. Plak het in je terminal.</string>
     <string name="setup_outside_background">Op de achtergrond werken</string>
@@ -1869,7 +1869,7 @@
     <string name="tools_sms_codes_info">Eenmalige codes en pincodes in berichten staan er als [code hidden], tenzij dit aan staat</string>
     <string name="hub_tool_call_log">Leest de belgeschiedenis</string>
     <string name="hub_tool_sms_list">Leest sms\'jes</string>
-    <string name="setup_face_too_big">Die animatie is groter dan 16 MB, dus de bubbel toont hem als stilstaand beeld.</string>
+    <string name="setup_face_too_big">Deze animatie is groter dan 16 MB en wordt weergegeven als stilstaand beeld.</string>
     <string name="background_older">De helper van vóór de update draait nog, dus achtergrondchats kunnen nog werken. Om de nieuwe te starten heeft Buddy één keer Draadloze foutopsporing nodig: tik op Nu starten.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2528,4 +2528,7 @@
     <string name="prefs_surface_slate">Leisteenblauw</string>
     <string name="agy_usage_five_label">Resterend over 5 uur</string>
     <string name="agy_usage_week_label">Resterend deze week</string>
+    <string name="chat_option_on">Aan</string>
+    <string name="chat_option_off">Uit</string>
+    <string name="chat_attachment_queued">Het bericht met bijlagen wordt in de volgende beurt verzonden.</string>
 </resources>

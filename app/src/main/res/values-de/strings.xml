@@ -2,7 +2,7 @@
 <!-- Every text Buddy shows, in German (du). Source and translator notes: res/values/strings.xml. -->
 <resources>
     <string name="service_label">Buddy-Assistent</string>
-    <string name="service_description">Zeigt die Chat-Bubble von Buddy an und lässt den von dir gewählten Agenten (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot oder Pi), der in Buddy auf diesem Smartphone läuft, den Bildschirm lesen und für dich tippen, Text eingeben und scrollen. Nichts verlässt das Smartphone, außer dem, was der Agent selbst an seinen KI-Dienst sendet (Anthropic, OpenAI, Google, xAI, GitHub oder den Anbieter deines OpenCode- oder Pi-Modells).</string>
+    <string name="service_description">Lässt den von dir gewählten Agenten (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot oder Pi), der in Buddy auf diesem Smartphone läuft, den Bildschirm lesen und für dich tippen, Text eingeben und scrollen. Nichts verlässt das Smartphone, außer dem, was der Agent selbst an seinen KI-Dienst sendet (Anthropic, OpenAI, Google, xAI, GitHub oder den Anbieter deines OpenCode- oder Pi-Modells).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -17,7 +17,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Das ist Buddy</string>
-    <string name="onboarding_welcome_text">Eine Chat-Bubble, die dein Smartphone für dich bedienen kann.</string>
+    <string name="onboarding_welcome_text">Ein Chatassistent, der dein Smartphone für dich bedienen kann.</string>
     <string name="onboarding_welcome_ask_title">Frag ganz normal</string>
     <string name="onboarding_welcome_ask_text">„Antworte Sam, dass ich mich verspäte“, „leg Milch in meinen Warenkorb“.</string>
     <string name="onboarding_welcome_plan_title">Dein eigenes Abo, kein API-Schlüssel</string>
@@ -49,7 +49,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Lass Buddy sehen und tippen</string>
     <string name="onboarding_access_done">Die Bedienungshilfe ist aktiviert.</string>
-    <string name="onboarding_access_text">Die Bedienungshilfe von Buddy zeigt die Bubble an und lässt den Agenten den Bildschirm lesen, tippen und Text eingeben – nur wenn du ihn um etwas bittest.</string>
+    <string name="onboarding_access_text">Die Bedienungshilfe von Buddy lässt den Agenten den Bildschirm lesen, tippen und Text eingeben – nur wenn du ihn um etwas bittest.</string>
     <string name="onboarding_access_privacy">Nichts verlässt das Smartphone, außer dem, was %1$s an %2$s sendet, um dir zu antworten. Senden, Posten, Kaufen und Löschen brauchen immer zuerst dein OK.</string>
     <string name="onboarding_access_privacy_both">Nichts verlässt das Smartphone, außer dem, was Claude Code und Codex an Anthropic und OpenAI senden, um dir zu antworten. Senden, Posten, Kaufen und Löschen brauchen immer zuerst dein OK.</string>
     <string name="onboarding_access_privacy_opencode">Nichts verlässt das Smartphone, außer dem, was %1$s an den Anbieter des Modells sendet, um dir zu antworten. Senden, Posten, Kaufen und Löschen brauchen immer zuerst dein OK.</string>
@@ -648,7 +648,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Wie Buddy die Bedienungshilfen nutzt</string>
-    <string name="ui_a11y_what">Buddy nutzt den Bedienungshilfen-Dienst von Android, um in anderen Apps zu erledigen, worum du bittest: Buddy liest, was auf dem Bildschirm zu sehen ist, und tippt, schreibt und scrollt für dich. Außerdem zeigt Buddy die schwebende Bubble an.</string>
+    <string name="ui_a11y_what">Buddy nutzt den Bedienungshilfen-Dienst von Android, um in anderen Apps zu erledigen, worum du bittest: Buddy liest, was auf dem Bildschirm zu sehen ist, und tippt, schreibt und scrollt für dich.</string>
     <string name="ui_a11y_data">Während eine Aufgabe läuft, werden die Bildschirminhalte, die persönliche Informationen wie Nachrichten, Namen oder Adressen enthalten können, an den KI-Dienst des von dir gewählten Agenten gesendet (Anthropic für Claude Code, OpenAI für Codex, Google für Antigravity, xAI für Grok, GitHub für Copilot oder der Anbieter deines OpenCode- oder Pi-Modells), und zwar ausschließlich, um deine Anfrage auszuführen.</string>
     <string name="ui_a11y_no_servers">Buddy hat keine eigenen Server. Buddy erhebt, verkauft oder teilt diese Daten nicht und nutzt sie nicht für Werbung.</string>
     <string name="ui_a11y_asks">Bevor etwas gesendet, gepostet, gekauft oder gelöscht wird, fragt Buddy nach deinem OK. Du kannst den Dienst jederzeit in den Android-Einstellungen unter „Bedienungshilfen“ deaktivieren.</string>
@@ -667,8 +667,8 @@
     <string name="service_paused_note">Pausiert: Das Smartphone gehört dir, bis du die Aufgabe fortsetzt</string>
     <string name="service_paused_toast">Pausiert. Nutze dein Smartphone und tippe dann neben der Bubble auf „Pausiert“, um die Aufgabe fortzusetzen.</string>
     <string name="service_resumed_note">Fortgesetzt</string>
-    <string name="service_autopaused_touch">Pausiert, weil du den Bildschirm berührt hast. Tippe neben der Bubble auf „Pausiert“, um die Aufgabe fortzusetzen.</string>
-    <string name="service_autopaused_call">Pausiert wegen eines Anrufs. Tippe neben der Bubble auf „Pausiert“, um die Aufgabe fortzusetzen.</string>
+    <string name="service_autopaused_touch">Pausiert, weil du den Bildschirm berührt hast.</string>
+    <string name="service_autopaused_call">Pausiert wegen eines Anrufs.</string>
 
     <!-- Voice input and output -->
     <string name="voice_mic_needed">Buddy braucht das Mikrofon. Öffne die Buddy-App und tippe einmal auf 🎙, um den Zugriff zu erlauben.</string>
@@ -880,7 +880,7 @@
     <string name="setup_all_set">Alles eingerichtet. Buddy ist bereit.</string>
     <string name="setup_next_step">Als Nächstes: %1$s</string>
     <string name="setup_step_a11y_title">Bedienungshilfe von Buddy aktivieren</string>
-    <string name="setup_step_a11y_body">Damit erscheint die Bubble und Buddy kann den Bildschirm lesen sowie für dich tippen und Text eingeben.</string>
+    <string name="setup_step_a11y_body">Damit kann Buddy den Bildschirm lesen und für dich tippen und Text eingeben.</string>
     <string name="setup_step_a11y_restricted">Schalter ausgegraut („Eingeschränkte Einstellung“)? Android blockiert das bei Apps, die aus einer Datei installiert wurden. Tippe auf App-Info, dann oben rechts auf ⋮ → Eingeschränkte Einstellungen zulassen und versuche es noch einmal.</string>
     <string name="setup_open_settings">Einstellungen öffnen</string>
     <string name="setup_app_info">App-Info</string>
@@ -905,8 +905,8 @@
     <string name="setup_step_background_body">Damit dein Smartphone Buddy nicht zum Akkusparen beendet, während der Agent arbeitet.</string>
     <string name="setup_allow">Zulassen</string>
     <string name="setup_step_try_title">Ausprobieren</string>
-    <string name="setup_step_try_done">Buddy hat dir geantwortet. Tippe jederzeit auf die Bubble, um mehr zu fragen.</string>
-    <string name="setup_step_try_body">Tippe auf die Bubble am Bildschirmrand und frag etwas wie „Öffne Messenger“ oder starte hier einen Chat.</string>
+    <string name="setup_step_try_done">Buddy hat dir geantwortet. Du kannst in der App weiterchatten.</string>
+    <string name="setup_step_try_body">Starte hier einen Chat und bitte Buddy, etwas auf deinem Smartphone zu tun.</string>
     <string name="setup_step_try_wait">Schließe zuerst die Schritte oben ab.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">Bedienungshilfe aktivieren</string>
@@ -922,7 +922,7 @@
     <string name="setup_face">Buddys Aussehen</string>
     <string name="setup_face_buddy">Original</string>
     <string name="setup_face_picture">Eigenes Bild</string>
-    <string name="setup_face_note">Am besten passt ein PNG oder WebP mit transparentem Hintergrund. Es erscheint auf der Bubble und neben Buddys Antworten.</string>
+    <string name="setup_face_note">Am besten passt ein PNG oder WebP mit transparentem Hintergrund.</string>
     <string name="setup_face_change">Anderes Bild wählen</string>
     <string name="setup_face_unreadable">Das Bild konnte nicht gelesen werden. Versuche ein PNG oder WebP.</string>
     <string name="setup_custom_colour">Eigene Farbe</string>
@@ -961,7 +961,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Smartphone-Tools in deinen eigenen Sitzungen</string>
-    <string name="setup_phone_tools_info">Buddys Smartphone-Tools sind ein normaler MCP-Server auf diesem Smartphone. Führe diesen Befehl einmal in einem Terminal auf dem Smartphone aus (zum Beispiel in Termux), dann bekommt der Agent dort die Smartphone-Tools in jeder Sitzung, auch ohne die Bubble.</string>
+    <string name="setup_phone_tools_info">Buddys Smartphone-Tools sind ein normaler MCP-Server auf diesem Smartphone. Führe diesen Befehl einmal in einem Terminal auf dem Smartphone aus (zum Beispiel in Termux), dann bekommt der Agent dort die Smartphone-Tools in jeder Sitzung.</string>
     <string name="setup_copy_command">Befehl kopieren</string>
     <string name="setup_command_copied">Kopiert. Füge ihn in dein Terminal ein.</string>
     <string name="setup_outside_background">Im Hintergrund arbeiten</string>
@@ -1870,7 +1870,7 @@
     <string name="tools_sms_codes_info">Einmalcodes und PINs in Nachrichten erscheinen als [code hidden], außer wenn das an ist</string>
     <string name="hub_tool_call_log">Liest die Anrufliste</string>
     <string name="hub_tool_sms_list">Liest SMS</string>
-    <string name="setup_face_too_big">Die Animation ist größer als 16 MB, deshalb zeigt die Bubble sie als Standbild.</string>
+    <string name="setup_face_too_big">Die Animation ist größer als 16 MB und wird als Standbild angezeigt.</string>
     <string name="background_older">Der Helfer von vor dem Update läuft noch, Hintergrund-Chats können also noch funktionieren. Für den neuen braucht Buddy einmal Drahtloses Debugging: Tippe auf Jetzt starten.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2529,4 +2529,7 @@
     <string name="prefs_surface_slate">Schieferblau</string>
     <string name="agy_usage_five_label">Verbleibend · 5 Stunden</string>
     <string name="agy_usage_week_label">Verbleibend · Woche</string>
+    <string name="chat_option_on">Ein</string>
+    <string name="chat_option_off">Aus</string>
+    <string name="chat_attachment_queued">Die Nachricht mit Anhang wird in der nächsten Runde gesendet.</string>
 </resources>

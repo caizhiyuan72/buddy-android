@@ -237,6 +237,7 @@ final class ChatHub {
     }
 
     void delete(Sessions.Session s) {
+        returnedMessages.remove(s);
         savedFiles.remove(s.id);
         if (s.running) { // (stopped below; its end won't be heard of for a chat that's gone: over now, its screen with it)
             s.running = false;
@@ -277,6 +278,107 @@ final class ChatHub {
         Schedules.cancelAll(app, s);
         Events.forget(app, s.id);
         changed();
+    }
+
+    static final class ComposerMessage {
+        final String text;
+        final List<String> files, linux, recipients;
+        Team queuedTeam;
+        boolean returned;
+
+        ComposerMessage(String text, List<String> files, List<String> linux, List<String> recipients) {
+            this.text = text;
+            this.files = new ArrayList<>(files);
+            this.linux = new ArrayList<>(linux);
+            this.recipients = new ArrayList<>(recipients);
+        }
+    }
+
+    private final java.util.Map<Sessions.Session, ComposerMessage> waitingMessages = new java.util.LinkedHashMap<>();
+
+    String sendFromComposer(Sessions.Session ses, ComposerMessage message) {
+        boolean hasAttachments = !message.files.isEmpty() || !message.linux.isEmpty();
+        ComposerMessage existing = waitingMessages.get(ses);
+        if (hasAttachments && existing != null && !existing.returned) return app.getString(R.string.chat_attachment_queued);
+        if (hasAttachments && recipientsRunning(ses, message)) {
+            message.queuedTeam = composerTeam(ses);
+            if (existing != null) returnComposerMessage(ses, existing);
+            waitingMessages.put(ses, message);
+            add(ses, Bubble.Kind.STEP, app.getString(R.string.chat_attachment_queued));
+            return null;
+        }
+        return sendComposerMessage(ses, message);
+    }
+
+    private Team composerTeam(Sessions.Session ses) {
+        if (ses.member.isEmpty()) return ses.team;
+        Sessions.Session lead = sessions.find(ses.parent);
+        if (lead == null || lead.team == null || lead.team.byId(ses.member) == null) return null;
+        return lead.team;
+    }
+
+    private boolean recipientsRunning(Sessions.Session ses, ComposerMessage message) {
+        if (ses.running) return true;
+        if (ses.team != null && ses.parent.isEmpty()) {
+            for (String recipient : message.recipients) {
+                Sessions.Session member = Team.session(this, ses.id, recipient);
+                if (member != null && member.running) return true;
+            }
+        }
+        return false;
+    }
+
+    private String sendComposerMessage(Sessions.Session ses, ComposerMessage message) {
+        Sessions.Session lead = ses.member.isEmpty() ? null : sessions.find(ses.parent);
+        Team.Member member = lead == null || lead.team == null ? null : lead.team.byId(ses.member);
+        if (member != null) return Team.tell(this, lead, member, null, message.text, message.files, message.linux);
+        if (ses.team != null && ses.parent.isEmpty()) {
+            return sendTeam(ses, message.text, message.files, message.linux, message.recipients);
+        }
+        return send(ses, message.text, message.files, message.linux);
+    }
+
+    private final java.util.Map<Sessions.Session, List<ComposerMessage>> returnedMessages = new java.util.HashMap<>();
+
+    private void returnComposerMessage(Sessions.Session ses, ComposerMessage message) {
+        waitingMessages.remove(ses);
+        Sessions.Session draft = sessions.find(ses.id) == ses ? ses : sessions.find(ses.parent);
+        if (draft != null) returnedMessages.computeIfAbsent(draft, key -> new ArrayList<>()).add(message);
+    }
+
+    List<ComposerMessage> takeReturnedMessages(Sessions.Session ses) {
+        List<ComposerMessage> messages = returnedMessages.remove(ses);
+        return messages == null ? java.util.Collections.emptyList() : messages;
+    }
+
+    private final Runnable sendWaitingMessages = this::sendWaiting;
+
+    private void sendWaiting() {
+        for (Sessions.Session ses : new ArrayList<>(waitingMessages.keySet())) {
+            ComposerMessage message = waitingMessages.get(ses);
+            if (message == null) continue;
+            if (message.returned || sessions.find(ses.id) != ses) {
+                returnComposerMessage(ses, message);
+                changed();
+                continue;
+            }
+            Team team = composerTeam(ses);
+            if (message.queuedTeam != team || (!ses.member.isEmpty() && team == null)
+                    || (ses.team != null && message.recipients.stream()
+                    .anyMatch(id -> !Team.LEADER.equals(id) && ses.team.byId(id) == null))) {
+                returnComposerMessage(ses, message);
+                changed();
+                continue;
+            }
+            if (recipientsRunning(ses, message)) continue;
+            waitingMessages.remove(ses);
+            String error = sendComposerMessage(ses, message);
+            if (error != null) {
+                returnComposerMessage(ses, message);
+                add(ses, Bubble.Kind.STEP, error);
+                changed();
+            }
+        }
     }
 
     /** Sends a message. Returns an error text, or null when sent. */
@@ -1245,13 +1347,18 @@ final class ChatHub {
     }
 
     void stop(Sessions.Session ses) {
+        ComposerMessage message = waitingMessages.get(ses);
+        if (message != null) message.returned = true;
         if (ses.parent.isEmpty()) { // a stopped task's helpers stop with it, and its team's members
             Helpers.stop(this, ses.id);
             Team.stop(this, ses.id);
             // (and its leader doesn't carry on by itself, also when it wasn't working: until the user writes again)
             if (ses.team != null) ses.carriedOn = Team.MAX_CARRY_ON;
         }
-        if (!ses.running) return;
+        if (!ses.running) {
+            if (message != null) changed();
+            return;
+        }
         BuddyService svc = BuddyService.get();
         if (svc != null) svc.stopPaused();
         try {
@@ -1853,9 +1960,6 @@ final class ChatHub {
             sessions.save(ses);
         }
         if (kind == Bubble.Kind.BUDDY && !viewing.contains(ses) && ses.parent.isEmpty()) ses.unread = true;
-        // not during a live voice call: the voice tells the user itself (nor a helper's report, which is for its parent)
-        if (kind == Bubble.Kind.BUDDY && !text.isEmpty() && Prefs.speakReplies(app) && !CodexLive.on() && ses.parent.isEmpty())
-            Voice.speak(app, text);
         Sessions.Msg m = ses.messages.get(ses.messages.size() - 1);
         for (Listener l : new ArrayList<>(listeners)) l.onMessage(ses, m);
     }
@@ -1953,6 +2057,10 @@ final class ChatHub {
     }
 
     void changed() {
+        if (!waitingMessages.isEmpty()) {
+            main.removeCallbacks(sendWaitingMessages);
+            main.post(sendWaitingMessages);
+        }
         CodexLive.refresh(); // a live call's status follows the chat (Working on it…)
         boolean now = runningCount() > 0;
         if (wasRunning && !now) {

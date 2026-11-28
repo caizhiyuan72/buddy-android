@@ -2,7 +2,7 @@
 <!-- Buddy's UI text in Hindi. English source: res/values/strings.xml. -->
 <resources>
     <string name="service_label">Buddy असिस्टेंट</string>
-    <string name="service_description">Buddy चैट बबल दिखाता है और इस फ़ोन पर Buddy के अंदर चल रहे आपके चुने गए एजेंट (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot या Pi) को आपके लिए स्क्रीन पढ़ने, टैप करने, टाइप करने और स्क्रोल करने देता है. एजेंट खुद अपनी एआई सेवा (Anthropic, OpenAI, Google, xAI, GitHub या आपके OpenCode या Pi मॉडल का प्रोवाइडर) को जो भेजता है, उसके अलावा कुछ भी फ़ोन से बाहर नहीं जाता.</string>
+    <string name="service_description">इस फ़ोन पर Buddy के अंदर चल रहे आपके चुने गए एजेंट (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot या Pi) को आपके लिए स्क्रीन पढ़ने, टैप करने, टाइप करने और स्क्रोल करने देता है. एजेंट खुद अपनी एआई सेवा (Anthropic, OpenAI, Google, xAI, GitHub या आपके OpenCode या Pi मॉडल का प्रोवाइडर) को जो भेजता है, उसके अलावा कुछ भी फ़ोन से बाहर नहीं जाता.</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -17,7 +17,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Buddy से मिलें</string>
-    <string name="onboarding_welcome_text">एक चैट बबल, जो आपके लिए आपका फ़ोन चला सकता है.</string>
+    <string name="onboarding_welcome_text">एक चैट सहायक, जो आपके लिए आपका फ़ोन चला सकता है।</string>
     <string name="onboarding_welcome_ask_title">आसान शब्दों में कहें</string>
     <string name="onboarding_welcome_ask_text">“राहुल को जवाब दें कि मुझे देर हो जाएगी”, “मेरी बास्केट में दूध जोड़ें”.</string>
     <string name="onboarding_welcome_plan_title">आपका अपना प्लान, API कुंजी की ज़रूरत नहीं</string>
@@ -49,7 +49,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Buddy को देखने और टैप करने दें</string>
     <string name="onboarding_access_done">सुलभता सेवा चालू है.</string>
-    <string name="onboarding_access_text">Buddy की सुलभता सेवा बबल दिखाती है और एजेंट को स्क्रीन पढ़ने, टैप करने और टाइप करने देती है. ऐसा सिर्फ़ तब होता है, जब आप उससे कुछ करने को कहते हैं.</string>
+    <string name="onboarding_access_text">Buddy की सुलभता सेवा एजेंट को स्क्रीन पढ़ने, टैप करने और टाइप करने देती है. ऐसा सिर्फ़ तब होता है, जब आप उससे कुछ करने को कहते हैं.</string>
     <string name="onboarding_access_privacy">आपको जवाब देने के लिए %1$s जो कुछ %2$s को भेजता है, उसके अलावा कुछ भी फ़ोन से बाहर नहीं जाता. भेजने, पोस्ट करने, खरीदने और मिटाने से पहले हमेशा आपकी मंज़ूरी ली जाती है.</string>
     <string name="onboarding_access_privacy_both">आपको जवाब देने के लिए Claude Code और Codex जो कुछ Anthropic और OpenAI को भेजते हैं, उसके अलावा कुछ भी फ़ोन से बाहर नहीं जाता. भेजने, पोस्ट करने, खरीदने और मिटाने से पहले हमेशा आपकी मंज़ूरी ली जाती है.</string>
     <string name="onboarding_access_privacy_opencode">आपको जवाब देने के लिए %1$s जो कुछ मॉडल के प्रोवाइडर को भेजता है, उसके अलावा कुछ भी फ़ोन से बाहर नहीं जाता. भेजने, पोस्ट करने, खरीदने और मिटाने से पहले हमेशा आपकी मंज़ूरी ली जाती है.</string>
@@ -645,7 +645,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Buddy सुलभता सेवा का इस्तेमाल कैसे करता है</string>
-    <string name="ui_a11y_what">Buddy, Android की सुलभता सेवा का इस्तेमाल करके दूसरे ऐप में वह काम करता है जो आप कहते हैं: यह स्क्रीन पर दिख रही चीज़ें पढ़ता है और आपके लिए टैप, टाइप और स्क्रोल करता है. यह तैरता हुआ बबल भी दिखाता है.</string>
+    <string name="ui_a11y_what">Buddy, Android की सुलभता सेवा का इस्तेमाल करके दूसरे ऐप में वह काम करता है जो आप कहते हैं: यह स्क्रीन पर दिख रही चीज़ें पढ़ता है और आपके लिए टैप, टाइप और स्क्रोल करता है.</string>
     <string name="ui_a11y_data">टास्क चलने के दौरान, स्क्रीन का कॉन्टेंट आपके चुने गए एजेंट की एआई सेवा को भेजा जाता है (Claude Code के लिए Anthropic, Codex के लिए OpenAI, Antigravity के लिए Google, Grok के लिए xAI, Copilot के लिए GitHub या आपके OpenCode या Pi मॉडल का प्रोवाइडर). इसमें मैसेज, नाम या पते जैसी निजी जानकारी हो सकती है. इसे सिर्फ़ आपका अनुरोध पूरा करने के लिए भेजा जाता है.</string>
     <string name="ui_a11y_no_servers">Buddy के अपने कोई सर्वर नहीं हैं. यह इस डेटा को न तो इकट्ठा करता है, न बेचता है और न ही शेयर करता है. साथ ही, यह इसका इस्तेमाल विज्ञापनों के लिए भी नहीं करता.</string>
     <string name="ui_a11y_asks">कुछ भी भेजने, पोस्ट करने, खरीदने या मिटाने से पहले Buddy आपकी मंज़ूरी लेता है. आप Android की सुलभता सेटिंग में जाकर किसी भी समय यह सेवा बंद कर सकते हैं.</string>
@@ -664,8 +664,8 @@
     <string name="service_paused_note">पॉज़ किया गया: जब तक आप फिर से शुरू नहीं करते, फ़ोन आपके हाथ में है</string>
     <string name="service_paused_toast">पॉज़ किया गया. अपना फ़ोन इस्तेमाल करें, फिर दोबारा शुरू करने के लिए बबल के पास “पॉज़ है” पर टैप करें.</string>
     <string name="service_resumed_note">फिर से शुरू किया गया</string>
-    <string name="service_autopaused_touch">पॉज़ किया गया, क्योंकि आपने स्क्रीन छुई. फिर शुरू करने के लिए बबल के पास “पॉज़ है” पर टैप करें.</string>
-    <string name="service_autopaused_call">कॉल की वजह से पॉज़ किया गया. फिर शुरू करने के लिए बबल के पास “पॉज़ है” पर टैप करें.</string>
+    <string name="service_autopaused_touch">पॉज़ किया गया, क्योंकि आपने स्क्रीन छुई.</string>
+    <string name="service_autopaused_call">कॉल की वजह से पॉज़ किया गया.</string>
 
     <!-- Voice input and output -->
     <string name="voice_mic_needed">Buddy को माइक्रोफ़ोन की ज़रूरत है. अनुमति देने के लिए Buddy ऐप खोलें और एक बार 🎙 पर टैप करें.</string>
@@ -876,7 +876,7 @@
     <string name="setup_all_set">सब हो गया. Buddy तैयार है.</string>
     <string name="setup_next_step">अगला: %1$s</string>
     <string name="setup_step_a11y_title">Buddy की सुलभता सेवा चालू करें</string>
-    <string name="setup_step_a11y_body">इससे बबल दिखता है और Buddy आपके लिए स्क्रीन पढ़ पाता है, टैप और टाइप कर पाता है.</string>
+    <string name="setup_step_a11y_body">इससे Buddy आपके लिए स्क्रीन पढ़ सकता है, टैप कर सकता है और टाइप कर सकता है।</string>
     <string name="setup_step_a11y_restricted">स्विच धूसर है (“पाबंदी वाली सेटिंग”)? Android, फ़ाइल से इंस्टॉल किए गए ऐप के लिए इसे ब्लॉक करता है. “ऐप्लिकेशन की जानकारी” पर टैप करें. इसके बाद सबसे ऊपर दाईं ओर ⋮ → “पाबंदी वाली सेटिंग को अनुमति दें” पर टैप करें और फिर से कोशिश करें.</string>
     <string name="setup_open_settings">सेटिंग खोलें</string>
     <string name="setup_app_info">ऐप्लिकेशन की जानकारी</string>
@@ -901,8 +901,8 @@
     <string name="setup_step_background_body">ताकि एजेंट के काम करते समय, बैटरी बचाने के लिए आपका फ़ोन Buddy को बंद न कर दे.</string>
     <string name="setup_allow">अनुमति दें</string>
     <string name="setup_step_try_title">आज़माएं</string>
-    <string name="setup_step_try_done">Buddy ने आपको जवाब दे दिया है. और कुछ पूछने के लिए कभी भी बबल पर टैप करें.</string>
-    <string name="setup_step_try_body">अपनी स्क्रीन के किनारे पर मौजूद बबल पर टैप करें और कुछ ऐसा कहें, जैसे “Messenger खोलें”. या यहीं कोई चैट शुरू करें.</string>
+    <string name="setup_step_try_done">Buddy ने जवाब दे दिया है। आप ऐप में बातचीत जारी रख सकते हैं।</string>
+    <string name="setup_step_try_body">यहाँ चैट शुरू करें और Buddy से अपने फ़ोन पर कोई काम करने को कहें।</string>
     <string name="setup_step_try_wait">पहले ऊपर दिए गए चरण पूरे करें.</string>
     <string name="setup_step_name_a11y">सुलभता सेवा चालू करें</string>
     <string name="setup_step_name_install">अपना एजेंट इंस्टॉल करें</string>
@@ -917,7 +917,7 @@
     <string name="setup_face">Buddy का रूप</string>
     <string name="setup_face_buddy">मूल</string>
     <string name="setup_face_picture">आपकी तस्वीर</string>
-    <string name="setup_face_note">पारदर्शी बैकग्राउंड वाली PNG या WebP सबसे अच्छी लगती है। यह बबल पर और Buddy के जवाबों के पास दिखती है।</string>
+    <string name="setup_face_note">पारदर्शी बैकग्राउंड वाली PNG या WebP सबसे अच्छी लगती है।</string>
     <string name="setup_face_change">दूसरी तस्वीर चुनें</string>
     <string name="setup_face_unreadable">यह तस्वीर पढ़ी नहीं जा सकी। PNG या WebP आज़माएँ।</string>
     <string name="setup_custom_colour">कस्टम रंग</string>
@@ -955,7 +955,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">आपके अपने सेशन में फ़ोन टूल</string>
-    <string name="setup_phone_tools_info">Buddy के फ़ोन टूल इस फ़ोन पर एक सामान्य MCP सर्वर हैं. फ़ोन के किसी टर्मिनल (जैसे Termux) में इसे एक बार चलाएं. इसके बाद उस एजेंट को हर सेशन में फ़ोन टूल मिलेंगे, बबल के बिना भी.</string>
+    <string name="setup_phone_tools_info">Buddy के फ़ोन टूल इस फ़ोन पर एक सामान्य MCP सर्वर हैं. फ़ोन के किसी टर्मिनल (जैसे Termux) में इसे एक बार चलाएं. इसके बाद उस एजेंट को हर सेशन में फ़ोन टूल मिलेंगे.</string>
     <string name="setup_copy_command">कमांड कॉपी करें</string>
     <string name="setup_command_copied">कॉपी किया गया. इसे अपने टर्मिनल में चिपकाएं.</string>
     <string name="setup_outside_background">बैकग्राउंड में काम करें</string>
@@ -1863,7 +1863,7 @@
     <string name="tools_sms_codes_info">मैसेज में एक बार वाले कोड और PIN [code hidden] के रूप में दिखते हैं, जब तक यह चालू न हो</string>
     <string name="hub_tool_call_log">कॉल लॉग पढ़ रहा है</string>
     <string name="hub_tool_sms_list">SMS पढ़ रहा है</string>
-    <string name="setup_face_too_big">यह ऐनिमेशन 16 MB से बड़ा है, इसलिए बबल इसे स्थिर तस्वीर की तरह दिखाता है।</string>
+    <string name="setup_face_too_big">यह ऐनिमेशन 16 MB से बड़ा है और स्थिर तस्वीर के रूप में दिखेगा।</string>
     <string name="background_older">अपडेट से पहले वाला हेल्पर अब भी चल रहा है, इसलिए बैकग्राउंड चैट काम कर सकते हैं। नया शुरू करने के लिए Buddy को एक बार वायरलेस डीबगिंग चाहिए: अभी शुरू करें पर टैप करें।</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2522,4 +2522,7 @@
     <string name="prefs_surface_slate">स्लेटी नीला</string>
     <string name="agy_usage_five_label">5 घंटे का शेष कोटा</string>
     <string name="agy_usage_week_label">साप्ताहिक शेष कोटा</string>
+    <string name="chat_option_on">चालू</string>
+    <string name="chat_option_off">बंद</string>
+    <string name="chat_attachment_queued">अटैचमेंट वाला संदेश अगले टर्न में भेजा जाएगा।</string>
 </resources>

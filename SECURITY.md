@@ -11,7 +11,7 @@ Helpful details: your Buddy version (GitHub or Play), the agent and model, what 
 ## What counts
 
 - An agent (or a web page, message or notification it reads) gets a risky action done without an approval card, or with an approval meant for something else.
-- Another app on the phone uses Buddy's phone tools server (127.0.0.1:8765) or its events without the per-install token.
+- Another app on the phone uses Buddy's phone tools server (127.0.0.1:18765) or its events without the per-install token.
 - A notification rule's run acts outside what its rule allows.
 - Private data (chats, screen text, sign-ins) leaves the phone other than to the AI service you chose.
 

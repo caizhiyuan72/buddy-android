@@ -2,7 +2,7 @@
 <!-- Every text Buddy shows, in French (vous). Source: res/values/strings.xml (English, with translator comments). -->
 <resources>
     <string name="service_label">Assistant Buddy</string>
-    <string name="service_description">Affiche la bulle de discussion de Buddy et permet à l\'agent que vous choisissez (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot ou Pi), qui tourne dans Buddy sur ce téléphone, de lire l\'écran, d\'appuyer, d\'écrire et de faire défiler pour vous. Rien ne quitte le téléphone, sauf ce que l\'agent lui-même envoie à son service d\'IA (Anthropic, OpenAI, Google, xAI, GitHub ou le fournisseur de votre modèle OpenCode ou Pi).</string>
+    <string name="service_description">Permet à l\'agent que vous choisissez (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot ou Pi), qui tourne dans Buddy sur ce téléphone, de lire l\'écran, d\'appuyer, d\'écrire et de faire défiler pour vous. Rien ne quitte le téléphone, sauf ce que l\'agent lui-même envoie à son service d\'IA (Anthropic, OpenAI, Google, xAI, GitHub ou le fournisseur de votre modèle OpenCode ou Pi).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -23,7 +23,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Voici Buddy</string>
-    <string name="onboarding_welcome_text">Une bulle de discussion qui peut utiliser votre téléphone à votre place.</string>
+    <string name="onboarding_welcome_text">Un assistant qui peut utiliser votre téléphone à votre place.</string>
     <string name="onboarding_welcome_ask_title">Demandez avec vos mots</string>
     <!-- Two example requests a user could type. Translate them naturally and use your language's quotation marks. -->
     <string name="onboarding_welcome_ask_text">« Réponds à Sam que je suis en retard », « ajoute du lait à mon panier ».</string>
@@ -60,7 +60,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Laissez Buddy voir et appuyer</string>
     <string name="onboarding_access_done">L\'accessibilité est activée.</string>
-    <string name="onboarding_access_text">Le service d\'accessibilité de Buddy affiche la bulle et permet à l\'agent de lire l\'écran, d\'appuyer et d\'écrire, uniquement quand vous lui demandez de faire quelque chose.</string>
+    <string name="onboarding_access_text">Le service d\'accessibilité de Buddy permet à l\'agent de lire l\'écran, d\'appuyer et d\'écrire, uniquement quand vous lui demandez de faire quelque chose.</string>
     <!-- %1$s = the agent's name (Claude Code or Codex); %2$s = the company it sends to (Anthropic or OpenAI). -->
     <string name="onboarding_access_privacy">Rien ne quitte le téléphone, sauf ce que %1$s envoie à %2$s pour vous répondre. Avant d\'envoyer, de publier, d\'acheter ou de supprimer, Buddy demande toujours votre accord.</string>
     <!-- Same as onboarding_access_privacy, when both Claude Code and Codex are set up. -->
@@ -163,7 +163,7 @@
     <!-- Home screen: the chat list. -->
     <!-- Floating button that starts a chat, and the title of the sheet that picks its agent. Keep short. -->
     <string name="main_new_chat">Nouvelle discussion</string>
-    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:8765). -->
+    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:18765). -->
     <string name="main_status_ready">prêt · %1$s</string>
     <!-- Small lowercase mono status while setup isn't finished: %1$d steps done out of %2$d. -->
     <string name="main_status_setup">configuration %1$d/%2$d</string>
@@ -853,7 +853,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Comment Buddy utilise l\'accessibilité</string>
-    <string name="ui_a11y_what">Buddy utilise le service d\'accessibilité d\'Android pour faire ce que vous demandez dans d\'autres applis : il lit ce qui s\'affiche à l\'écran, appuie, écrit et fait défiler pour vous. Il affiche aussi la bulle flottante.</string>
+    <string name="ui_a11y_what">Buddy utilise le service d\'accessibilité d\'Android pour faire ce que vous demandez dans d\'autres applis : il lit ce qui s\'affiche à l\'écran, appuie, écrit et fait défiler pour vous.</string>
     <string name="ui_a11y_data">Pendant une tâche, le contenu de l\'écran, qui peut inclure des informations personnelles comme des messages, des noms ou des adresses, est envoyé au service d\'IA de l\'agent que vous choisissez (Anthropic pour Claude Code, OpenAI pour Codex, Google pour Antigravity, xAI pour Grok, GitHub pour Copilot, ou le fournisseur de votre modèle OpenCode ou Pi), uniquement pour exécuter votre demande.</string>
     <string name="ui_a11y_no_servers">Buddy n\'a pas de serveurs à lui. Il ne collecte, ne vend ni ne partage ces données, et ne les utilise pas à des fins publicitaires.</string>
     <string name="ui_a11y_asks">Avant toute action qui envoie, publie, achète ou supprime, Buddy demande votre accord. Vous pouvez désactiver le service à tout moment dans les paramètres d\'accessibilité d\'Android.</string>
@@ -881,8 +881,8 @@
     <string name="service_paused_toast">En pause. Utilisez votre téléphone, puis appuyez sur « En pause » à côté de la bulle pour reprendre.</string>
     <!-- Note in the chat when the user resumes the agent. -->
     <string name="service_resumed_note">Reprise</string>
-    <string name="service_autopaused_touch">En pause, car vous avez touché l’écran. Appuyez sur « En pause » à côté de la bulle pour reprendre.</string>
-    <string name="service_autopaused_call">En pause à cause d’un appel. Appuyez sur « En pause » à côté de la bulle pour reprendre.</string>
+    <string name="service_autopaused_touch">En pause, car vous avez touché l’écran.</string>
+    <string name="service_autopaused_call">En pause à cause d’un appel.</string>
 
     <!-- Voice input and output -->
     <!-- 🎙 = the mic button. -->
@@ -1165,7 +1165,7 @@
     <!-- %1$s = name of the next unfinished setup step, e.g. "Install Claude Code". -->
     <string name="setup_next_step">Prochaine étape : %1$s</string>
     <string name="setup_step_a11y_title">Activer le service d\'accessibilité de Buddy</string>
-    <string name="setup_step_a11y_body">Ce service affiche la bulle et permet à Buddy de lire l\'écran, d\'appuyer et d\'écrire pour vous.</string>
+    <string name="setup_step_a11y_body">Permet à Buddy de lire l’écran, d’appuyer et d’écrire pour vous.</string>
     <!-- Second paragraph of the accessibility step on Android 13+. "Restricted setting", "App info" and "Allow restricted settings" are Android's own labels: use the wording Android uses in your language. ⋮ is the three-dot menu icon. -->
     <string name="setup_step_a11y_restricted">Bouton grisé (« Paramètre restreint ») ? Android bloque cette option pour les applis installées depuis un fichier. Appuyez sur Infos sur l\'appli, puis sur ⋮ en haut à droite → Autoriser les paramètres restreints, et réessayez.</string>
     <!-- Button: opens Android's accessibility settings. -->
@@ -1204,9 +1204,9 @@
     <string name="setup_allow">Autoriser</string>
     <!-- Name of the last setup step: try Buddy out. -->
     <string name="setup_step_try_title">Essayer</string>
-    <string name="setup_step_try_done">Buddy vous a répondu. Appuyez sur la bulle à tout moment pour lui demander autre chose.</string>
+    <string name="setup_step_try_done">Buddy vous a répondu. Vous pouvez poursuivre la discussion dans l’application.</string>
     <!-- "open Messenger" is an example of what to say to Buddy: translate it. -->
-    <string name="setup_step_try_body">Appuyez sur la bulle au bord de l\'écran et demandez par exemple « ouvre Messenger », ou démarrez une discussion ici.</string>
+    <string name="setup_step_try_body">Démarrez une discussion ici et demandez à Buddy de faire quelque chose sur votre téléphone.</string>
     <string name="setup_step_try_wait">Terminez d\'abord les étapes ci-dessus.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">Activer le service d\'accessibilité</string>
@@ -1226,7 +1226,7 @@
     <string name="setup_face">Apparence de Buddy</string>
     <string name="setup_face_buddy">Original</string>
     <string name="setup_face_picture">Votre image</string>
-    <string name="setup_face_note">Un PNG ou WebP à fond transparent donne le meilleur résultat. Elle s\'affiche sur la bulle et à côté des réponses de Buddy.</string>
+    <string name="setup_face_note">Un PNG ou WebP à fond transparent donne le meilleur résultat.</string>
     <string name="setup_face_change">Choisir une autre image</string>
     <string name="setup_face_unreadable">Impossible de lire cette image. Essayez un PNG ou un WebP.</string>
     <!-- Read by TalkBack: the swatch that opens the custom colour sheet. -->
@@ -1273,7 +1273,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Outils du téléphone dans vos propres sessions</string>
-    <string name="setup_phone_tools_info">Les outils du téléphone de Buddy forment un serveur MCP standard sur ce téléphone. Exécutez cette commande une fois dans un terminal du téléphone (Termux, par exemple) : cet agent disposera des outils du téléphone dans chaque session, même sans la bulle.</string>
+    <string name="setup_phone_tools_info">Les outils du téléphone de Buddy forment un serveur MCP standard sur ce téléphone. Exécutez cette commande une fois dans un terminal du téléphone (Termux, par exemple) : cet agent disposera des outils du téléphone dans chaque session.</string>
     <!-- Button. -->
     <string name="setup_copy_command">Copier la commande</string>
     <string name="setup_command_copied">Copiée. Collez-la dans votre terminal.</string>
@@ -2303,7 +2303,7 @@
     <string name="tools_sms_codes_info">Les codes à usage unique et les PIN des messages s\'affichent comme [code hidden], sauf si c\'est activé</string>
     <string name="hub_tool_call_log">Lit le journal d\'appels</string>
     <string name="hub_tool_sms_list">Lit les SMS</string>
-    <string name="setup_face_too_big">Cette animation dépasse 16 Mo : la bulle l\'affiche comme une image fixe.</string>
+    <string name="setup_face_too_big">Cette animation dépasse 16 Mo et sera affichée comme une image fixe.</string>
     <string name="background_older">L\'assistant d\'avant la mise à jour tourne encore : les discussions en arrière-plan peuvent encore marcher. Pour lancer le nouveau, Buddy a besoin une fois du débogage sans fil : touchez Démarrer maintenant.</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -2962,4 +2962,7 @@
     <string name="prefs_surface_slate">Bleu ardoise</string>
     <string name="agy_usage_five_label">Restant sur 5 heures</string>
     <string name="agy_usage_week_label">Restant cette semaine</string>
+    <string name="chat_option_on">Activé</string>
+    <string name="chat_option_off">Désactivé</string>
+    <string name="chat_attachment_queued">Le message avec pièces jointes sera envoyé au prochain tour.</string>
 </resources>

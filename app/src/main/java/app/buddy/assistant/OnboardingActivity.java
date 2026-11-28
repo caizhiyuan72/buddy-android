@@ -505,7 +505,6 @@ public class OnboardingActivity extends Screen implements Account.Listener {
         LinearLayout.LayoutParams ep = full();
         ep.topMargin = dp(this, 16);
         body.addView(ex, ep);
-        note(getString(R.string.onboarding_try_tip));
         primary(getString(R.string.onboarding_try_now), v -> {
             Prefs.setOnboarded(this, true);
             ChatHub hub = ChatHub.get(this);

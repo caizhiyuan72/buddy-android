@@ -2,7 +2,7 @@
 <!-- Russian translation of Buddy's UI. Source: res/values/strings.xml. -->
 <resources>
     <string name="service_label">Помощник Buddy</string>
-    <string name="service_description">Показывает пузырёк чата Buddy и позволяет выбранному вами агенту (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot или Pi), работающему внутри Buddy на этом телефоне, читать экран, а также нажимать, вводить текст и прокручивать за вас. С телефона ничего не передаётся, кроме того, что сам агент отправляет своему ИИ-сервису (Anthropic, OpenAI, Google, xAI, GitHub или провайдеру вашей модели в OpenCode или Pi).</string>
+    <string name="service_description">Позволяет выбранному вами агенту (Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot или Pi), работающему внутри Buddy на этом телефоне, читать экран, а также нажимать, вводить текст и прокручивать за вас. С телефона ничего не передаётся, кроме того, что сам агент отправляет своему ИИ-сервису (Anthropic, OpenAI, Google, xAI, GitHub или провайдеру вашей модели в OpenCode или Pi).</string>
 
     <!-- ===== First run (OnboardingActivity), the Chats home screen (MainActivity), updates, appearance ===== -->
 
@@ -23,7 +23,7 @@
 
     <!-- Guide, welcome screen. -->
     <string name="onboarding_welcome_title">Знакомьтесь: Buddy</string>
-    <string name="onboarding_welcome_text">Пузырёк чата, который умеет пользоваться телефоном за вас.</string>
+    <string name="onboarding_welcome_text">Чат-помощник, который умеет пользоваться телефоном за вас.</string>
     <string name="onboarding_welcome_ask_title">Просите своими словами</string>
     <!-- Two example requests a user could type. Translate them naturally and use your language's quotation marks. -->
     <string name="onboarding_welcome_ask_text">«Ответь Саше, что я опаздываю», «добавь молоко в корзину».</string>
@@ -60,7 +60,7 @@
     <!-- Guide, step: turn on Buddy's accessibility service. -->
     <string name="onboarding_access_title">Разрешите Buddy видеть и нажимать</string>
     <string name="onboarding_access_done">Сервис специальных возможностей включён.</string>
-    <string name="onboarding_access_text">Сервис специальных возможностей Buddy показывает пузырёк и позволяет агенту читать экран, нажимать и вводить текст — только когда вы сами о чём-то просите.</string>
+    <string name="onboarding_access_text">Сервис специальных возможностей Buddy позволяет агенту читать экран, нажимать и вводить текст — только когда вы сами о чём-то просите.</string>
     <!-- %1$s = the agent's name (Claude Code or Codex); %2$s = the company it sends to (Anthropic or OpenAI). -->
     <string name="onboarding_access_privacy">С телефона ничего не передаётся, кроме того, что %1$s отправляет в %2$s, чтобы ответить вам. Отправка, публикация, покупка и удаление всегда требуют вашего подтверждения.</string>
     <!-- Same as onboarding_access_privacy, when both Claude Code and Codex are set up. -->
@@ -163,7 +163,7 @@
     <!-- Home screen: the chat list. -->
     <!-- Floating button that starts a chat, and the title of the sheet that picks its agent. Keep short. -->
     <string name="main_new_chat">Новый чат</string>
-    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:8765). -->
+    <!-- Small lowercase mono status under the app name when Buddy is ready. %1$s = Buddy's local server address (127.0.0.1:18765). -->
     <string name="main_status_ready">готов · %1$s</string>
     <!-- Small lowercase mono status while setup isn't finished: %1$d steps done out of %2$d. -->
     <string name="main_status_setup">настройка %1$d/%2$d</string>
@@ -869,7 +869,7 @@
 
     <!-- Accessibility disclosure, shown before Android's accessibility settings open (required by Google Play) -->
     <string name="ui_a11y_title">Как Buddy использует специальные возможности</string>
-    <string name="ui_a11y_what">Buddy использует сервис специальных возможностей Android, чтобы выполнять ваши просьбы в других приложениях: он считывает содержимое экрана, а также нажимает, вводит текст и прокручивает за вас. Ещё он показывает плавающий пузырёк.</string>
+    <string name="ui_a11y_what">Buddy использует сервис специальных возможностей Android, чтобы выполнять ваши просьбы в других приложениях: он считывает содержимое экрана, а также нажимает, вводит текст и прокручивает за вас.</string>
     <string name="ui_a11y_data">Пока выполняется задача, содержимое экрана (а в нём могут быть личные данные, например сообщения, имена или адреса) отправляется ИИ-сервису выбранного вами агента — Anthropic для Claude Code, OpenAI для Codex, Google для Antigravity, xAI для Grok, GitHub для Copilot или провайдеру вашей модели в OpenCode или Pi — и только для выполнения вашего запроса.</string>
     <string name="ui_a11y_no_servers">У Buddy нет собственных серверов. Он не собирает, не продаёт и не распространяет эти данные и не использует их для рекламы.</string>
     <string name="ui_a11y_asks">Прежде чем что-либо отправить, опубликовать, купить или удалить, Buddy запрашивает ваше подтверждение. Сервис можно отключить в любой момент в настройках специальных возможностей Android.</string>
@@ -897,8 +897,8 @@
     <string name="service_paused_toast">Пауза. Пользуйтесь телефоном, а затем нажмите «Пауза» рядом с пузырьком, чтобы продолжить.</string>
     <!-- Note in the chat when the user resumes the agent. -->
     <string name="service_resumed_note">Работа возобновлена</string>
-    <string name="service_autopaused_touch">Пауза: вы коснулись экрана. Нажмите «Пауза» рядом с пузырьком, чтобы продолжить.</string>
-    <string name="service_autopaused_call">Пауза из-за звонка. Нажмите «Пауза» рядом с пузырьком, чтобы продолжить.</string>
+    <string name="service_autopaused_touch">Пауза: вы коснулись экрана.</string>
+    <string name="service_autopaused_call">Пауза из-за звонка.</string>
 
     <!-- Voice input and output -->
     <!-- 🎙 = the mic button. -->
@@ -1183,7 +1183,7 @@
     <!-- %1$s = name of the next unfinished setup step, e.g. "Install Claude Code". -->
     <string name="setup_next_step">Следующий шаг: %1$s</string>
     <string name="setup_step_a11y_title">Включите сервис специальных возможностей Buddy</string>
-    <string name="setup_step_a11y_body">Он показывает пузырёк и позволяет Buddy читать экран, нажимать и вводить текст за вас.</string>
+    <string name="setup_step_a11y_body">Позволяет Buddy читать экран, нажимать и вводить текст за вас.</string>
     <!-- Second paragraph of the accessibility step on Android 13+. "Restricted setting", "App info" and "Allow restricted settings" are Android's own labels: use the wording Android uses in your language. ⋮ is the three-dot menu icon. -->
     <string name="setup_step_a11y_restricted">Переключатель неактивен («Настройка с ограниченным доступом»)? Android блокирует эту настройку для приложений, установленных из файла. Нажмите «Сведения о приложении», затем ⋮ в правом верхнем углу → «Разрешить настройки с ограниченным доступом» и попробуйте снова.</string>
     <!-- Button: opens Android's accessibility settings. -->
@@ -1222,9 +1222,9 @@
     <string name="setup_allow">Разрешить</string>
     <!-- Name of the last setup step: try Buddy out. -->
     <string name="setup_step_try_title">Попробуйте</string>
-    <string name="setup_step_try_done">Buddy вам ответил. Нажимайте на пузырёк в любое время, чтобы попросить о чём-то ещё.</string>
+    <string name="setup_step_try_done">Buddy вам ответил. Продолжить разговор можно в приложении.</string>
     <!-- "open Messenger" is an example of what to say to Buddy: translate it. -->
-    <string name="setup_step_try_body">Нажмите на пузырёк у края экрана и попросите что-нибудь, например «открой Messenger», или начните чат здесь.</string>
+    <string name="setup_step_try_body">Начните чат здесь и попросите Buddy сделать что-нибудь на телефоне.</string>
     <string name="setup_step_try_wait">Сначала выполните шаги выше.</string>
     <!-- Short names of the setup steps, shown after "Next:" in the Chats header. -->
     <string name="setup_step_name_a11y">Включите сервис специальных возможностей</string>
@@ -1244,7 +1244,7 @@
     <string name="setup_face">Внешний вид Buddy</string>
     <string name="setup_face_buddy">Оригинал</string>
     <string name="setup_face_picture">Своё изображение</string>
-    <string name="setup_face_note">Лучше всего подойдёт PNG или WebP с прозрачным фоном. Он появится на пузырьке и рядом с ответами Buddy.</string>
+    <string name="setup_face_note">Лучше всего подойдёт PNG или WebP с прозрачным фоном.</string>
     <string name="setup_face_change">Выбрать другое изображение</string>
     <string name="setup_face_unreadable">Не удалось прочитать изображение. Попробуйте PNG или WebP.</string>
     <!-- Read by TalkBack: the swatch that opens the custom colour sheet. -->
@@ -1291,7 +1291,7 @@
 
     <!-- Settings screen: Phone tools in your own sessions (MCP server). -->
     <string name="setup_phone_tools">Инструменты телефона в ваших сеансах</string>
-    <string name="setup_phone_tools_info">Инструменты телефона в Buddy — это обычный MCP-сервер на этом телефоне. Выполните эту команду один раз в терминале на телефоне (например, в Termux), и этот агент получит инструменты телефона во всех сеансах, даже без пузырька.</string>
+    <string name="setup_phone_tools_info">Инструменты телефона в Buddy — это обычный MCP-сервер на этом телефоне. Выполните эту команду один раз в терминале на телефоне (например, в Termux), и этот агент получит инструменты телефона во всех сеансах.</string>
     <!-- Button. -->
     <string name="setup_copy_command">Копировать команду</string>
     <string name="setup_command_copied">Скопировано. Вставьте команду в терминал.</string>
@@ -2342,7 +2342,7 @@
     <string name="tools_sms_codes_info">Одноразовые коды и PIN-коды в сообщениях видны как [code hidden], если это не включено</string>
     <string name="hub_tool_call_log">Читает журнал звонков</string>
     <string name="hub_tool_sms_list">Читает SMS</string>
-    <string name="setup_face_too_big">Анимация больше 16 МБ, поэтому пузырёк показывает её как неподвижную картинку.</string>
+    <string name="setup_face_too_big">Анимация больше 16 МБ и будет показана как неподвижное изображение.</string>
     <string name="background_older">Помощник из версии до обновления ещё работает, поэтому фоновые чаты могут работать. Чтобы запустить новый, Buddy один раз нужна отладка по Wi-Fi: нажмите «Запустить сейчас».</string>
 
     <!-- Routines: tasks saved as their steps, done again without the agent (RoutinesActivity, the routine tool). -->
@@ -3025,4 +3025,7 @@
     <string name="prefs_surface_slate">Сине-серый</string>
     <string name="agy_usage_five_label">Остаток на 5 часов</string>
     <string name="agy_usage_week_label">Остаток на неделю</string>
+    <string name="chat_option_on">Включён</string>
+    <string name="chat_option_off">Выключен</string>
+    <string name="chat_attachment_queued">Сообщение с вложениями будет отправлено в следующем ходе.</string>
 </resources>
