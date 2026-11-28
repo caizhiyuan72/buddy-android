@@ -17,52 +17,16 @@ public final class HiddenNotice extends BroadcastReceiver {
     static final String ACTION_RESUME = "app.buddy.assistant.RESUME_HIDDEN";
 
     static void show(Context c) {
-        show(c, false);
+        cancel(c);
     }
 
     static void show(Context c, boolean paused) {
-        NotificationManager nm = c.getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, c.getString(R.string.notice_channel_name),
-                NotificationManager.IMPORTANCE_LOW));
-        PendingIntent showBubble = PendingIntent.getBroadcast(c, 0,
-                new Intent(c, HiddenNotice.class).setAction(ACTION_SHOW),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent openApp = PendingIntent.getActivity(c, 1,
-                new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification.Builder nb = new Notification.Builder(c, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setContentTitle(c.getString(R.string.notice_hidden_title))
-                .setContentText(c.getString(R.string.notice_hidden_text))
-                .setContentIntent(showBubble)
-                .addAction(new Notification.Action.Builder(null, c.getString(R.string.notice_open_chats), openApp).build())
-                .setOngoing(false)
-                .setAutoCancel(true);
-        if (paused) { // the pill that resumes went with the bubble
-            nb.addAction(new Notification.Action.Builder(null, c.getString(R.string.menu_resume), PendingIntent.getBroadcast(c, 2,
-                    new Intent(c, HiddenNotice.class).setAction(ACTION_RESUME),
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
-        }
-        Notification n = nb.build();
-        try {
-            nm.notify(ID, n);
-        } catch (SecurityException ignored) {
-            // notifications not allowed; the bubble can still be shown again from Settings
-        }
+        cancel(c);
     }
 
-    /** A pause ended: the notice of a bubble hidden during it, if it's still up, without Resume now. */
+    /** Floating bubble has been removed, so no hidden-bubble notification is shown. */
     static void pauseEnded(Context c) {
-        try {
-            for (android.service.notification.StatusBarNotification n
-                    : c.getSystemService(NotificationManager.class).getActiveNotifications()) {
-                if (n.getId() == ID && n.getNotification().actions != null && n.getNotification().actions.length > 1) {
-                    show(c, false);
-                    return;
-                }
-            }
-        } catch (RuntimeException ignored) {
-        }
+        cancel(c);
     }
 
     static void cancel(Context c) {
@@ -98,16 +62,14 @@ public final class HiddenNotice extends BroadcastReceiver {
             AutoPause.cancelCallEnded(c); // also when it had ended already
             return;
         }
-        if (ACTION_RESUME.equals(intent.getAction())) { // the task goes on; the bubble stays hidden (its notice, plain)
+        if (ACTION_RESUME.equals(intent.getAction())) {
             BuddyService s = BuddyService.get();
-            if (s != null && s.paused()) s.resumeFromShade(); // (a pause still on: the one it was shown for)
-            show(c, false);
+            if (s != null && s.paused()) s.resumeFromShade();
+            cancel(c);
             return;
         }
-        if (!ACTION_SHOW.equals(intent.getAction())) return;
-        Prefs.setBubbleEnabled(c, true);
-        cancel(c);
-        BuddyService svc = BuddyService.get();
-        if (svc != null) svc.applyBubbleSetting();
+        if (ACTION_SHOW.equals(intent.getAction())) {
+            cancel(c);
+        }
     }
 }

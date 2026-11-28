@@ -1162,8 +1162,8 @@
     <string name="setup_settings_subtitle">Buddy запускає Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot або Pi в самому додатку за вашою підпискою (або на безкоштовних моделях OpenCode і безкоштовному тарифі Antigravity).</string>
     <string name="settings_agents">Агенти й моделі</string>
     <string name="settings_agents_sub">Що використовують нові чати, що підключено, додати підписку, ключ чи модель, GitHub, сервер завантаження</string>
-    <string name="settings_bubble">Бульбашка й чат</string>
-    <string name="settings_bubble_sub">Показ бульбашки, дія за дотиком, розмір панелі</string>
+    <string name="settings_bubble">Чат</string>
+    <string name="settings_bubble_sub">Відображення викликів інструментів</string>
     <string name="settings_voice_sub">Голосове введення й виведення, мови, живий голос, читання відповідей уголос</string>
     <string name="settings_safety">Безпека й підтвердження</string>
     <string name="settings_safety_sub">Дозволи застосунків, правила сповіщень, інструменти Linux, екрани самого Buddy</string>

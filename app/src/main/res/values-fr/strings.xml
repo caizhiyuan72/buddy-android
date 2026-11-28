@@ -1144,8 +1144,8 @@
     <string name="setup_settings_subtitle">Buddy exécute Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot ou Pi dans l\'appli, avec votre propre abonnement (ou les modèles gratuits d\'OpenCode et le forfait gratuit d\'Antigravity).</string>
     <string name="settings_agents">Agents et modèles</string>
     <string name="settings_agents_sub">Ce qu\'utilisent les nouvelles discussions, ce qui est connecté, ajouter un forfait, une clé ou un modèle, GitHub, serveur de téléchargement</string>
-    <string name="settings_bubble">Bulle et discussion</string>
-    <string name="settings_bubble_sub">Afficher la bulle, ce que fait un appui, taille du panneau</string>
+    <string name="settings_bubble">Discussion</string>
+    <string name="settings_bubble_sub">Affichage des appels d\'outils</string>
     <string name="settings_voice_sub">Entrée et sortie vocales, langues, voix en direct, lecture des réponses</string>
     <string name="settings_safety">Sécurité et approbations</string>
     <string name="settings_safety_sub">Autorisations par appli, règles de notification, outils Linux, écrans de Buddy</string>

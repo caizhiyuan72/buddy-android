@@ -893,8 +893,8 @@
     <string name="setup_settings_subtitle">يشغّل Buddy داخل التطبيق Claude Code أو Codex أو OpenCode أو Antigravity أو Grok أو Copilot أو Pi باستخدام اشتراكك الخاص (أو نماذج OpenCode المجانية وخطة Antigravity المجانية).</string>
     <string name="settings_agents">الوكلاء والنماذج</string>
     <string name="settings_agents_sub">ما تستخدمه المحادثات الجديدة، وما هو مرتبط، وإضافة اشتراك أو مفتاح أو نموذج، وGitHub، وخادم التنزيل</string>
-    <string name="settings_bubble">الفقاعة والمحادثة</string>
-    <string name="settings_bubble_sub">إظهار الفقاعة، ما يفعله النقر عليها، حجم اللوحة</string>
+    <string name="settings_bubble">المحادثة</string>
+    <string name="settings_bubble_sub">عرض استدعاءات الأدوات</string>
     <string name="settings_voice_sub">الإدخال والإخراج الصوتي، اللغات، الصوت المباشر، قراءة الردود بصوت عالٍ</string>
     <string name="settings_safety">الأمان والموافقات</string>
     <string name="settings_safety_sub">أذونات التطبيقات، قواعد الإشعارات، أدوات لينكس، شاشات Buddy نفسها</string>

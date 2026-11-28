@@ -1135,8 +1135,8 @@
     <string name="setup_settings_subtitle">Buddy menjalankan Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot, atau Pi di dalam aplikasi, dengan langganan Anda sendiri (atau model gratis OpenCode dan paket gratis Antigravity).</string>
     <string name="settings_agents">Agen dan model</string>
     <string name="settings_agents_sub">Yang dipakai chat baru, yang terhubung, menambah paket, kunci, atau model, GitHub, server unduhan</string>
-    <string name="settings_bubble">Gelembung dan chat</string>
-    <string name="settings_bubble_sub">Tampilkan gelembung, fungsi ketukan, ukuran panel</string>
+    <string name="settings_bubble">Chat</string>
+    <string name="settings_bubble_sub">Tampilan pemanggilan alat</string>
     <string name="settings_voice_sub">Input dan output suara, bahasa, suara langsung, membacakan balasan</string>
     <string name="settings_safety">Keamanan dan persetujuan</string>
     <string name="settings_safety_sub">Izin aplikasi, aturan notifikasi, alat Linux, layar Buddy sendiri</string>

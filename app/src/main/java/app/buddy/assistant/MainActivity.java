@@ -389,9 +389,93 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         r.setOnClickListener(v -> {
             bubble.bringForward(card[0], card[1]);
             if (ses != null) open(ses);
-            else bubble.expand(); // another session's card has no chat: it is answered in the bubble
+            else showOutsideCard(bubble, card.length > 3 ? card[3] : null);
         });
         return r;
+    }
+
+    /** In-app approval/question sheet for an outside session (no chat of its own, and no floating bubble). */
+    private void showOutsideCard(Bubble bubble, String from) {
+        String ask = bubble.pendingConfirmText();
+        if (ask == null) return;
+        List<String> options = bubble.pendingOptions();
+        boolean asking = options != null;
+        LinearLayout box = column(this);
+        String heading = from != null ? from : getString(R.string.main_card_other_session);
+        box.addView(title(this, heading, 18));
+        TextView body = text(this, ask, 15, TEXT);
+        body.setPaddingRelative(0, dp(this, 10), 0, dp(this, 14));
+        box.addView(body);
+        final Dialog[] holder = new Dialog[1];
+        if (asking) {
+            for (String o : options) {
+                Button b = button(this, o, false);
+                b.setBackground(outlined(this, CARD2, 12, Theme.withAlpha(ACCENT, 0x40), 1));
+                b.setOnClickListener(v -> {
+                    bubble.pickFromApp(o);
+                    if (holder[0] != null) holder[0].dismiss();
+                    render();
+                });
+                LinearLayout.LayoutParams bp = full();
+                bp.bottomMargin = dp(this, 8);
+                box.addView(b, bp);
+            }
+            android.widget.EditText own = new android.widget.EditText(this);
+            own.setHint(R.string.chat_answer_hint);
+            own.setHintTextColor(MUTED);
+            own.setTextColor(TEXT);
+            own.setTextSize(15);
+            own.setBackground(outlined(this, BG, 12, OUTLINE, 1));
+            own.setPaddingRelative(dp(this, 12), dp(this, 10), dp(this, 12), dp(this, 10));
+            LinearLayout.LayoutParams op = full();
+            op.topMargin = dp(this, 4);
+            box.addView(own, op);
+            LinearLayout btns = row(this);
+            Button skip = button(this, getString(R.string.card_skip), false);
+            skip.setOnClickListener(v -> {
+                bubble.answerFromApp(false);
+                if (holder[0] != null) holder[0].dismiss();
+                render();
+            });
+            Button send = button(this, getString(R.string.chat_send), true);
+            send.setOnClickListener(v -> {
+                String t = own.getText().toString().trim();
+                if (t.isEmpty()) return;
+                bubble.changeFromApp(t);
+                if (holder[0] != null) holder[0].dismiss();
+                render();
+            });
+            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(this, 48), 1);
+            lp1.setMarginEnd(dp(this, 8));
+            btns.addView(skip, lp1);
+            btns.addView(send, new LinearLayout.LayoutParams(0, dp(this, 48), 1));
+            LinearLayout.LayoutParams rlp = full();
+            rlp.topMargin = dp(this, 12);
+            box.addView(btns, rlp);
+        } else {
+            LinearLayout btns = row(this);
+            Button deny = button(this, getString(R.string.card_deny), false);
+            deny.setTextColor(ERR);
+            deny.setBackground(rounded(this, ERR_SOFT, 14));
+            deny.setOnClickListener(v -> {
+                bubble.answerFromApp(false);
+                if (holder[0] != null) holder[0].dismiss();
+                render();
+            });
+            Button approve = button(this, getString(R.string.card_approve), true);
+            approve.setOnClickListener(v -> {
+                bubble.answerFromApp(true);
+                if (holder[0] != null) holder[0].dismiss();
+                render();
+            });
+            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(this, 48), 1);
+            lp1.setMarginEnd(dp(this, 8));
+            btns.addView(deny, lp1);
+            btns.addView(approve, new LinearLayout.LayoutParams(0, dp(this, 48), 1));
+            box.addView(btns, full());
+        }
+        holder[0] = bottomSheet(this, box);
+        holder[0].show();
     }
 
     /** Chats in one rounded card, a hairline between them. */

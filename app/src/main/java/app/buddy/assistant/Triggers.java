@@ -968,10 +968,11 @@ final class Triggers implements ChatHub.Listener {
     /** As above; from: the paired computer that asks, or null. */
     static void approvalShown(Context c, String chat, String summary, int seconds, boolean approval,
                               java.util.List<String> options, String from) {
-        if (!locked(c)) return;
         new Handler(Looper.getMainLooper()).post(() -> { // chats are read on the main thread
             Job j = chat == null ? null : active.get(chat);
             Sessions.Session s = chat == null ? null : ChatHub.get(c).sessions.find(chat);
+            // Without a floating bubble, notify whenever the card isn't already visible in Buddy on an unlocked screen.
+            if (!locked(c) && (MainActivity.shown || (s != null && ChatHub.get(c).onScreen(s)))) return;
             String title = j != null ? c.getString(R.string.rules_approval_title, j.note.who(), j.note.app)
                     : c.getString(R.string.card_locked_title, s != null ? s.label() : from != null ? from
                     : c.getString(R.string.app_name));

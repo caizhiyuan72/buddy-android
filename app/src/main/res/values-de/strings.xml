@@ -861,8 +861,8 @@
     <string name="setup_settings_subtitle">Buddy führt Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot oder Pi direkt in der App aus, mit deinem eigenen Abo (oder den kostenlosen Modellen von OpenCode und dem kostenlosen Tarif von Antigravity).</string>
     <string name="settings_agents">Agenten und Modelle</string>
     <string name="settings_agents_sub">Was neue Chats nutzen, was verbunden ist, Abo, Schlüssel oder Modell hinzufügen, GitHub, Download-Server</string>
-    <string name="settings_bubble">Bubble und Chat</string>
-    <string name="settings_bubble_sub">Bubble anzeigen, was ein Tipp darauf tut, Größe des Panels</string>
+    <string name="settings_bubble">Chat</string>
+    <string name="settings_bubble_sub">Anzeige von Werkzeugaufrufen</string>
     <string name="settings_voice_sub">Spracheingabe und -ausgabe, Sprachen, Live-Stimme, Antworten vorlesen</string>
     <string name="settings_safety">Sicherheit und Freigaben</string>
     <string name="settings_safety_sub">App-Berechtigungen, Benachrichtigungsregeln, Linux-Tools, Buddys eigene Bildschirme</string>

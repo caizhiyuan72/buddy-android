@@ -851,8 +851,8 @@
     <string name="setup_settings_subtitle">Buddy は、お使いのサブスクリプション（または OpenCode の無料モデルや Antigravity の無料プラン）を使って、アプリ内で Claude Code、Codex、OpenCode、Antigravity、Grok、Copilot、Pi を実行します。</string>
     <string name="settings_agents">エージェントとモデル</string>
     <string name="settings_agents_sub">新しいチャットで使うもの、接続済みのもの、プラン・キー・モデルの追加、GitHub、ダウンロードサーバー</string>
-    <string name="settings_bubble">バブルとチャット</string>
-    <string name="settings_bubble_sub">バブルの表示、タップ時の動作、パネルのサイズ</string>
+    <string name="settings_bubble">チャット</string>
+    <string name="settings_bubble_sub">ツール呼び出しの表示</string>
     <string name="settings_voice_sub">音声入力と出力、言語、ライブ音声、返信の読み上げ</string>
     <string name="settings_safety">安全と承認</string>
     <string name="settings_safety_sub">アプリの権限、通知ルール、Linux ツール、Buddy 自身の画面</string>

@@ -857,8 +857,8 @@
     <string name="setup_settings_subtitle">Buddy आपकी अपनी सदस्यता (या OpenCode के मुफ़्त मॉडल और Antigravity के मुफ़्त प्लान) पर, ऐप के अंदर ही Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot या Pi चलाता है.</string>
     <string name="settings_agents">एजेंट और मॉडल</string>
     <string name="settings_agents_sub">नई चैट क्या इस्तेमाल करती हैं, क्या जुड़ा है, प्लान, कुंजी या मॉडल जोड़ना, GitHub, डाउनलोड सर्वर</string>
-    <string name="settings_bubble">बबल और चैट</string>
-    <string name="settings_bubble_sub">बबल दिखाना, उस पर टैप क्या करता है, पैनल का आकार</string>
+    <string name="settings_bubble">चैट</string>
+    <string name="settings_bubble_sub">टूल कॉल का प्रदर्शन</string>
     <string name="settings_voice_sub">वॉइस इनपुट और आउटपुट, भाषाएँ, लाइव वॉइस, जवाब पढ़कर सुनाना</string>
     <string name="settings_safety">सुरक्षा और स्वीकृतियाँ</string>
     <string name="settings_safety_sub">ऐप अनुमतियाँ, नोटिफ़िकेशन नियम, Linux टूल, Buddy की अपनी स्क्रीन</string>

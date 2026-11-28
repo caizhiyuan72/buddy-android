@@ -1196,8 +1196,8 @@
     <string name="setup_settings_subtitle">Buddy chạy Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot hoặc Pi ngay trong ứng dụng, bằng gói của chính bạn (hoặc các mô hình miễn phí của OpenCode và gói miễn phí của Antigravity).</string>
     <string name="settings_agents">Tác nhân và mô hình</string>
     <string name="settings_agents_sub">Cuộc trò chuyện mới dùng gì, những gì đã kết nối, thêm gói, khóa hoặc mô hình, GitHub, máy chủ tải xuống</string>
-    <string name="settings_bubble">Bong bóng và trò chuyện</string>
-    <string name="settings_bubble_sub">Hiện bong bóng, chạm vào sẽ làm gì, kích thước bảng</string>
+    <string name="settings_bubble">Trò chuyện</string>
+    <string name="settings_bubble_sub">Hiển thị lời gọi công cụ</string>
     <string name="settings_voice_sub">Nhập và xuất giọng nói, ngôn ngữ, giọng nói trực tiếp, đọc to câu trả lời</string>
     <string name="settings_safety">An toàn và phê duyệt</string>
     <string name="settings_safety_sub">Quyền ứng dụng, quy tắc thông báo, công cụ Linux, màn hình của chính Buddy</string>

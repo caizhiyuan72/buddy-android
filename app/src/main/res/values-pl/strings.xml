@@ -882,8 +882,8 @@
     <string name="setup_settings_subtitle">Buddy uruchamia Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot lub Pi w aplikacji, w ramach twojej własnej subskrypcji (albo na darmowych modelach OpenCode i darmowym planie Antigravity).</string>
     <string name="settings_agents">Agenci i modele</string>
     <string name="settings_agents_sub">Czego używają nowe czaty, co jest podłączone, dodawanie planu, klucza lub modelu, GitHub, serwer pobierania</string>
-    <string name="settings_bubble">Dymek i czat</string>
-    <string name="settings_bubble_sub">Pokazywanie dymka, działanie dotknięcia, rozmiar panelu</string>
+    <string name="settings_bubble">Czat</string>
+    <string name="settings_bubble_sub">Wyświetlanie wywołań narzędzi</string>
     <string name="settings_voice_sub">Wejście i wyjście głosowe, języki, głos na żywo, czytanie odpowiedzi na głos</string>
     <string name="settings_safety">Bezpieczeństwo i zgody</string>
     <string name="settings_safety_sub">Uprawnienia aplikacji, reguły powiadomień, narzędzia Linuksa, ekrany Buddy\'ego</string>

@@ -851,8 +851,8 @@
     <string name="setup_settings_subtitle">Buddy는 내 구독(또는 OpenCode의 무료 모델과 Antigravity의 무료 플랜)으로 앱 안에서 Claude Code, Codex, OpenCode, Antigravity, Grok, Copilot, Pi를 실행해요.</string>
     <string name="settings_agents">에이전트와 모델</string>
     <string name="settings_agents_sub">새 채팅이 쓰는 것, 연결된 것, 플랜·키·모델 추가, GitHub, 다운로드 서버</string>
-    <string name="settings_bubble">버블과 채팅</string>
-    <string name="settings_bubble_sub">버블 표시, 탭했을 때 동작, 패널 크기</string>
+    <string name="settings_bubble">채팅</string>
+    <string name="settings_bubble_sub">도구 호출 표시</string>
     <string name="settings_voice_sub">음성 입력과 출력, 언어, 라이브 음성, 답변 소리 내어 읽기</string>
     <string name="settings_safety">안전과 승인</string>
     <string name="settings_safety_sub">앱 권한, 알림 규칙, Linux 도구, Buddy 자체 화면</string>

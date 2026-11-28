@@ -372,13 +372,13 @@ final class Prefs {
         sp(c).edit().putInt("helper_version", v).apply();
     }
 
-    /** Whether the floating bubble is shown. When off, it still appears for approval cards. */
+    /** Floating bubble has been removed in this build. */
     static boolean bubbleEnabled(Context c) {
-        return sp(c).getBoolean("bubble", true);
+        return false;
     }
 
     static void setBubbleEnabled(Context c, boolean on) {
-        sp(c).edit().putBoolean("bubble", on).apply();
+        sp(c).edit().putBoolean("bubble", false).apply();
     }
 
     /** The bubble keeps out of the way while one of Buddy's own screens is open (issue #73); cards still bring it up. */

@@ -1267,49 +1267,12 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
 
     }
 
-    /** Bubble and chat: the bubble itself, what a tap on it does, the panel's size. */
+    /** Chat display settings (the floating bubble has been removed). */
     private void bubbleSection() {
         LinearLayout ex = card();
         ex.addView(switchRow(this, getString(R.string.setup_auto_expand_tool_calls),
                 getString(R.string.setup_auto_expand_tool_calls_info),
                 Prefs.autoExpandToolCalls(this), on -> Prefs.setAutoExpandToolCalls(this, on)), full());
-        ex.addView(divider(), lineParams());
-        ex.addView(switchRow(this, getString(R.string.setup_chat_bubble), getString(R.string.setup_chat_bubble_info),
-                Prefs.bubbleEnabled(this), on -> {
-            Prefs.setBubbleEnabled(this, on);
-            if (on) HiddenNotice.cancel(this);
-            BuddyService svc = BuddyService.get();
-            if (svc != null) svc.applyBubbleSetting();
-        }), full());
-        ex.addView(divider(), lineParams());
-        // not over Buddy's own screens (issue #73); this screen is one of them, so the change shows at once
-        ex.addView(switchRow(this, getString(R.string.setup_bubble_hide_in_app), getString(R.string.setup_bubble_hide_in_app_info),
-                Prefs.bubbleHideInApp(this), on -> {
-            Prefs.setBubbleHideInApp(this, on);
-            BuddyService svc = BuddyService.get();
-            if (svc != null) svc.applyBubbleSetting();
-        }), full());
-        ex.addView(divider(), lineParams());
-        // what a tap on the bubble does, and how big the chat panel is (issue #3)
-        LinearLayout tap = column(this);
-        tap.setPaddingRelative(dp(this, 16), dp(this, 14), dp(this, 16), dp(this, 14));
-        tap.addView(title(this, getString(R.string.setup_tap_action), 15));
-        String action = Prefs.tapAction(this);
-        tap.addView(segmented(this, new String[][]{{"panel", getString(R.string.setup_tap_panel)},
-                {"talk", getString(R.string.setup_tap_talk)}, {"app", getString(R.string.setup_tap_app)}}, action, false, v -> {
-            Prefs.setTapAction(this, v);
-            render();
-        }), topGap(10));
-        tap.addView(text(this, getString("talk".equals(action) ? R.string.setup_tap_to_talk_info : "app".equals(action)
-                ? R.string.setup_tap_app_info : R.string.setup_tap_panel_info), 13, MUTED), topGap(8));
-        tap.addView(title(this, getString(R.string.setup_panel_size), 15), topGap(18));
-        tap.addView(segmented(this, new String[][]{{"full", getString(R.string.setup_panel_full)},
-                {"compact", getString(R.string.setup_panel_compact)}}, Prefs.panelSize(this), false, v -> {
-            Prefs.setPanelSize(this, v);
-            render();
-        }), topGap(10));
-        tap.addView(text(this, getString(R.string.setup_panel_size_info), 13, MUTED), topGap(8));
-        ex.addView(tap, full());
         addCard(ex);
     }
 
