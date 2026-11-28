@@ -222,7 +222,11 @@ final class ChatHub {
 
     /** A new chat from a New chat sheet, with Linux tools as its switch says (the others get the Settings default). */
     Sessions.Session create(String backend, boolean select, boolean dev) {
-        Sessions.Session s = sessions.create(backend, select, dev);
+        return create(backend, select, dev, null);
+    }
+
+    Sessions.Session create(String backend, boolean select, boolean dev, Sessions.ChatFolder folder) {
+        Sessions.Session s = sessions.create(backend, select, dev, folder);
         changed();
         return s;
     }
@@ -452,7 +456,8 @@ final class ChatHub {
      * to end it), up to half an hour; still working then, the team is on all the same and its next turn's brief says so.
      * Main thread.
      */
-    void startTeamWhenFree(final Sessions.Session ses, final Team team, final String ask, final String agent, final String model) {
+    void startTeamWhenFree(final Sessions.Session ses, final Team team, final String ask, final String agent, final String model,
+                           final String effort) {
         final int[] waited = {0};
         main.post(new Runnable() {
             @Override
@@ -468,10 +473,12 @@ final class ChatHub {
                     if (ask != null && ses.running) addNote(ses, ask);
                     boolean other = !agent.equals(ses.backend) || !model.equals(ses.model == null ? "" : ses.model);
                     if (other) note(ses, Bubble.Kind.NOTE, app.getString(R.string.team_started_busy_agent));
+                    else setEffort(ses, effort);
                     return;
                 }
                 if (!agent.equals(ses.backend)) switchAgent(ses, agent);
                 if (!model.equals(ses.model == null ? "" : ses.model)) setModel(ses, model);
+                setEffort(ses, effort);
                 String err = startTeam(ses, team, ask);
                 if (err != null) note(ses, Bubble.Kind.ERROR, err);
             }
@@ -561,6 +568,7 @@ final class ChatHub {
                 if (!m.agent.equals(h.backend)) switchAgent(h, m.agent); // (the new agent gets the chat so far)
                 h.model = m.model;
             }
+            if (m.agent.equals(h.backend) && m.model.equals(h.model)) h.effort = m.effort;
             sessions.save(h);
         }
         if (before == null && team != null) add(ses, Bubble.Kind.NOTE, app.getString(R.string.team_note_on, app.getString(Team.structureName(team.structure)), team.names()));
@@ -743,6 +751,8 @@ final class ChatHub {
     /** Change a chat's model; the next message uses it, and the conversation continues. */
     void setModel(Sessions.Session ses, String model) {
         ses.model = model == null ? "" : model.trim();
+        ses.effort = Models.validEffort(ses, ses.effort);
+        syncMemberModel(ses, true);
         // (no line in the chat: it showed up as "1 tool call", and the chip in the message box says the model and effort)
         sessions.save(ses);
         changed();
@@ -929,9 +939,21 @@ final class ChatHub {
     /** Change a chat's effort ("" = the agent's default); the next message uses it. */
     void setEffort(Sessions.Session ses, String effort) {
         ses.effort = effort == null ? "" : effort;
+        syncMemberModel(ses, false);
         // (no line in the chat: it showed up as "1 tool call", and the chip in the message box says the model and effort)
         sessions.save(ses);
         changed();
+    }
+
+    private void syncMemberModel(Sessions.Session ses, boolean modelChanged) {
+        if (ses.member.isEmpty()) return;
+        Sessions.Session owner = sessions.find(ses.parent);
+        Team.Member m = owner == null || owner.team == null ? null : owner.team.byId(ses.member);
+        if (m == null || !m.agent.equals(ses.backend)) return;
+        if (modelChanged) m.model = ses.model;
+        else if (!m.model.equals(ses.model)) return;
+        m.effort = Models.validEffort(ses, ses.effort);
+        sessions.save(owner);
     }
 
     /** Turn a chat's Linux tools on or off; the next message uses them (a running one keeps what it started with). */
@@ -1083,11 +1105,15 @@ final class ChatHub {
         if (!f.isEmpty() && !FilePlaces.validProject(f)) return app.getString(R.string.files_outside);
         if (f.equals(ses.folder)) return null;
         if (ses.running) return app.getString(R.string.chat_folder_busy);
-        ses.folder = f;
-        if (!ses.messages.isEmpty()) ses.reseed = true;
+        changeProject(ses, f);
         sessions.save(ses);
         changed();
         return null;
+    }
+
+    private void changeProject(Sessions.Session ses, String project) {
+        ses.folder = project;
+        if (!ses.messages.isEmpty()) ses.reseed = true;
     }
 
     /**
@@ -1095,6 +1121,7 @@ final class ChatHub {
      * (not a working one: its agent is in the folder under its old name, and makes it again).
      */
     void folderRenamed(String from, String to) {
+        sessions.renameFolderProjects(from, to);
         for (Sessions.Session s : new ArrayList<>(sessions.all)) {
             if (s.running || (!s.folder.equals(from) && !s.folder.startsWith(from + "/"))) continue;
             s.folder = to + s.folder.substring(from.length());
@@ -1102,6 +1129,29 @@ final class ChatHub {
             sessions.save(s);
         }
         changed();
+    }
+
+    Sessions.ChatFolder saveChatFolder(Sessions.ChatFolder folder, String name, String project) {
+        Sessions.ChatFolder saved = sessions.saveChatFolder(folder, name, project);
+        changed();
+        return saved;
+    }
+
+    void deleteChatFolder(Sessions.ChatFolder folder) {
+        sessions.deleteChatFolder(folder);
+        changed();
+    }
+
+    boolean moveToChatFolder(Sessions.Session ses, Sessions.ChatFolder folder, String approvedProject) {
+        if (!sessions.all.contains(ses) || (folder != null && !sessions.folders.contains(folder))) return false;
+        boolean change = folder != null && FilePlaces.validProject(folder.project) && !folder.project.equals(ses.folder);
+        boolean switchProject = change && !ses.running && !Team.working(this, ses)
+                && (ses.messages.isEmpty() || folder.project.equals(approvedProject));
+        ses.chatFolder = folder == null ? "" : folder.id;
+        if (switchProject) changeProject(ses, folder.project);
+        sessions.save(ses);
+        changed();
+        return !change || switchProject;
     }
 
     void setKeepFiles(Sessions.Session ses, boolean on) {
@@ -1240,11 +1290,66 @@ final class ChatHub {
         for (Sessions.Session s : sessions.all) if (s.running) s.lastEventAt = SystemClock.elapsedRealtime();
     }
 
+    private final List<java.util.function.Consumer<Boolean>> agyRefreshCallbacks = new ArrayList<>();
+    private boolean agyRefreshing;
+
+    /** Fetches AGY usage independently of any chat, including when the accessibility service is off. */
+    void refreshAgyUsage(java.util.function.Consumer<Boolean> done) {
+        if (done != null) agyRefreshCallbacks.add(done);
+        if (agyRefreshing) return;
+        agyRefreshing = true;
+        new Thread(() -> {
+            JSONObject event = null;
+            try {
+                if (Linux.installed(app)) {
+                    Helper.sync(app);
+                    String output = Linux.exec(app, "/bin/bash /root/bin/buddy-run - agy-usage", 26);
+                    int status = output.lastIndexOf('\n');
+                    if (status > 0 && output.substring(status + 1).equals("[exit 0]")) {
+                        String[] lines = output.substring(0, status).split("\n");
+                        for (int i = lines.length - 1; i >= 0; i--) {
+                            String line = lines[i].trim();
+                            if (!line.startsWith("{")) continue;
+                            try {
+                                JSONObject candidate = new JSONObject(line);
+                                if ("agy_usage_event".equals(candidate.optString("type"))) {
+                                    event = candidate;
+                                    break;
+                                }
+                            } catch (org.json.JSONException ignored) {
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            JSONObject result = event;
+            main.post(() -> {
+                boolean updated = result != null && Usage.saveAgy(app, result, null);
+                List<java.util.function.Consumer<Boolean>> callbacks = new ArrayList<>(agyRefreshCallbacks);
+                agyRefreshCallbacks.clear();
+                agyRefreshing = false;
+                if (updated) changed();
+                for (java.util.function.Consumer<Boolean> callback : callbacks) callback.accept(updated);
+            });
+        }, "agy-usage").start();
+    }
+
     void onEvent(JSONObject ev) {
+        String type = ev.optString("type");
         Sessions.Session ses = sessions.find(ev.optString("buddy_session", null));
         if (ses == null) return; // unknown chat (deleted, or started outside Buddy)
+        if ("agy_usage_event".equals(type)) {
+            if ("agy".equals(ses.backend)) {
+                List<String> warnings = new ArrayList<>();
+                if (Usage.saveAgy(app, ev, warnings)) {
+                    if (!warnings.isEmpty()) add(ses, Bubble.Kind.STEP, android.text.TextUtils.join("\n", warnings));
+                    changed();
+                }
+            }
+            return;
+        }
         ses.lastEventAt = SystemClock.elapsedRealtime();
-        String type = ev.optString("type");
         if (!ses.running && (("system".equals(type) && !"model".equals(ev.optString("subtype"))) || "assistant".equals(type))) startRun(ses);
         switch (type) {
             case "system":

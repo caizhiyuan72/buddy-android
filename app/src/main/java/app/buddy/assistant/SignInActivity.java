@@ -27,6 +27,7 @@ public class SignInActivity extends Screen implements Account.Listener {
     private Account acc;
     private String openedUrl;
     private boolean pasteOpen;
+    private boolean agyUsageRequested;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -56,6 +57,7 @@ public class SignInActivity extends Screen implements Account.Listener {
     protected void onResume() {
         super.onResume();
         if (isFinishing()) return;
+        agyUsageRequested = false;
         Account.addListener(this);
         if (acc.step == Account.Step.CHECKING || acc.step == Account.Step.SIGNED_OUT
                 || acc.step == Account.Step.SIGNED_IN || acc.step == Account.Step.NEED_INSTALL) {
@@ -208,6 +210,20 @@ public class SignInActivity extends Screen implements Account.Listener {
                         ? getString(R.string.signin_agent_ready, acc.name()) : acc.email)
                         + (acc.plan.isEmpty() ? "" : " · " + acc.planLabel()), true);
                 versionNote();
+                if (acc.agy()) {
+                    if (!agyUsageRequested && Usage.peak(this, acc.agent) < 0) {
+                        agyUsageRequested = true;
+                        ChatHub.get(this).refreshAgyUsage(ok -> {
+                            if (ok && !isFinishing() && !isDestroyed()) render();
+                        });
+                    }
+                    Button quota = button(this, getString(R.string.agy_usage_title), false);
+                    quota.setOnClickListener(v -> AgyUsageUi.show(this, ChatHub.get(this), this::render));
+                    LinearLayout.LayoutParams qp = full();
+                    qp.height = dp(this, 48);
+                    qp.topMargin = dp(this, 12);
+                    body.addView(quota, qp);
+                }
                 String usage = Usage.line(this, acc.agent);
                 if (usage != null) note(usage);
                 boolean keys = acc.claude() || "codex".equals(acc.agent);

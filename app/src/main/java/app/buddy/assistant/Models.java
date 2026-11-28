@@ -279,13 +279,21 @@ final class Models {
      * A service model that lists its levels (DeepSeek: low, high, max) keeps only those, besides Auto.
      */
     static String[][] efforts(Sessions.Session s) {
-        String ref = effective(s);
+        return efforts(s.backend, s.model, s.actualModel);
+    }
+
+    static String[][] efforts(String agent, String model) {
+        return efforts(agent, model, "");
+    }
+
+    private static String[][] efforts(String agent, String model, String actual) {
+        String ref = model == null || model.isEmpty() ? agentDefault(agent) : model;
         Providers.P p = Providers.of(ref);
-        boolean customCodex = p != null && "codex".equals(key(s.backend));
+        boolean customCodex = p != null && "codex".equals(key(agent));
         java.util.List<String> levels;
         if (p != null) {
             // a service's model: what the agent accepts at all, less what the service says the model lacks
-            levels = agentEfforts(s.backend);
+            levels = agentEfforts(agent);
             if (levels.isEmpty() && customCodex) {
                 // An API-only Codex connection can work before Codex reports its model list.
                 levels = split("low,medium,high,xhigh,max");
@@ -302,9 +310,9 @@ final class Models {
             }
         } else {
             // the agent's own: the chat's model, or the one its default is (as far as it has said)
-            String id = !ref.isEmpty() ? ref : !s.actualModel.isEmpty() ? s.actualModel : defaultId(s.backend);
-            String[] row = row(s.backend, id);
-            levels = row != null ? split(row[2]) : agentEfforts(s.backend);
+            String id = !ref.isEmpty() ? ref : !actual.isEmpty() ? actual : defaultId(agent);
+            String[] row = row(agent, id);
+            levels = row != null ? split(row[2]) : agentEfforts(agent);
         }
         if (levels.isEmpty()) return null;
         String[][] out = new String[levels.size() + 1][];
@@ -314,6 +322,27 @@ final class Models {
             out[i + 1] = new String[]{level, customCodex ? englishEffortLabel(level) : effortLabel(level)};
         }
         return out;
+    }
+
+    static String validEffort(String agent, String model, String effort) {
+        return validEffort(agent, model, "", effort);
+    }
+
+    static String validEffort(Sessions.Session s, String effort) {
+        return validEffort(s.backend, s.model, s.actualModel, effort);
+    }
+
+    private static String validEffort(String agent, String model, String actual, String effort) {
+        if (effort == null || effort.isEmpty()) return "";
+        String[][] options = efforts(agent, model, actual);
+        if (options != null) for (String[] option : options) if (option[0].equals(effort)) return effort;
+        return "";
+    }
+
+    static String effortLabel(String agent, String model, String effort) {
+        String[][] options = efforts(agent, model);
+        if (options != null) for (String[] option : options) if (option[0].equals(effort)) return option[1];
+        return effort.isEmpty() ? BuddyApp.str(R.string.models_effort_auto) : effortLabel(effort);
     }
 
     /** The agent's default model, where known: Claude Code says which; the others list theirs first. */

@@ -16,7 +16,7 @@ final class Theme {
             {"#D97757", "Coral"}, {"#4F8BFF", "Ocean"}, {"#3FB98A", "Mint"},
             {"#9A7CFF", "Violet"}, {"#E5678F", "Rose"}, {"#E0A43A", "Amber"},
     };
-    static final String[][] SURFACES = {{"warm", "Warm"}, {"neutral", "Neutral"}, {"black", "Black"}};
+    static final String[][] SURFACES = {{"slate", "Slate"}, {"warm", "Warm"}, {"neutral", "Neutral"}, {"black", "Black"}};
     static final String[][] MODES = {{"system", "System"}, {"light", "Light"}, {"dark", "Dark"}};
 
     private static String applied = "";
@@ -32,7 +32,8 @@ final class Theme {
 
     /** {@link #SURFACES} with labels in the user's language. */
     static String[][] surfaces(Context c) {
-        return labeled(c, SURFACES, R.string.prefs_surface_warm, R.string.prefs_surface_neutral, R.string.prefs_surface_black);
+        return labeled(c, SURFACES, R.string.prefs_surface_slate, R.string.prefs_surface_warm,
+                R.string.prefs_surface_neutral, R.string.prefs_surface_black);
     }
 
     /** {@link #MODES} with labels in the user's language. */
@@ -64,7 +65,17 @@ final class Theme {
         if (key.equals(applied)) return false;
         applied = key;
 
-        if (dark) {
+        boolean slate = "slate".equals(surface);
+        if (slate) {
+            if (dark) set(0xFF0B1018, 0xFF131B28, 0xFF1C2738, 0xFF151F2E, 0xFF080C12);
+            else set(0xFFF1F5FB, 0xFFFFFFFF, 0xFFE5ECF6, 0xFFFFFFFF, 0xFF131B28);
+            Ui.TEXT = dark ? 0xFFEEF3FA : 0xFF17243A;
+            Ui.TEXT2 = dark ? 0xFFB4C2D6 : 0xFF40536D;
+            Ui.MUTED = dark ? 0xFF8C9EB6 : 0xFF546782;
+            Ui.OK = dark ? 0xFF6BD3AA : 0xFF247755;
+            Ui.ERR = dark ? 0xFFF39AA4 : 0xFFB23950;
+            Ui.USER = blend(accent, dark ? Ui.BG : Ui.CARD, dark ? 0.25f : 0.14f);
+        } else if (dark) {
             // Buddy 3: soft layered surfaces (BG < CARD < CARD2); NAV is the floating nav pill
             switch (surface) {
                 case "neutral":
@@ -93,11 +104,12 @@ final class Theme {
             Ui.USER = blend(accent, Ui.CARD, 0.22f);
         }
         Ui.ACCENT = accent;
-        Ui.ON_ACCENT = luminance(accent) > 0.45 ? 0xFF1A1714 : 0xFFFFFFFF;
-        Ui.ACCENT_TEXT = dark ? accent : darken(accent, luminance(accent) > 0.45 ? 0.62f : 0.85f);
-        Ui.LINE = withAlpha(Ui.TEXT, 0x10);
-        Ui.OUTLINE = withAlpha(Ui.TEXT, 0x22);
-        Ui.ACCENT_SOFT = withAlpha(accent, 0x29);
+        Ui.ON_ACCENT = relativeLuminance(accent) >= 0.20 ? 0xFF0B1018 : 0xFFFFFFFF;
+        Ui.ACCENT_TEXT = dark ? blend(0xFFFFFFFF, accent, slate ? 0.15f : 0f)
+                : darken(accent, slate ? 0.63f : luminance(accent) > 0.45 ? 0.62f : 0.85f);
+        Ui.LINE = slate ? dark ? 0xFF2A3951 : 0xFFD4DEEC : withAlpha(Ui.TEXT, 0x10);
+        Ui.OUTLINE = slate ? dark ? 0xFF3B4D69 : 0xFFB8C8DE : withAlpha(Ui.TEXT, 0x22);
+        Ui.ACCENT_SOFT = withAlpha(accent, slate && !dark ? 0x20 : 0x29);
         Ui.ERR_SOFT = withAlpha(Ui.ERR, 0x1F);
         Ui.CODE_TEXT = 0xFFF4EFE6; // the code block stays dark in both modes
         Ui.DARK = dark;
@@ -168,5 +180,14 @@ final class Theme {
 
     static double luminance(int c) {
         return (0.2126 * Color.red(c) + 0.7152 * Color.green(c) + 0.0722 * Color.blue(c)) / 255.0;
+    }
+
+    private static double relativeLuminance(int c) {
+        return 0.2126 * linear(Color.red(c)) + 0.7152 * linear(Color.green(c)) + 0.0722 * linear(Color.blue(c));
+    }
+
+    private static double linear(int channel) {
+        double value = channel / 255.0;
+        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
     }
 }

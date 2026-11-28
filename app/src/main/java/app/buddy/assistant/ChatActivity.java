@@ -145,6 +145,10 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         usage.setLayoutParams(new LinearLayout.LayoutParams(dp(this, 40), dp(this, 44)));
         usage.setBackgroundResource(ripple(this, true));
         usage.setOnClickListener(v -> {
+            if ("agy".equals(ses.backend)) {
+                AgyUsageUi.show(this, hub, null);
+                return;
+            }
             String full = Usage.line(this, ses.backend);
             if (full != null) Toast.makeText(this, full, Toast.LENGTH_LONG).show();
         });
@@ -207,7 +211,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         teamChips = row(this);
         teamChips.setGravity(Gravity.CENTER_VERTICAL);
         teamChips.setMinimumHeight(dp(this, 44));
-        teamChips.setBackground(outlined(this, CARD, 22, LINE, 1));
+        teamChips.setBackground(outlined(this, NAV, 18, LINE, 1));
         teamChips.setForeground(getDrawable(ripple(this, false)));
         teamChips.setPaddingRelative(dp(this, 6), 0, dp(this, 10), 0);
         teamChips.setOnClickListener(v -> openTeamPanel());
@@ -350,7 +354,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         // a chat with a team: who the message goes to (the leader alone unless more are ticked), a tap to pick
         toChip = row(this);
         toChip.setGravity(Gravity.CENTER_VERTICAL);
-        toChip.setBackground(rounded(this, CARD2, 18));
+        toChip.setBackground(outlined(this, ACCENT_SOFT, 18, LINE, 1));
         toChip.setForeground(getDrawable(ripple(this, false)));
         toChip.setPaddingRelative(dp(this, 6), 0, dp(this, 8), 0);
         toChip.setVisibility(View.GONE);
@@ -363,8 +367,8 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             });
         });
         LinearLayout.LayoutParams tcp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(this, 36));
-        tcp.setMarginStart(dp(this, 2));
-        bar.addView(toChip, tcp);
+        tcp.setMarginStart(dp(this, 8));
+        tcp.topMargin = dp(this, 2);
         // agent · model · effort: tap to change (it shortens its text when the bar has little room)
         LinearLayout chip = chip(this, "");
         chipText = (TextView) chip.getChildAt(0);
@@ -376,7 +380,8 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         cbp.setMarginStart(dp(this, 2));
         cbp.setMarginEnd(dp(this, 6));
         bar.addView(chipBox, cbp);
-        pill.setBackground(outlined(this, CARD, 28, LINE, 1));
+        pill.setBackground(outlined(this, CARD, 24, OUTLINE, 1));
+        pill.setElevation(dp(this, 3));
         RichEditText field = new RichEditText(this);
         field.onImages(this::addFiles); // pasted, or from the keyboard's clipboard (issue #6)
         input = field;
@@ -402,6 +407,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         qbp.setMargins(dp(this, 8), dp(this, 6), dp(this, 6), 0);
         pill.addView(quoteBox, qbp);
         pill.addView(input, full());
+        pill.addView(toChip, tcp);
         live = iconButton(this, R.drawable.ms_graphic_eq, getString(R.string.live_option), MUTED);
         live.setLayoutParams(new LinearLayout.LayoutParams(dp(this, 40), dp(this, 40)));
         live.setOnClickListener(v -> startLive());
@@ -634,6 +640,9 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         if (ses == null || isFinishing()) return;
         hub.addListener(this);
         resumed = true;
+        if ("agy".equals(ses.backend) && SetupState.signedIn(this, "agy") && Usage.peak(this, "agy") < 0) {
+            hub.refreshAgyUsage(null);
+        }
         Providers.refresh(this); // fresh model lists before the picker opens (a local server's every time)
         Browser.addListener(this);
         Waiting.listener = waitingChanged;
@@ -1034,12 +1043,12 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
      * follow-ups they left open (once it is done with its turn: it was told to end it).
      */
     private void teamSetup(final Team.Draft draft) {
-        TeamUi.setup(this, ses, draft.team, draft.known(), draft.members, false, (team, agent, model) -> {
+        TeamUi.setup(this, ses, draft.team, draft.known(), draft.members, false, (team, agent, model, effort) -> {
             if (ses.team != null) return;
             sendTo.clear();
             sendTo.add(Team.LEADER);
             // (when the leader's turn is over, which it was told to end: done by the hub, so leaving this screen doesn't lose it)
-            hub.startTeamWhenFree(ses, team, Team.interview(team, !draft.goals, !draft.handoff, !draft.rules), agent, model);
+            hub.startTeamWhenFree(ses, team, Team.interview(team, !draft.goals, !draft.handoff, !draft.rules), agent, model, effort);
         });
     }
 
@@ -1048,15 +1057,16 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
      * leader proposed, which it set up with the user already.
      */
     private void teamSetup(Team from, final boolean ask) {
-        TeamUi.setup(this, ses, from, (team, agent, model) -> {
+        TeamUi.setup(this, ses, from, (team, agent, model, effort) -> {
             if (ses.team != null) return; // (turned on meanwhile, by the leader)
             boolean busy = Team.working(hub, ses);
             if (!busy && !agent.equals(ses.backend)) hub.switchAgent(ses, agent); // the leader is this chat's agent
             if (!busy && !model.equals(ses.model == null ? "" : ses.model)) hub.setModel(ses, model);
+            if (!busy) hub.setEffort(ses, effort);
             sendTo.clear();
             sendTo.add(Team.LEADER);
             if (busy) { // (once its turn is over, with the leader picked here and its questions, as from the chat)
-                hub.startTeamWhenFree(ses, team, ask ? Team.interview(team) : null, agent, model);
+                hub.startTeamWhenFree(ses, team, ask ? Team.interview(team) : null, agent, model, effort);
                 return;
             }
             if (!ask) { // (the leader hears of it with its next turn: its brief says who is in it)
@@ -1146,13 +1156,16 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             return;
         }
         boolean waits = Team.waits(hub, owner);
-        StringBuilder sig = new StringBuilder(t.structure).append(owner.running).append(waits).append(Theme.isDark(this));
+        StringBuilder sig = new StringBuilder(t.structure).append(owner.running).append(waits).append(Theme.isDark(this))
+                .append('|').append(owner.backend).append('|').append(owner.model).append('|').append(owner.effort);
         java.util.List<Sessions.Session> of = new java.util.ArrayList<>();
         for (Team.Member m : t.members) {
             Sessions.Session h = Team.session(hub, owner.id, m.id);
             of.add(h);
             // (what the bar shows: its word, not each step; the panel's own tick keeps its screens live)
-            sig.append('|').append(m.id).append(m.name).append(m.color).append(h == null ? "" : TeamUi.state(this, h) + h.lastReply.length());
+            sig.append('|').append(m.id).append(m.name).append(m.color)
+                    .append('|').append(m.agent).append('|').append(m.model).append('|').append(m.effort)
+                    .append('|').append(h == null ? "" : TeamUi.state(this, h) + h.lastReply.length());
         }
         if (!sig.toString().equals(teamShown)) {
             teamShown = sig.toString();
@@ -1672,7 +1685,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         boolean on = ses.background && bgState != 0;
         bgChip.getChildAt(0).setBackground(oval(backgroundColor()));
         ((ImageView) bgChip.getChildAt(1)).setImageTintList(ColorStateList.valueOf(on ? ACCENT_TEXT : MUTED));
-        bgChip.setBackground(rounded(this, on ? ACCENT_SOFT : CARD, 14));
+        bgChip.setBackground(outlined(this, on ? ACCENT_SOFT : CARD, 14, LINE, 1));
         bgChip.setContentDescription(getString(R.string.background_title) + ": " + backgroundStatus());
     }
 
@@ -1855,6 +1868,16 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         sw.setPaddingRelative(dp(this, 4), dp(this, 12), dp(this, 4), dp(this, 12));
         c.addView(sw, full());
         final Dialog[] sheet = new Dialog[1];
+        TextView model = text(this, getString(R.string.chat_model) + " · " + Models.chip(ses), 15, TEXT);
+        model.setGravity(Gravity.CENTER_VERTICAL);
+        model.setMinHeight(dp(this, 48));
+        model.setPaddingRelative(dp(this, 4), 0, dp(this, 4), 0);
+        model.setBackgroundResource(ripple(this, false));
+        model.setOnClickListener(v -> {
+            sheet[0].dismiss();
+            chooseModel();
+        });
+        c.addView(model, full());
         // Linux tools and background mode here too, by name (beside the agent's name their chips are icons only)
         if (ses.parent.isEmpty()) {
             LinearLayout lx = switchRow(this, getString(R.string.chat_linux_tools), getString(R.string.chat_linux_tools_info),
@@ -2100,16 +2123,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                     getString(R.string.files_project_text), getString(R.string.files_project_yes), false, set);
         };
         new Thread(() -> {
-            final java.util.List<String> names = new java.util.ArrayList<>();
-            try {
-                String[] kids = FilePlaces.folder(this, null, FilePlaces.work(this)).list();
-                if (kids != null) for (String k : kids) {
-                    FilePlaces.Entry e = FilePlaces.stat(new java.io.File(FilePlaces.work(this), k));
-                    if (e != null && e.dir && !e.hidden() && FilePlaces.validProject(k)) names.add(k);
-                }
-            } catch (Exception ignored) {
-            }
-            java.util.Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
+            final java.util.List<String> names = FilePlaces.projectNames(this);
             // (a project deeper down, chosen on the Files screen: listed too, as what the chat has)
             if (!ses.folder.isEmpty() && !names.contains(ses.folder)) names.add(0, ses.folder);
             runOnUiThread(() -> {
@@ -2124,7 +2138,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 TextView at = text(this, getString(R.string.files_new_folder), 15, ACCENT_TEXT);
                 at.setPaddingRelative(dp(this, 14), 0, 0, 0);
                 add.addView(at, weight1());
-                add.setOnClickListener(v -> newProject(pick));
+                add.setOnClickListener(v -> newProject(this, pick));
                 rows.addView(add, full());
             });
         }, "chat-projects").start();
@@ -2150,39 +2164,39 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     /** A new folder in the workspace, as the chat's project. */
-    private void newProject(final java.util.function.Consumer<String> pick) {
-        LinearLayout c = column(this);
-        c.addView(title(this, getString(R.string.files_new_folder), 18));
-        final EditText field = new EditText(this);
+    static void newProject(android.app.Activity a, final java.util.function.Consumer<String> pick) {
+        LinearLayout c = column(a);
+        c.addView(title(a, a.getString(R.string.files_new_folder), 18));
+        final EditText field = new EditText(a);
         field.setHint(R.string.files_name_hint);
         field.setHintTextColor(MUTED);
         field.setTextColor(TEXT);
         field.setTextSize(15);
         field.setSingleLine(true);
-        field.setPaddingRelative(dp(this, 12), dp(this, 12), dp(this, 12), dp(this, 12));
-        field.setBackground(outlined(this, BG, 12, OUTLINE, 1));
+        field.setPaddingRelative(dp(a, 12), dp(a, 12), dp(a, 12), dp(a, 12));
+        field.setBackground(outlined(a, BG, 12, OUTLINE, 1));
         LinearLayout.LayoutParams fp = full();
-        fp.topMargin = dp(this, 12);
+        fp.topMargin = dp(a, 12);
         c.addView(field, fp);
-        Button ok = button(this, getString(R.string.files_create), true);
-        LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(this, 48));
-        op.topMargin = dp(this, 14);
+        Button ok = button(a, a.getString(R.string.files_create), true);
+        LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(a, 48));
+        op.topMargin = dp(a, 14);
         c.addView(ok, op);
-        final Dialog d = bottomSheet(this, c);
+        final Dialog d = bottomSheet(a, c);
         ok.setOnClickListener(v -> {
             String n = field.getText().toString().trim();
-            if (!FilePlaces.validProject(n) || n.startsWith(".")) {
-                Toast.makeText(this, R.string.files_bad_name, Toast.LENGTH_LONG).show();
+            if (!FilePlaces.validProject(n) || n.startsWith(".") || n.contains("/")) {
+                Toast.makeText(a, R.string.files_bad_name, Toast.LENGTH_LONG).show();
                 return;
             }
             try {
-                java.io.File w = FilePlaces.folder(this, null, FilePlaces.work(this));
+                java.io.File w = FilePlaces.folder(a, null, FilePlaces.work(a));
                 java.io.File f = new java.io.File(w, n);
                 FilePlaces.Entry e = FilePlaces.stat(f);
                 if (e == null) android.system.Os.mkdir(f.getPath(), 0700);
                 else if (!e.dir) throw new java.io.IOException(android.system.Os.strerror(android.system.OsConstants.EEXIST));
             } catch (Exception x) {
-                Toast.makeText(this, getString(R.string.files_folder_failed, n, FilePlaces.why(x)), Toast.LENGTH_LONG).show();
+                Toast.makeText(a, a.getString(R.string.files_folder_failed, n, FilePlaces.why(x)), Toast.LENGTH_LONG).show();
                 return;
             }
             d.dismiss();
@@ -2971,8 +2985,10 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         }
         int used = Usage.peak(this, ses.backend);
         usage.set(used);
-        usage.setContentDescription(Usage.shortLine(this, ses.backend));
-        usage.setVisibility(used < 0 ? View.GONE : View.VISIBLE);
+        boolean agy = "agy".equals(ses.backend);
+        String summary = Usage.shortLine(this, ses.backend);
+        usage.setContentDescription(agy && summary == null ? getString(R.string.agy_usage_title) : summary);
+        usage.setVisibility((agy ? SetupState.signedIn(this, "agy") : used >= 0) ? View.VISIBLE : View.GONE);
         if (linux != null) paintLinuxChip(this, linux, ses.dev);
         if (approvals != null) {
             approvals.setVisibility(hub.approvalsEditable(ses) ? View.VISIBLE : View.GONE);

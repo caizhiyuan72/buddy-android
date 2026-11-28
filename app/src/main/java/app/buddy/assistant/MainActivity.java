@@ -4,6 +4,7 @@ import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.widget.Button;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -67,15 +68,17 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         // "New chat" extended FAB above the nav
         LinearLayout fab = row(this);
         fab.setPaddingRelative(dp(this, 18), 0, dp(this, 22), 0);
-        fab.setBackground(rounded(this, ACCENT, 20));
-        fab.setElevation(dp(this, 8));
+        fab.setGravity(Gravity.CENTER_VERTICAL);
+        fab.setBackground(outlined(this, ACCENT, 16, Theme.withAlpha(ON_ACCENT, 0x24), 1));
+        fab.setForeground(getDrawable(ripple(this, false)));
+        fab.setElevation(dp(this, 5));
         fab.addView(icon(this, R.drawable.ms_add, ON_ACCENT, 24));
         TextView ft = title(this, getString(R.string.main_new_chat), 15);
         ft.setTextColor(ON_ACCENT);
         ft.setPaddingRelative(dp(this, 8), 0, 0, 0);
         fab.addView(ft);
-        fab.setOnClickListener(v -> newChatSheet());
-        FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(this, 56),
+        fab.setOnClickListener(v -> newChatSheet(null));
+        FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(this, 52),
                 Gravity.BOTTOM | Gravity.END);
         fp.setMarginEnd(dp(this, 16));
         fp.bottomMargin = dp(this, 104); // above the floating nav
@@ -175,16 +178,10 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         SetupState setup = new SetupState(this);
         boolean ready = setup.canRun();
         LinearLayout top = row(this);
-        top.setPaddingRelative(dp(this, 20), dp(this, 12), dp(this, 20), 0);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setPaddingRelative(dp(this, 16), dp(this, 12), dp(this, 16), 0);
         FrameLayout tile = new FrameLayout(this);
-        tile.setBackgroundResource(R.drawable.ic_launcher_background);
-        tile.setClipToOutline(true);
-        tile.setOutlineProvider(new android.view.ViewOutlineProvider() {
-            @Override
-            public void getOutline(View v, android.graphics.Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(MainActivity.this, 12));
-            }
-        });
+        tile.setBackground(outlined(this, ACCENT_SOFT, 12, Theme.withAlpha(ACCENT, 0x46), 1));
         ImageView face = new ImageView(this);
         Face.set(face, R.drawable.bubble_face);
         int fs = dp(this, Face.size(this, 26, 32));
@@ -192,14 +189,14 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         top.addView(tile, new LinearLayout.LayoutParams(dp(this, 36), dp(this, 36)));
         LinearLayout name = column(this);
         name.setPaddingRelative(dp(this, 12), 0, 0, 0);
-        name.addView(title(this, "Buddy", 15));
-        LinearLayout status = row(this);
-        status.addView(dot(this, ready ? OK : ACCENT, 7));
-        TextView st = monoText(this, ready ? getString(R.string.main_status_ready, "127.0.0.1:" + McpServer.PORT)
-                : getString(R.string.main_status_setup, setup.count(), 5), 12, MUTED);
-        st.setPaddingRelative(dp(this, 6), 0, 0, 0);
-        status.addView(st);
-        name.addView(status);
+        LinearLayout brand = row(this);
+        brand.setGravity(Gravity.CENTER_VERTICAL);
+        brand.addView(single(title(this, "Buddy", 17)));
+        TextView edition = badge("Studio", ACCENT_TEXT, ACCENT_SOFT, Theme.withAlpha(ACCENT, 0x46));
+        LinearLayout.LayoutParams ep = wrap();
+        ep.setMarginStart(dp(this, 8));
+        brand.addView(edition, ep);
+        name.addView(brand, full());
         top.addView(name, weight1());
         // archived chats: a view of their own, one tap from the top (it was a section at the very end of the list)
         final List<Sessions.Session> archived = new ArrayList<>(); // (a helper's chat is listed by its parent's)
@@ -208,16 +205,43 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         java.util.Collections.sort(archived, (a, b) -> Long.compare(b.updated, a.updated));
         int archivedCount = archived.size();
         if (archivedCount == 0 && showArchived) archivedMode(false); // the last one was taken out of the archive
+        if (!showArchived) top.addView(headerButton(R.drawable.ms_create_new_folder, R.string.chat_folder_new,
+                () -> editChatFolder(null)));
         if (archivedCount > 0 || showArchived) {
-            android.widget.ImageButton arch = iconButton(this, showArchived ? R.drawable.ms_arrow_back : R.drawable.ms_archive,
-                    getString(showArchived ? R.string.main_archived_back : R.string.main_archived_open));
-            arch.setOnClickListener(v -> setArchivedView(!showArchived));
-            top.addView(arch, new LinearLayout.LayoutParams(dp(this, 44), dp(this, 44)));
+            top.addView(headerButton(showArchived ? R.drawable.ms_arrow_back : R.drawable.ms_archive,
+                    showArchived ? R.string.main_archived_back : R.string.main_archived_open,
+                    () -> setArchivedView(!showArchived)));
         }
-        android.widget.ImageButton search = iconButton(this, R.drawable.ms_search, getString(R.string.search_title));
-        search.setOnClickListener(v -> go(SearchActivity.class));
-        top.addView(search, new LinearLayout.LayoutParams(dp(this, 44), dp(this, 44)));
+        top.addView(headerButton(R.drawable.ms_search, R.string.search_title, () -> go(SearchActivity.class)));
         list.addView(top, full());
+        if (!showArchived) {
+            LinearLayout status = row(this);
+            status.setGravity(Gravity.CENTER_VERTICAL);
+            status.setMinimumHeight(dp(this, 32));
+            status.addView(dot(this, ready ? OK : ACCENT, 7));
+            TextView st = single(monoText(this, ready ? getString(R.string.main_status_ready, "127.0.0.1:" + McpServer.PORT)
+                    : getString(R.string.main_status_setup, setup.count(), 5), 12, MUTED));
+            st.setPaddingRelative(dp(this, 6), 0, dp(this, 8), 0);
+            status.addView(st, weight1());
+            if (SetupState.signedIn(this, "agy")) {
+                LinearLayout quota = row(this);
+                quota.setGravity(Gravity.CENTER_VERTICAL);
+                quota.setMinimumHeight(dp(this, 44));
+                quota.setPaddingRelative(dp(this, 8), 0, dp(this, 8), 0);
+                quota.setBackground(outlined(this, CARD, 14, LINE, 1));
+                quota.setForeground(getDrawable(ripple(this, false)));
+                quota.addView(icon(this, R.drawable.ms_speed, ACCENT_TEXT, 16));
+                TextView label = single(text(this, Account.AGY.name(), 12, ACCENT_TEXT));
+                label.setPaddingRelative(dp(this, 6), 0, 0, 0);
+                quota.addView(label);
+                quota.setContentDescription(getString(R.string.agy_usage_title));
+                quota.setOnClickListener(v -> AgyUsageUi.show(this, hub, null));
+                status.addView(quota, wrap());
+            }
+            LinearLayout.LayoutParams hp = inset(this);
+            hp.topMargin = dp(this, 6);
+            list.addView(status, hp);
+        }
         list.addView(largeTitle(this, getString(showArchived ? R.string.main_archived_title : R.string.ui_nav_chats)), full());
         if (showArchived) { // only the archived chats, newest first
             if (!archived.isEmpty()) list.addView(chatGroup(archived), inset(this));
@@ -281,7 +305,8 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         List<Sessions.Session> working = new ArrayList<>(), pinned = new ArrayList<>(), recent = new ArrayList<>();
         for (Sessions.Session ses : hub.sessions.all) {
             if (!ses.parent.isEmpty()) continue; // a helper: its parent's chat lists it
-            if (ses.running) working.add(ses);
+            if (workingOrWaiting(ses, bubble)) working.add(ses);
+            else if (hub.sessions.chatFolder(ses.chatFolder) != null) continue;
             else if (ses.messages.isEmpty()) continue; // hide untouched new chats
             else if (ses.archived) continue; // in the archived list above
             else if (ses.pinned) pinned.add(ses);
@@ -289,11 +314,12 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         }
         java.util.Collections.sort(pinned, (a, b) -> Long.compare(b.updated, a.updated));
         java.util.Collections.sort(recent, (a, b) -> Long.compare(b.updated, a.updated));
-        if (bubble != null) java.util.Collections.sort(working, (a, b) -> Boolean.compare(bubble.waitingIn(b), bubble.waitingIn(a)));
+        if (bubble != null) working.sort((a, b) -> Boolean.compare(waitingIn(b, bubble), waitingIn(a, bubble)));
         if (!working.isEmpty()) {
             list.addView(sectionHeader(getString(R.string.main_section_working), working.size()));
             list.addView(chatGroup(working), inset(this));
         }
+        renderChatFolders(working);
         if (!pinned.isEmpty()) {
             list.addView(sectionLabel(this, getString(R.string.main_section_pinned)));
             list.addView(chatGroup(pinned), inset(this));
@@ -311,7 +337,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
             head.setOnClickListener(v -> setArchivedView(true));
             list.addView(head, full());
         }
-        if (working.isEmpty() && pinned.isEmpty() && recent.isEmpty() && archived.isEmpty()) {
+        if (working.isEmpty() && pinned.isEmpty() && recent.isEmpty() && archived.isEmpty() && hub.sessions.folders.isEmpty()) {
             LinearLayout empty = column(this);
             empty.setGravity(Gravity.CENTER_HORIZONTAL);
             empty.setPaddingRelative(dp(this, 32), dp(this, 64), dp(this, 32), 0);
@@ -370,19 +396,306 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
 
     /** Chats in one rounded card, a hairline between them. */
     private LinearLayout chatGroup(List<Sessions.Session> chats) {
-        LinearLayout g = group(this);
-        for (Sessions.Session s : chats) addToGroup(this, g, chatRow(s));
+        LinearLayout g = chatCard();
+        for (Sessions.Session s : chats) addToGroup(this, g, chatRow(s), 50);
         return g;
+    }
+
+    private LinearLayout chatCard() {
+        LinearLayout card = group(this);
+        card.setBackground(outlined(this, CARD, 18, LINE, 1));
+        card.setPadding(dp(this, 1), dp(this, 1), dp(this, 1), dp(this, 1));
+        return card;
+    }
+
+    private TextView badge(String label, int ink, int fill, int stroke) {
+        TextView badge = single(monoText(this, label, 11, ink));
+        badge.setGravity(Gravity.CENTER);
+        badge.setPaddingRelative(dp(this, 7), dp(this, 3), dp(this, 7), dp(this, 3));
+        badge.setBackground(outlined(this, fill, 10, stroke, 1));
+        return badge;
+    }
+
+    private View headerButton(int icon, int label, Runnable tap) {
+        android.widget.ImageButton button = iconButton(this, icon, getString(label), ACCENT_TEXT);
+        button.setBackground(outlined(this, CARD, 12, LINE, 1));
+        button.setForeground(getDrawable(ripple(this, false)));
+        button.setOnClickListener(v -> tap.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(this, 44), dp(this, 44));
+        lp.setMarginStart(dp(this, 4));
+        button.setLayoutParams(lp);
+        return button;
+    }
+
+    private final java.util.Set<String> expandedFolders = new java.util.HashSet<>();
+
+    private boolean waitingIn(Sessions.Session s, Bubble bubble) {
+        if (bubble == null) return false;
+        if (bubble.waitingIn(s)) return true;
+        if (s.team != null) for (Sessions.Session member : Team.all(hub, s.id)) {
+            if (bubble.waitingIn(member)) return true;
+        }
+        return false;
+    }
+
+    private boolean workingOrWaiting(Sessions.Session s, Bubble bubble) {
+        return Team.working(hub, s) || waitingIn(s, bubble);
+    }
+
+    private void renderChatFolders(List<Sessions.Session> working) {
+        for (Sessions.ChatFolder f : hub.sessions.folders) {
+            LinearLayout folders = chatCard();
+            List<Sessions.Session> chats = new ArrayList<>();
+            boolean active = false, unread = false;
+            for (Sessions.Session s : hub.sessions.all) {
+                if (!s.parent.isEmpty() || !f.id.equals(s.chatFolder) || (!s.running && s.messages.isEmpty())) continue;
+                boolean workingHere = working.contains(s);
+                if (s.archived && !workingHere) continue;
+                chats.add(s);
+                active |= workingHere;
+                unread |= s.unread;
+            }
+            chats.sort(java.util.Comparator.comparing((Sessions.Session s) -> !s.running)
+                    .thenComparing(s -> !s.pinned).thenComparing((a, b) -> Long.compare(b.updated, a.updated)));
+            boolean expanded = expandedFolders.contains(f.id);
+            LinearLayout line = listRow(this);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setPaddingRelative(dp(this, 12), 0, dp(this, 4), 0);
+            LinearLayout toggle = row(this);
+            toggle.setGravity(Gravity.CENTER_VERTICAL);
+            toggle.setMinimumHeight(dp(this, 48));
+            FrameLayout folderIcon = new FrameLayout(this);
+            folderIcon.setBackground(outlined(this, ACCENT_SOFT, 10, Theme.withAlpha(ACCENT, 0x40), 1));
+            folderIcon.addView(icon(this, R.drawable.ms_folder, ACCENT_TEXT, 17),
+                    new FrameLayout.LayoutParams(dp(this, 17), dp(this, 17), Gravity.CENTER));
+            toggle.addView(folderIcon, new LinearLayout.LayoutParams(dp(this, 30), dp(this, 30)));
+            LinearLayout labels = column(this);
+            labels.setPaddingRelative(dp(this, 8), dp(this, 6), dp(this, 8), dp(this, 6));
+            labels.addView(single(title(this, f.name, 15)), full());
+            if (!f.project.isEmpty()) {
+                LinearLayout project = row(this);
+                project.setGravity(Gravity.CENTER_VERTICAL);
+                project.setBackground(outlined(this, CARD2, 9, LINE, 1));
+                project.setPaddingRelative(dp(this, 6), dp(this, 2), dp(this, 6), dp(this, 2));
+                project.addView(icon(this, R.drawable.ms_folder, MUTED, 12));
+                TextView projectName = single(text(this, f.project, 11, TEXT2));
+                projectName.setPaddingRelative(dp(this, 4), 0, 0, 0);
+                project.addView(projectName, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+                project.setContentDescription(getString(R.string.chat_project) + " · " + f.project);
+                LinearLayout.LayoutParams pp = wrap();
+                pp.topMargin = dp(this, 3);
+                labels.addView(project, pp);
+            }
+            toggle.addView(labels, weight1());
+            if (active) {
+                View state = icon(this, R.drawable.ms_schedule, ACCENT_TEXT, 16);
+                state.setContentDescription(getString(R.string.main_chat_working));
+                LinearLayout.LayoutParams stateParams = new LinearLayout.LayoutParams(dp(this, 16), dp(this, 16));
+                stateParams.setMarginEnd(dp(this, 8));
+                toggle.addView(state, stateParams);
+            }
+            if (unread) {
+                View marker = dot(this, ACCENT, 8);
+                marker.setContentDescription(getString(R.string.chat_folder_unread));
+                ((LinearLayout.LayoutParams) marker.getLayoutParams()).setMarginEnd(dp(this, 8));
+                toggle.addView(marker);
+            }
+            toggle.addView(badge(String.format(Ui.locale(this), "%d", chats.size()), TEXT2, CARD2, LINE));
+            ImageView arrow = icon(this, expanded ? R.drawable.ms_expand_less : R.drawable.ms_expand_more, MUTED, 16);
+            LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(dp(this, 16), dp(this, 16));
+            ap.setMarginStart(dp(this, 4));
+            toggle.addView(arrow, ap);
+            toggle.setSelected(expanded);
+            toggle.setOnClickListener(v -> {
+                if (!expandedFolders.remove(f.id)) expandedFolders.add(f.id);
+                render();
+            });
+            line.addView(toggle, weight1());
+            android.widget.ImageButton more = iconButton(this, R.drawable.ms_more_vert, getString(R.string.chat_folder_edit), MUTED);
+            more.setOnClickListener(v -> folderMenu(f));
+            line.addView(more, new LinearLayout.LayoutParams(dp(this, 48), dp(this, 48)));
+            addToGroup(this, folders, line, 12);
+            if (expanded) {
+                addToGroup(this, folders, folderAction(getString(R.string.main_new_chat), () -> newChatSheet(f)), 12);
+                for (Sessions.Session s : chats) addToGroup(this, folders, chatRow(s), 50);
+            }
+            LinearLayout.LayoutParams fp = inset(this);
+            fp.topMargin = dp(this, 8);
+            list.addView(folders, fp);
+        }
+    }
+
+    private View folderAction(String label, Runnable tap) {
+        View action = menuRow(label, ACCENT_TEXT, tap);
+        action.setPaddingRelative(dp(this, 12), dp(this, 12), dp(this, 12), dp(this, 12));
+        action.setMinimumHeight(dp(this, 48));
+        return action;
+    }
+
+    private void folderMenu(Sessions.ChatFolder folder) {
+        LinearLayout c = column(this);
+        c.addView(title(this, folder.name, 18));
+        Dialog d = bottomSheet(this, c);
+        c.addView(menuRow(getString(R.string.main_new_chat), TEXT, () -> {
+            d.dismiss();
+            expandedFolders.add(folder.id);
+            newChatSheet(folder);
+        }), full());
+        c.addView(menuRow(getString(R.string.chat_folder_edit), TEXT, () -> {
+            d.dismiss();
+            editChatFolder(folder);
+        }), full());
+        c.addView(menuRow(getString(R.string.main_delete_action), ERR, () -> {
+            d.dismiss();
+            confirmSheet(this, getString(R.string.chat_folder_delete), getString(R.string.chat_folder_delete_info),
+                    getString(R.string.main_delete_action), true, () -> {
+                        expandedFolders.remove(folder.id);
+                        hub.deleteChatFolder(folder);
+                    });
+        }), full());
+        d.show();
+    }
+
+    private void editChatFolder(Sessions.ChatFolder folder) {
+        LinearLayout c = protect(column(this));
+        c.addView(title(this, getString(folder == null ? R.string.chat_folder_new : R.string.chat_folder_edit), 18));
+        android.widget.EditText name = new android.widget.EditText(this);
+        name.setSingleLine();
+        name.setHint(R.string.chat_folder_name);
+        name.setHintTextColor(MUTED);
+        name.setTextColor(TEXT);
+        name.setTextSize(15);
+        name.setPaddingRelative(dp(this, 12), dp(this, 12), dp(this, 12), dp(this, 12));
+        name.setBackground(outlined(this, BG, 12, OUTLINE, 1));
+        if (folder != null) name.setText(folder.name);
+        LinearLayout.LayoutParams np = full();
+        np.topMargin = dp(this, 12);
+        c.addView(name, np);
+        String[] project = {folder == null ? "" : folder.project};
+        Button pick = button(this, project[0].isEmpty() ? getString(R.string.chat_folder_no_project) : project[0], false);
+        c.addView(sectionLabel(this, getString(R.string.chat_project)));
+        c.addView(pick, full());
+        pick.setOnClickListener(v -> chooseFolderProject(project[0], selected -> {
+            project[0] = selected;
+            pick.setText(selected.isEmpty() ? getString(R.string.chat_folder_no_project) : selected);
+        }));
+        Button save = button(this, getString(R.string.team_save), true);
+        LinearLayout.LayoutParams sp = full();
+        sp.height = dp(this, 52);
+        sp.topMargin = dp(this, 14);
+        c.addView(save, sp);
+        Dialog d = bottomSheet(this, c);
+        save.setOnClickListener(v -> {
+            String value = name.getText().toString().trim();
+            if (value.isEmpty()) {
+                name.setError(getString(R.string.chat_folder_name));
+                return;
+            }
+            String selected = project[0];
+            if (!selected.isEmpty() && !FilePlaces.validProject(selected)) {
+                android.widget.Toast.makeText(this, R.string.files_outside, android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            Runnable apply = () -> {
+                Sessions.ChatFolder saved = hub.saveChatFolder(folder, value, selected);
+                expandedFolders.add(saved.id);
+                d.dismiss();
+                render();
+            };
+            boolean hasChats = folder != null && hub.sessions.all.stream().anyMatch(s -> folder.id.equals(s.chatFolder));
+            if (hasChats && !selected.equals(folder.project)) {
+                confirmSheet(this, getString(R.string.chat_folder_edit), getString(R.string.chat_folder_project_future),
+                        getString(R.string.team_save), false, apply);
+            } else apply.run();
+        });
+        d.show();
+    }
+
+    private void chooseFolderProject(String current, java.util.function.Consumer<String> select) {
+        LinearLayout c = column(this);
+        c.addView(title(this, getString(R.string.chat_project), 18));
+        Dialog d = bottomSheet(this, c);
+        View none = menuRow(getString(R.string.chat_folder_no_project), current.isEmpty() ? ACCENT_TEXT : TEXT, () -> {
+            d.dismiss();
+            select.accept("");
+        });
+        none.setSelected(current.isEmpty());
+        c.addView(none, full());
+        c.addView(menuRow(getString(R.string.chat_folder_new_project), ACCENT_TEXT, () -> {
+            d.dismiss();
+            ChatActivity.newProject(this, select);
+        }), full());
+        c.addView(sectionLabel(this, getString(R.string.chat_folder_existing_project)));
+        d.show();
+        new Thread(() -> {
+            List<String> projects = FilePlaces.projectNames(this);
+            if (!current.isEmpty() && !projects.contains(current)) projects.add(0, current);
+            runOnUiThread(() -> {
+                if (!d.isShowing()) return;
+                if (projects.isEmpty()) {
+                    c.addView(text(this, getString(R.string.chat_folder_no_projects), 13, MUTED), full());
+                }
+                for (String n : projects) {
+                    boolean selected = n.equals(current);
+                    View project = menuRow(n, selected ? ACCENT_TEXT : TEXT, () -> {
+                        d.dismiss();
+                        select.accept(n);
+                    });
+                    project.setSelected(selected);
+                    c.addView(project, full());
+                }
+            });
+        }, "chat-folder-projects").start();
+    }
+
+    private void moveChatSheet(Sessions.Session ses) {
+        LinearLayout c = column(this);
+        c.addView(title(this, getString(R.string.chat_folder_move), 18));
+        Dialog d = bottomSheet(this, c);
+        c.addView(menuRow(getString(R.string.chat_folder_none), TEXT, () -> {
+            d.dismiss();
+            hub.moveToChatFolder(ses, null, null);
+        }), full());
+        for (Sessions.ChatFolder f : hub.sessions.folders) {
+            if (f.id.equals(ses.chatFolder)) continue;
+            c.addView(menuRow(f.project.isEmpty() ? f.name : f.name + " · " + f.project, TEXT, () -> {
+                d.dismiss();
+                String project = f.project;
+                boolean switchProject = !project.isEmpty() && !project.equals(ses.folder);
+                java.util.function.Consumer<String> move = approvedProject -> {
+                    expandedFolders.add(f.id);
+                    if (!hub.moveToChatFolder(ses, f, approvedProject)) {
+                        android.widget.Toast.makeText(this, R.string.chat_folder_moved_project_unchanged,
+                                android.widget.Toast.LENGTH_LONG).show();
+                    }
+                };
+                if (switchProject && !ses.messages.isEmpty() && !Team.working(hub, ses)) {
+                    confirmSheet(this, getString(R.string.files_project_title, project), getString(R.string.files_project_text),
+                            getString(R.string.chat_folder_move), false, () -> move.accept(project));
+                } else move.accept(null);
+            }), full());
+        }
+        d.show();
     }
 
     private View chatRow(final Sessions.Session ses) {
         LinearLayout r = listRow(this);
-        r.setPaddingRelative(dp(this, 14), dp(this, 14), dp(this, 14), dp(this, 14));
-        r.addView(agentTile(this, ses.backend));
+        r.setPaddingRelative(dp(this, 12), dp(this, 5), dp(this, 12), dp(this, 5));
+        r.setMinimumHeight(dp(this, 48));
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        TextView tile = agentTile(this, ses.backend);
+        tile.setTextSize(11);
+        tile.setIncludeFontPadding(false);
+        int ink = agentColor(ses.backend);
+        tile.setBackground(outlined(this, Theme.blend(ink, CARD, DARK ? 0.15f : 0.09f),
+                9, Theme.blend(ink, CARD, DARK ? 0.29f : 0.19f), 1));
+        r.addView(tile, new LinearLayout.LayoutParams(dp(this, 28), dp(this, 28)));
         LinearLayout col = column(this);
-        col.setPaddingRelative(dp(this, 14), 0, 0, 0);
+        col.setPaddingRelative(dp(this, 10), 0, 0, 0);
 
         LinearLayout first = row(this);
+        first.setGravity(Gravity.CENTER_VERTICAL);
         first.addView(single(title(this, ses.label(), 15)), weight1());
         if (ses.pinned && !ses.archived) {
             android.widget.ImageView pin = icon(this, R.drawable.ms_push_pin, MUTED, 14);
@@ -414,33 +727,14 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         mb.append(Models.shownModel(ses).toLowerCase(Ui.locale(this)));
         mb.setSpan(new android.text.style.TypefaceSpan(mono(this, 400)), ms, mb.length(), 0);
         meta.setText(mb);
-        meta.setPaddingRelative(0, dp(this, 2), 0, 0);
         col.addView(meta);
-        if (ses.running) {
-            Bubble b = BuddyService.get() == null ? null : BuddyService.get().bubble();
-            TextView s = single(monoText(this, b != null && b.waitingIn(ses) ? getString(R.string.main_chat_waiting)
+        Bubble b = BuddyService.get() == null ? null : BuddyService.get().bubble();
+        if (workingOrWaiting(ses, b)) {
+            TextView s = single(monoText(this, waitingIn(ses, b) ? getString(R.string.main_chat_waiting)
                     : ses.status.isEmpty() ? getString(R.string.main_chat_working) : ses.status, 12, ACCENT_TEXT));
-            s.setPaddingRelative(0, dp(this, 4), 0, dp(this, 6));
+            s.setPaddingRelative(0, 0, 0, dp(this, 2));
             col.addView(s);
             col.addView(thinBar(this));
-        } else {
-            String last = "";
-            for (int i = ses.messages.size() - 1; i >= 0; i--) {
-                Sessions.Msg m = ses.messages.get(i);
-                if ((m.kind == Bubble.Kind.BUDDY || m.kind == Bubble.Kind.USER) && !m.preview().isEmpty()) {
-                    String preview = Ui.linkText(m.preview()).replace('\n', ' ');
-                    last = m.kind == Bubble.Kind.USER ? getString(R.string.main_chat_last_you, preview) : preview;
-                    break;
-                }
-            }
-            if (!last.isEmpty()) {
-                TextView l = text(this, last, 14, TEXT2);
-                l.setLineSpacing(0, 1.1f);
-                l.setMaxLines(2);
-                l.setEllipsize(TextUtils.TruncateAt.END);
-                l.setPaddingRelative(0, dp(this, 4), 0, 0);
-                col.addView(l);
-            }
         }
         r.addView(col, weight1());
         r.setOnClickListener(v -> open(ses));
@@ -461,6 +755,10 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         c.addView(menuRow(getString(R.string.chat_menu_rename), TEXT, () -> {
             d[0].dismiss();
             renameSheet(ses);
+        }), full());
+        if (!hub.sessions.folders.isEmpty()) c.addView(menuRow(getString(R.string.chat_folder_move), TEXT, () -> {
+            d[0].dismiss();
+            moveChatSheet(ses);
         }), full());
         if (!ses.archived) c.addView(menuRow(getString(ses.pinned ? R.string.chat_menu_unpin : R.string.chat_menu_pin), TEXT, () -> {
             d[0].dismiss();
@@ -527,14 +825,19 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         name.requestFocus();
     }
 
-    private void newChatSheet() {
+    private void newChatSheet(Sessions.ChatFolder folder) {
         LinearLayout c = column(this);
         TextView h = title(this, getString(R.string.main_new_chat), 18);
         h.setPaddingRelative(0, 0, 0, dp(this, 8));
         c.addView(h);
         final Dialog[] d = new Dialog[1];
-        // Linux tools for the new chat: the Settings default to start with; agents can't flip it, as in Settings
-        final boolean[] dev = {Prefs.devMode(this)};
+        boolean linked = folder != null && !folder.project.isEmpty();
+        if (folder != null) {
+            c.addView(text(this, getString(R.string.chat_folder_name) + " · " + folder.name, 13, TEXT2), full());
+            c.addView(text(this, getString(R.string.chat_project) + " · " + (linked
+                    ? folder.project : getString(R.string.chat_folder_no_project)), 13, MUTED), full());
+        }
+        final boolean[] dev = {Prefs.devMode(this) || (linked && Linux.installed(this))};
         LinearLayout sw = protect(switchRow(this, getString(R.string.chat_linux_tools),
                 getString(R.string.chat_linux_tools_info), dev[0], on -> dev[0] = on));
         sw.setPaddingRelative(dp(this, 4), dp(this, 4), dp(this, 4), dp(this, 12));
@@ -574,7 +877,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
             r.addView(icon(this, R.drawable.ms_chevron_right, MUTED, 22));
             r.setOnClickListener(v -> {
                 d[0].dismiss();
-                if (ready) open(hub.create(a[0], true, dev[0]));
+                if (ready) open(hub.create(a[0], true, dev[0], folder));
                 else startActivity(new Intent(this, SignInActivity.class).putExtra("agent", a[0]));
             });
             c.addView(r, full());

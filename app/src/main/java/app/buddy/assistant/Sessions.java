@@ -130,6 +130,7 @@ final class Sessions {
          * ("flappy"; see FilePlaces.validProject). "" is the workspace itself, which chats without one share.
          */
         String folder = "";
+        String chatFolder = "";
         /** Files sent to Linux tools (LinuxFiles) stay, in ~/.buddy/work/incoming, when the chat is deleted. */
         boolean keepFiles = true;
         /** Background mode: the agent works on a display of its own, the user keeps the screen (see Background). */
@@ -268,6 +269,18 @@ final class Sessions {
     private final java.util.concurrent.ExecutorService writer = java.util.concurrent.Executors.newSingleThreadExecutor();
     private volatile boolean frozen;
     final List<Session> all = new ArrayList<>(); // most recent first
+    static final class ChatFolder {
+        final String id;
+        String name, project;
+
+        ChatFolder(String id, String name, String project) {
+            this.id = id;
+            this.name = name;
+            this.project = project;
+        }
+    }
+
+    final List<ChatFolder> folders = new ArrayList<>();
     Session current;
     /**
      * Every chat was read without trouble: only then may the Linux folders of chats that no longer exist be removed
@@ -278,9 +291,24 @@ final class Sessions {
     Sessions(Context c) {
         app = c;
         sp = c.getSharedPreferences("buddy_sessions", Context.MODE_PRIVATE);
+        try {
+            JSONArray entries = new JSONArray(sp.getString("chat_folders", "[]"));
+            for (int i = 0; i < entries.length(); i++) {
+                JSONObject o = entries.optJSONObject(i);
+                if (o == null || o.optString("id").isEmpty() || o.optString("name").isEmpty()) continue;
+                String project = o.optString("project");
+                folders.add(new ChatFolder(o.optString("id"), o.optString("name"),
+                        FilePlaces.validProject(project) ? project : ""));
+            }
+        } catch (org.json.JSONException ignored) {
+        }
         dir = new java.io.File(c.getFilesDir(), "chats");
         dir.mkdirs();
         boolean older = load(); // chats from before Linux tools were per chat
+        for (Session s : all) if (!s.chatFolder.isEmpty() && chatFolder(s.chatFolder) == null) {
+            s.chatFolder = "";
+            write(s);
+        }
         if (all.isEmpty()) create(Prefs.backend(c));
         String cur = sp.getString("current", null);
         current = find(cur);
@@ -299,13 +327,69 @@ final class Sessions {
 
     /** dev: Linux tools for this chat (a New chat sheet's switch). */
     Session create(String backend, boolean select, boolean dev) {
+        return create(backend, select, dev, null);
+    }
+
+    Session create(String backend, boolean select, boolean dev, ChatFolder folder) {
         Session s = new Session(UUID.randomUUID().toString().replace("-", "").substring(0, 12), backend);
+        if (folder != null) {
+            s.chatFolder = folder.id;
+            s.folder = folder.project;
+        }
         s.dev = dev;
         s.background = Prefs.backgroundPaired(app) && Prefs.backgroundDefault(app);
         all.add(0, s);
         if (select || current == null || !all.contains(current)) current = s;
         save(s);
         return s;
+    }
+
+    ChatFolder chatFolder(String id) {
+        for (ChatFolder f : folders) if (f.id.equals(id)) return f;
+        return null;
+    }
+
+    ChatFolder saveChatFolder(ChatFolder folder, String name, String project) {
+        if (project == null || (!project.isEmpty() && !FilePlaces.validProject(project))) {
+            throw new IllegalArgumentException("Invalid chat folder project");
+        }
+        if (folder == null) {
+            folder = new ChatFolder(UUID.randomUUID().toString(), name, project);
+            folders.add(folder);
+        }
+        folder.name = name;
+        folder.project = project;
+        saveFolders();
+        return folder;
+    }
+
+    void deleteChatFolder(ChatFolder folder) {
+        folders.remove(folder);
+        for (Session s : all) if (folder.id.equals(s.chatFolder)) {
+            s.chatFolder = "";
+            write(s);
+        }
+        saveFolders();
+    }
+
+    void renameFolderProjects(String from, String to) {
+        boolean changed = false;
+        for (ChatFolder f : folders) if (f.project.equals(from) || f.project.startsWith(from + "/")) {
+            f.project = to + f.project.substring(from.length());
+            changed = true;
+        }
+        if (changed) saveFolders();
+    }
+
+    private void saveFolders() {
+        if (frozen) return;
+        JSONArray entries = new JSONArray();
+        try {
+            for (ChatFolder f : folders) entries.put(new JSONObject().put("id", f.id).put("name", f.name).put("project", f.project));
+            sp.edit().putString("chat_folders", entries.toString()).apply();
+        } catch (org.json.JSONException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** The newest chat that isn't a helper (the bubble never lands on one by itself). */
@@ -527,7 +611,7 @@ final class Sessions {
             msgs.put(mo);
         }
         JSONObject o = new JSONObject().put("id", s.id).put("backend", s.backend).put("title", s.title).put("model", s.model)
-                .put("effort", s.effort).put("actual_model", s.actualModel).put("ctx_used", s.ctxUsed).put("ctx_window", s.ctxWindow)
+                .put("chat_folder", s.chatFolder).put("effort", s.effort).put("actual_model", s.actualModel).put("ctx_used", s.ctxUsed).put("ctx_window", s.ctxWindow)
                 .put("interrupted", s.interrupted).put("incognito", s.incognito).put("dev", s.dev).put("awake", s.awake).put("keep_files", s.keepFiles).put("folder", s.folder).put("background", s.background).put("approvals", s.approvals).put("handover", s.handover == null ? "" : s.handover).put("reseed", s.reseed)
                 .put("handover_model", s.handoverModel).put("handover_effort", s.handoverEffort)
                 .put("pinned", s.pinned).put("archived", s.archived).put("updated", s.updated).put("cut", s.cut).put("parent", s.parent).put("slot", s.slot).put("works", s.works).put("round", s.round).put("turn", s.turn).put("member", s.member).put("team_at", s.teamAt).put("said", s.said).put("briefed", s.briefed).put("messages", msgs);
@@ -573,6 +657,7 @@ final class Sessions {
         s.awake = o.optBoolean("awake");
         s.keepFiles = o.optBoolean("keep_files", true);
         s.folder = FilePlaces.validProject(o.optString("folder")) ? o.optString("folder") : "";
+        s.chatFolder = o.optString("chat_folder");
         s.background = o.optBoolean("background");
         if (o.has("lite")) s.lite = o.optBoolean("lite");
         JSONObject tl = o.optJSONObject("tools");

@@ -895,7 +895,7 @@ final class WebDevices {
             if (d != null) d.shown = true;
             String ask = d != null ? Team.interview(t, !d.goals, !d.handoff, !d.rules) : Team.interview(t);
             // (once the leader is free, as on the phone: it may still be ending the turn that asked for this setup)
-            hub.startTeamWhenFree(s, t, ask, s.backend, s.model == null ? "" : s.model);
+            hub.startTeamWhenFree(s, t, ask, s.backend, s.model == null ? "" : s.model, s.effort);
             return "";
         });
         return err == null ? new JSONObject().put("error", "Buddy didn't answer") : err.isEmpty() ? new JSONObject() : new JSONObject().put("error", err);

@@ -41,7 +41,7 @@ echo "$n fixtures, $failed failed"
 
 # Runs: the whole of a run, with a stand-in for Claude Code that ends badly. Whatever happens to the agent or to the
 # helper, the chat must hear buddy_done (and why, when the agent said nothing), and soon.
-for t in bash sleep wc pgrep tr readlink ln env date basename dirname cut awk ls touch chmod cp id; do
+for t in bash sleep wc pgrep tr readlink ln env date basename dirname cut awk ls touch chmod cp id timeout sha256sum; do
   p=$(command -v "$t") && ln -sf "$p" "$H/bin/$t"
 done
 mkdir -p "$H/.local/bin"
@@ -152,5 +152,55 @@ pi_run pi-own-model 'mine/own' 'mine/own linked mine - - - [] - dark'
 n=$((n + 1))
 if [ "$before" = "$(cat "$H/.pi/agent/models.json" "$H/.pi/agent/settings.json")" ]; then echo "ok   run pi-user-files"
 else echo "FAIL run pi-user-files: the user's own models.json or settings.json changed"; failed=$((failed + 1)); fi
+
+agy_token="$H/.gemini/antigravity-cli/antigravity-oauth-token"
+mkdir -p "$(dirname "$agy_token")"
+printf '%s\n' '{"token":{"refresh_token":"fixture-account"}}' > "$agy_token"
+printf '#!%s\n' "$H/bin/bash" > "$H/.local/bin/agy"
+cat >> "$H/.local/bin/agy" <<'EOF'
+if [ "$2" = /usage ]; then
+  [ "$*" = '-p /usage --output-format json' ] || exit 2
+  [ "${FAIL_AGY_USAGE:-}" = 1 ] && exit 3
+  echo '{"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"window":"5h","remaining_fraction":0.852}]},{"name":"Claude and GPT models","buckets":[{"window":"weekly","remaining_fraction":1,"reset_time":"1970-01-01T00:00:00Z"}]}]}}}'
+else
+  echo '{"type":"init","conversation_id":"fixture"}'
+  echo '{"type":"result","result":{"status":"SUCCESS"}}'
+fi
+EOF
+chmod +x "$H/.local/bin/agy"
+agy_check() {
+  n=$((n + 1))
+  if "$@"; then echo "ok   $*"
+  else echo "FAIL $*"; failed=$((failed + 1)); fi
+}
+agy_full_window() {
+  local account
+  account=$(printf fixture-account | sha256sum | cut -d ' ' -f 1)
+  HOME=$H bash ../buddy-run - agy-usage | jq -e --arg account "$account" '
+    .type == "agy_usage_event" and .account == $account
+    and (.groups | length) == 2 and .groups[0].buckets[0].remaining_fraction == 0.852
+    and (.groups[1].buckets[0] | .remaining_fraction == 1 and .reset_time == "1970-01-01T00:00:00Z")
+  ' >/dev/null
+}
+agy_failed_query_is_empty() {
+  local output
+  output=$(HOME=$H FAIL_AGY_USAGE=1 bash ../buddy-run - agy-usage) && [ -z "$output" ]
+}
+agy_event_follows_done() {
+  local ev="$H/events-agy"
+  HOME=$H BUDDY_TEST_EVENTS=$ev bash ../buddy-run test ask usage agy 0 hi >/dev/null 2>&1 &&
+    jq -es '[.[] | select(.type == "buddy_done" or .type == "agy_usage_event") | [.type, .buddy_session]]
+      == [["buddy_done", "usage"], ["agy_usage_event", "usage"]]' "$ev" >/dev/null
+}
+agy_check agy_full_window
+agy_check agy_failed_query_is_empty
+agy_check agy_event_follows_done
+rm -f "$agy_token"
+agy_unsigned_query_is_empty() {
+  local output
+  output=$(HOME=$H bash ../buddy-run - agy-usage) && [ -z "$output" ]
+}
+agy_check agy_unsigned_query_is_empty
+
 echo "$n fixtures and runs, $failed failed"
 [ "$n" -gt 0 ] && [ "$failed" -eq 0 ]

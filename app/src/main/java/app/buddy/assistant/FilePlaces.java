@@ -58,6 +58,21 @@ final class FilePlaces {
         return new File(work(c), rel);
     }
 
+    static List<String> projectNames(Context c) {
+        List<String> names = new ArrayList<>();
+        try {
+            File root = folder(c, null, work(c));
+            String[] kids = root.list();
+            if (kids != null) for (String k : kids) {
+                Entry e = stat(new File(root, k));
+                if (e != null && e.dir && !e.hidden() && validProject(k)) names.add(k);
+            }
+        } catch (IOException ignored) {
+        }
+        names.sort(String.CASE_INSENSITIVE_ORDER);
+        return names;
+    }
+
     /** A folder inside the workspace as a chat keeps it ("flappy"), or null: the workspace itself, or not in it. */
     static String projectOf(Context c, File dir) {
         try {

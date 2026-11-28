@@ -38,6 +38,7 @@ final class Team {
 
     static final class Member {
         String id, name, agent, model, goal;
+        String effort = "";
         /** Its colour's place in the palette: its own for good, so removing another doesn't recolour what it said. */
         int color;
         /** Added by the leader for a task (the team tool's add): it ends it again without asking the user. */
@@ -45,7 +46,7 @@ final class Team {
 
         JSONObject json() throws Exception {
             return new JSONObject().put("id", id).put("name", name).put("agent", agent).put("model", model)
-                    .put("goal", goal).put("color", color).put("helper", helper);
+                    .put("goal", goal).put("color", color).put("helper", helper).put("effort", effort);
         }
 
         static Member of(JSONObject o) {
@@ -54,6 +55,7 @@ final class Team {
             m.name = o.optString("name").trim();
             m.agent = o.optString("agent");
             m.model = o.optString("model");
+            m.effort = o.optString("effort");
             m.goal = o.optString("goal").trim();
             m.color = o.optInt("color");
             m.helper = o.optBoolean("helper");
@@ -62,7 +64,8 @@ final class Team {
 
         /** Its agent as people know it, with its model when one is set: "Codex · GPT-5.5". */
         String on() {
-            return Account.nameOf(agent) + (model == null || model.isEmpty() ? "" : " · " + Models.label(agent, model));
+            return Account.nameOf(agent) + (model == null || model.isEmpty() ? "" : " · " + Models.label(agent, model))
+                    + (effort.isEmpty() ? "" : " · " + Models.effortLabel(agent, model, effort));
         }
     }
 
@@ -394,7 +397,7 @@ final class Team {
             h.parent = parent.id;
             h.member = m.id;
             h.model = m.model;
-            h.effort = m.agent.equals(parent.backend) && m.model.equals(parent.model == null ? "" : parent.model) ? parent.effort : "";
+            h.effort = m.effort;
             h.incognito = parent.incognito;
             h.archived = true; // out of the chat list and the bubble: the parent's chat shows it
         }
@@ -404,6 +407,7 @@ final class Team {
         if (!h.running) { // moved to another agent or model while it worked: now it takes effect
             if (!m.agent.equals(h.backend)) hub.switchAgent(h, m.agent);
             h.model = m.model;
+            h.effort = m.effort;
         }
         h.works = !LOOK.equals(t.workspace);
         String folder = LOOK.equals(t.workspace) ? "" : SEP.equals(t.workspace) ? folder(hub, parent, m, h) : parent.folder;
@@ -532,7 +536,10 @@ final class Team {
                             return;
                         }
                         // (on the chat's own agent, unless another model was asked for: the chat's model, as sub-agents had)
-                        if (m.agent.equals(parent.backend) && o.optString("model").trim().isEmpty()) m.model = parent.model == null ? "" : parent.model;
+                        if (m.agent.equals(parent.backend) && o.optString("model").trim().isEmpty()) {
+                            m.model = parent.model == null ? "" : parent.model;
+                            m.effort = Models.validEffort(parent, parent.effort);
+                        }
                         to.put(name);
                     }
                     hub.setTeam(parent, n, null);
@@ -1086,6 +1093,7 @@ final class Team {
 
     /** A member's agent and model as the leader said them (agent, model), checked against what is signed in here. */
     static String agentAndModel(BuddyService svc, Member m, JSONObject o, String fallback) {
+        String previousAgent = m.agent, previousModel = m.model;
         String agentSaid = o.optString("agent").trim();
         if (!agentSaid.isEmpty()) {
             String agent = Helpers.agentOf(svc, agentSaid);
@@ -1105,6 +1113,9 @@ final class Team {
             }
             if (found == null) return "The agent " + m.agent + " has no model \"" + modelSaid + "\". Leave model out for its default.";
             m.model = found;
+        }
+        if (!java.util.Objects.equals(previousAgent, m.agent) || !java.util.Objects.equals(previousModel, m.model)) {
+            m.effort = Models.validEffort(m.agent, m.model, m.effort);
         }
         return null;
     }

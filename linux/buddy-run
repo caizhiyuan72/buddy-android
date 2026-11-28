@@ -19,7 +19,7 @@
 #   buddy-run <token> transcript <claude|codex> <file>   last messages of a session (buddy_transcript)
 #   buddy-run <token> adopt <session> <claude|codex> <agent-session-id>  continue that session as a Buddy chat
 # Every event sent to the bubble carries "buddy_session" so the app can route it.
-HELPER_VERSION=40
+HELPER_VERSION=41
 set -u
 export PATH=$HOME/.local/bin:$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # The claude launcher sets BUN_OPTIONS with a path relative to its folder; never inherit a stale one.
@@ -38,6 +38,24 @@ post() { # post one JSON event to the bubble
 # Tests (linux/test/run.sh, the runs): events go to a file instead of the app.
 [ -n "${BUDDY_TEST_EVENTS:-}" ] && post() { cat >> "$BUDDY_TEST_EVENTS"; echo >> "$BUDDY_TEST_EVENTS"; }
 have() { command -v "$1" >/dev/null 2>&1; }
+agy_identity() {
+  local id
+  id=$(jq -jer '[.id_token_email, .token.refresh_token] | map(select(type == "string" and length > 0)) | first // empty' \
+    "$HOME/.gemini/antigravity-cli/antigravity-oauth-token" 2>/dev/null) || return
+  printf '%s' "$id" | sha256sum | cut -d ' ' -f 1
+}
+
+agy_usage() {
+  local account raw
+  have agy && account=$(agy_identity) && [ -n "$account" ] || return 0
+  raw=$(cd "$HOME" && timeout -k 2 20 agy -p "/usage" --output-format json </dev/null 2>/dev/null) || return 0
+  [ "$account" = "$(agy_identity)" ] || return 0
+  printf '%s' "$raw" | jq -c --arg account "$account" '
+    select(.status == "SUCCESS" and .command.name == "usage")
+    | .command.data.groups
+    | select(type == "array" and length > 0)
+    | {type:"agy_usage_event", account:$account, groups:.}' 2>/dev/null || :
+}
 valid_sid() { [[ "$1" =~ ^[A-Za-z0-9_-]{1,64}$ ]]; }
 # OpenCode 2 (npm @opencode/cli) rather than 1.x (opencode-ai)? 2 needs --standalone, or it leaves a background service
 oc2() { [[ "$(readlink -f "$(command -v opencode)" 2>/dev/null)" == */@opencode/cli/* ]]; }
@@ -179,6 +197,9 @@ chat_agent() {
 }
 
 case "$CMD" in
+  agy-usage)
+    agy_usage
+    exit 0 ;;
   ping) # setup check: proves RUN_COMMAND, the helper and the callback all work
     agents=$({ have claude && echo claude; have codex && echo codex; have opencode && echo opencode; have agy && echo agy
       have grok && echo grok; [ -x "$COPILOT" ] && echo copilot; have pi && echo pi; } | paste -sd, -)
@@ -422,7 +443,7 @@ case "$CMD" in
   ask) SID=${3:-}; BACKEND=${4:-claude}; DEV=${5:-0}; MSG=${6:-}; MODEL=${7:-}; FILES=${8:-}; EFFORT=${9:-}
     [[ "$EFFORT" =~ ^[a-z]{1,16}$ ]] || EFFORT="" # the agent's own level names, whatever they are
     FRESH=${10:-}; LITE=0; [ "${11:-}" = lite ] && LITE=1; FOLDER=${12:-} ;;
-  *) echo "usage: buddy-run <token> ask|stop|reap|delete|prune|ping|cmdprocs|cmdkill ..." >&2; exit 2 ;;
+  *) echo "usage: buddy-run <token> ask|stop|reap|delete|prune|ping|agy-usage|cmdprocs|cmdkill ..." >&2; exit 2 ;;
 esac
 
 valid_sid "$SID" || exit 2
@@ -1543,4 +1564,10 @@ RUN=$!
 echo "$RUN" > "$S/pid"
 wait "$RUN" 2>/dev/null
 rm -f "$S/pid"
+if [ "$BACKEND" = agy ] && [ "$DEV" != rule ]; then
+  event buddy_done
+  trap - EXIT
+  usage=$(agy_usage)
+  [ -z "$usage" ] || printf '%s' "$usage" | tag | post
+fi
 exit 0 # (buddy_done: the EXIT trap)

@@ -30,7 +30,7 @@ final class TeamUi {
 
     interface Done {
         /** The team as set up, and the leader's agent and model (the chat's own, changed there or not). */
-        void done(Team team, String leaderAgent, String leaderModel);
+        void done(Team team, String leaderAgent, String leaderModel, String leaderEffort);
     }
 
     // ------------------------------------------------------------------ setting one up
@@ -51,7 +51,8 @@ final class TeamUi {
     static void setup(final Activity a, final Sessions.Session ses, Team from, boolean[] known, final boolean keepMembers,
                       boolean atEnd, final Done done) {
         final Team[] team = {from != null ? from.copy() : Team.preset(a, Team.PIPE, ses.backend)};
-        final String[] leader = {ses.backend, ses.model == null ? "" : ses.model};
+        final String[] leader = {ses.backend, ses.model == null ? "" : ses.model, ses.effort};
+        final boolean editing = ses.team != null;
         final LinearLayout box = protect(column(a)); // only the user sets a team up
         final Dialog d = bottomSheet(a, box); // (which scrolls what is longer than the screen)
         final Runnable[] render = new Runnable[1];
@@ -60,8 +61,8 @@ final class TeamUi {
         render[0] = () -> {
             box.removeAllViews();
             final Team t = team[0];
-            box.addView(title(a, a.getString(R.string.team_setup_title), 20));
-            section(a, box, a.getString(R.string.team_sec_shape), known[0]);
+            box.addView(title(a, a.getString(editing ? R.string.team_edit : R.string.team_setup_title), 20));
+            section(a, box, a.getString(R.string.team_sec_shape), !editing && known[0]);
             LinearLayout tiles = row(a);
             String[][] shapes = {{Team.LEAD, a.getString(R.string.team_lead)}, {Team.PIPE, a.getString(R.string.team_pipe)},
                     {Team.CHECK, a.getString(R.string.team_check)}, {Team.DOERS, a.getString(R.string.team_doers)}};
@@ -83,7 +84,7 @@ final class TeamUi {
                 tile.setSelected(on);
                 tile.setContentDescription(x[1]);
                 tile.setOnClickListener(v -> {
-                    if (keepMembers) { // (the members the user named stay; a hand-off that was only the old shape's own follows the new one)
+                    if (keepMembers || editing) { // Keep member IDs and their chats when the structure changes.
                         if (t.handoff.isEmpty() || t.handoff.equals(Team.handoffs(t.structure)[0])) t.handoff = Team.handoffs(x[0])[0];
                         t.structure = x[0];
                     }
@@ -107,12 +108,12 @@ final class TeamUi {
                     ? R.string.team_check_info : Team.DOERS.equals(t.structure) ? R.string.team_doers_info : R.string.team_pipe_info), 13, MUTED);
             how.setPaddingRelative(dp(a, 2), dp(a, 6), 0, 0);
             box.addView(how);
-            section(a, box, a.getString(R.string.team_sec_members), keepMembers);
+            section(a, box, a.getString(R.string.team_sec_members), !editing && keepMembers);
             TextView mi = text(a, a.getString(R.string.team_q_members_info), 13, MUTED);
             mi.setPaddingRelative(dp(a, 2), 0, 0, 0);
             box.addView(mi);
             diagram(a, box, t, leader, render[0]);
-            section(a, box, a.getString(R.string.team_q_workspace), known[1]);
+            section(a, box, a.getString(R.string.team_q_workspace), !editing && known[1]);
             segmented(a, box, new String[][]{{Team.SEP, a.getString(R.string.team_ws_sep), a.getString(R.string.team_ws_sep_info)},
                     {Team.SAME, a.getString(R.string.team_ws_same), a.getString(R.string.team_ws_same_info)},
                     {Team.LOOK, a.getString(R.string.team_ws_look), a.getString(R.string.team_ws_look_info)}}, t.workspace, v -> {
@@ -120,7 +121,7 @@ final class TeamUi {
                 render[0].run();
             });
             boolean screens = Background.setUp(a);
-            section(a, box, a.getString(R.string.team_q_apps), known[2]);
+            section(a, box, a.getString(R.string.team_q_apps), !editing && known[2]);
             if (!screens) { // (without background mode there is no screen to share)
                 t.apps = Team.NONE;
                 TextView no = text(a, a.getString(R.string.team_q_apps_no_background), 13, MUTED);
@@ -136,17 +137,17 @@ final class TeamUi {
             }
             TextView then = text(a, a.getString(R.string.team_then_asks), 13, TEXT2);
             then.setPaddingRelative(dp(a, 2), dp(a, 16), 0, 0);
-            box.addView(then);
+            if (!editing) box.addView(then);
             LinearLayout buttons = row(a);
             Button back = button(a, a.getString(R.string.team_cancel), false);
             back.setOnClickListener(v -> d.dismiss());
-            Button go = button(a, a.getString(R.string.team_start), true);
+            Button go = button(a, a.getString(editing ? R.string.team_save : R.string.team_start), true);
             go.setEnabled(!t.members.isEmpty());
             go.setAlpha(go.isEnabled() ? 1f : 0.5f);
             go.setOnClickListener(v -> {
                 d.dismiss();
                 for (Team.Member m : t.members) m.helper = false; // (the user's team now: none is the leader's to drop unasked)
-                done.done(t, leader[0], leader[1]);
+                done.done(t, leader[0], leader[1], leader[2]);
             });
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, dp(a, 48), 1);
             bp.setMarginEnd(dp(a, 8));
@@ -158,6 +159,9 @@ final class TeamUi {
         };
         render[0].run();
         d.show();
+        Models.refresh(a, () -> {
+            if (d.isShowing() && !a.isFinishing()) render[0].run();
+        });
     }
 
     /** A section's name on the setup sheet; from: the user said it in the chat already (marked so). */
@@ -210,22 +214,34 @@ final class TeamUi {
     private static void diagram(final Activity a, LinearLayout box, final Team t, final String[] leader, final Runnable render) {
         // the leader: this chat's own agent (changing it here changes the chat's)
         View lead = node(a, a.getString(R.string.team_leader), Team.leaderColor(a), a.getString(R.string.team_this_chat), true,
-                leader[0], leader[1], agent -> {
+                leader[0], leader[1], leader[2], agent -> {
+                    if (agent.equals(leader[0])) return;
                     leader[0] = agent;
                     leader[1] = "";
+                    leader[2] = Models.validEffort(agent, "", leader[2]);
                     render.run();
                 }, model -> {
                     leader[1] = model;
+                    leader[2] = Models.validEffort(leader[0], model, leader[2]);
+                    render.run();
+                }, effort -> {
+                    leader[2] = effort;
                     render.run();
                 }, null, null);
         List<View> cards = new ArrayList<>();
         for (final Team.Member m : t.members) {
-            cards.add(node(a, m.name, Team.color(a, m.color), null, false, m.agent, m.model, agent -> {
+            cards.add(node(a, m.name, Team.color(a, m.color), null, false, m.agent, m.model, m.effort, agent -> {
+                if (agent.equals(m.agent)) return;
                 m.agent = agent;
                 m.model = "";
+                m.effort = Models.validEffort(agent, "", m.effort);
                 render.run();
             }, model -> {
                 m.model = model;
+                m.effort = Models.validEffort(m.agent, model, m.effort);
+                render.run();
+            }, effort -> {
+                m.effort = effort;
                 render.run();
             }, () -> rename(a, m, t, render), () -> {
                 t.members.remove(m);
@@ -349,7 +365,7 @@ final class TeamUi {
             hw.setPaddingRelative(0, dp(a, 6), 0, 0);
             box.addView(hw);
             boolean screens = false;
-            String on = Account.nameOf(ses.backend) + (ses.model == null || ses.model.isEmpty() ? "" : " · " + Models.label(ses.backend, ses.model));
+            String on = Models.summary(ses);
             String leadState = ses.running ? a.getString(Team.waits(hub, ses) ? R.string.team_waiting : R.string.helper_working)
                     : a.getString(R.string.team_ready);
             View lead = info(a, a.getString(R.string.team_leader), Team.leaderColor(a), on, a.getString(R.string.team_this_chat),
@@ -382,11 +398,23 @@ final class TeamUi {
                 fp.topMargin = dp(a, 14);
                 box.addView(facts, fp);
             }
-            LinearLayout foot = row(a);
-            foot.setGravity(Gravity.CENTER_VERTICAL);
-            TextView change = text(a, a.getString(R.string.team_change_hint), 13, MUTED);
-            foot.addView(change, weight1());
             if (off != null) {
+                LinearLayout foot = row(a);
+                foot.setGravity(Gravity.CENTER_VERTICAL);
+                Button edit = button(a, a.getString(R.string.team_edit), false);
+                edit.setOnClickListener(v -> {
+                    shown.dialog.dismiss();
+                    setup(a, ses, t, (team, agent, model, effort) -> {
+                        if (ses.team != t) return;
+                        if (!ses.running) hub.switchAgent(ses, agent);
+                        if (agent.equals(ses.backend)) {
+                            if (!model.equals(ses.model)) hub.setModel(ses, model);
+                            hub.setEffort(ses, effort);
+                        } else android.widget.Toast.makeText(a, R.string.team_started_busy_agent, android.widget.Toast.LENGTH_LONG).show();
+                        hub.setTeam(ses, team, null);
+                    });
+                });
+                foot.addView(edit, weight1());
                 Button o = button(a, a.getString(R.string.team_off_yes), false);
                 o.setOnClickListener(v -> {
                     shown.dialog.dismiss();
@@ -395,10 +423,10 @@ final class TeamUi {
                 LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(a, 44));
                 op.setMarginStart(dp(a, 12));
                 foot.addView(o, op);
+                LinearLayout.LayoutParams ftp = full();
+                ftp.topMargin = dp(a, 14);
+                box.addView(foot, ftp);
             }
-            LinearLayout.LayoutParams ftp = full();
-            ftp.topMargin = dp(a, 14);
-            box.addView(foot, ftp);
             // the screens live while it is open: drawn again every few seconds
             tick.removeCallbacksAndMessages(null);
             if (screens) tick.postDelayed(again[0], 3000);
@@ -647,8 +675,9 @@ final class TeamUi {
     }
 
     /** A member's card: its name (a tap renames it, a long press or the × removes it), its agent and its model. */
-    private static View node(final Activity a, String name, int color, String sub, boolean leader, final String agent, final String model,
-                             final Pick onAgent, final Pick onModel, final Runnable rename, final Runnable remove) {
+    private static View node(final Activity a, String name, int color, String sub, boolean leader, final String agent,
+                             final String model, String effort, final Pick onAgent, final Pick onModel, final Pick onEffort,
+                             final Runnable rename, final Runnable remove) {
         LinearLayout card = column(a);
         card.setBackground(outlined(a, CARD2, 16, leader ? Team.leaderColor(a) : CARD2, 2));
         card.setPaddingRelative(dp(a, 10), dp(a, 8), dp(a, 10), dp(a, 10));
@@ -683,6 +712,13 @@ final class TeamUi {
         ml.setPaddingRelative(0, dp(a, 6), 0, 0);
         card.addView(ml);
         card.addView(picker(a, Models.label(agent, model), Models.options(agent, true), onModel), full());
+        String[][] efforts = Models.efforts(agent, model);
+        if (efforts != null) {
+            TextView label = text(a, a.getString(R.string.chat_effort), 11, MUTED);
+            label.setPaddingRelative(0, dp(a, 6), 0, 0);
+            card.addView(label);
+            card.addView(picker(a, Models.effortLabel(agent, model, effort), java.util.Arrays.asList(efforts), onEffort), full());
+        }
         return card;
     }
 

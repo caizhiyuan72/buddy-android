@@ -30,18 +30,18 @@ import java.util.Map;
 /** Shared look for the app screens: theme colours (set by {@link Theme}), type, and building blocks. */
 final class Ui {
     // Palette: filled by Theme.load() from the appearance settings (dark/light, accent, surface).
-    static int BG = 0xFF121110, CARD = 0xFF1D1B19, CARD2 = 0xFF2A2724, TEXT = 0xFFF3EFE8, MUTED = 0xFFA39D93,
-            TEXT2 = 0xFFC9C3B9,       // secondary text: previews, body copy under titles
-            ACCENT = 0xFFD97757, OK = 0xFF5CC08A, USER = 0xFF4A3A2E, ERR = 0xFFE58A7A,
-            ON_ACCENT = 0xFF1A1714,   // text on ACCENT
-            ACCENT_TEXT = 0xFFD97757, // accent used as text on BG/CARD (darker in light mode)
-            NAV = 0xFF24221F,         // the floating bottom nav pill
-            CODE = 0xFF0F0E0D,        // terminal/code block background
+    static int BG = 0xFF0B1018, CARD = 0xFF131B28, CARD2 = 0xFF1C2738, TEXT = 0xFFEEF3FA, MUTED = 0xFF8C9EB6,
+            TEXT2 = 0xFFB4C2D6,
+            ACCENT = 0xFF4F8BFF, OK = 0xFF6BD3AA, USER = 0xFF1C2F52, ERR = 0xFFF39AA4,
+            ON_ACCENT = 0xFF0B1018,
+            ACCENT_TEXT = 0xFF699CFF,
+            NAV = 0xFF151F2E,
+            CODE = 0xFF080C12,
             CODE_TEXT = 0xFFF4EFE6,
-            LINE = 0x0FF4EFE6,        // dividers
-            OUTLINE = 0x1FF4EFE6,     // chip/input borders
-            ACCENT_SOFT = 0x29D97757,
-            ERR_SOFT = 0x1FE58A7A;
+            LINE = 0xFF2A3951,
+            OUTLINE = 0xFF3B4D69,
+            ACCENT_SOFT = 0x294F8BFF,
+            ERR_SOFT = 0x1FF39AA4;
     static boolean DARK = true;
 
     private static final Map<String, Typeface> FONTS = new HashMap<>();
@@ -384,7 +384,7 @@ final class Ui {
     static LinearLayout chip(Context c, String s) {
         LinearLayout l = row(c);
         l.setPaddingRelative(dp(c, 10), dp(c, 4), dp(c, 6), dp(c, 4));
-        l.setBackground(rounded(c, CARD, 14));
+        l.setBackground(outlined(c, CARD, 14, LINE, 1));
         TextView t = single(monoText(c, s, 12, TEXT2));
         l.addView(t, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1)); // a chip short of room shortens its text, not the icon
@@ -1554,8 +1554,8 @@ final class Ui {
         LinearLayout bar = row(a);
         bar.setGravity(Gravity.CENTER);
         bar.setPaddingRelative(dp(a, 6), dp(a, 6), dp(a, 6), dp(a, 6));
-        bar.setBackground(DARK ? rounded(a, NAV, 34) : outlined(a, NAV, 34, LINE, 1));
-        bar.setElevation(dp(a, DARK ? 8 : 4));
+        bar.setBackground(outlined(a, NAV, 34, OUTLINE, 1));
+        bar.setElevation(dp(a, 5));
         Object[][] items = {
                 {R.drawable.ms_chat_bubble, a.getString(R.string.ui_nav_chats), MainActivity.class},
                 {R.drawable.ms_terminal, a.getString(R.string.ui_nav_sessions), MonitorActivity.class},
@@ -1568,16 +1568,18 @@ final class Ui {
             it.setGravity(Gravity.CENTER);
             it.setPaddingRelative(dp(a, 8), 0, dp(a, 8), 0);
             it.setMinimumHeight(dp(a, 56));
-            if (on) it.setBackground(rounded(a, Theme.withAlpha(ACCENT, 0x29), 28));
+            if (on) it.setBackground(outlined(a, ACCENT_SOFT, 28, Theme.withAlpha(ACCENT, 0x46), 1));
             else it.setBackgroundResource(ripple(a, true));
             FrameLayout iconBox = new FrameLayout(a);
-            iconBox.addView(icon(a, (Integer) items[i][0], on ? TEXT : MUTED, 20),
+            iconBox.addView(icon(a, (Integer) items[i][0], on ? ACCENT_TEXT : MUTED, 20),
                     new FrameLayout.LayoutParams(dp(a, 20), dp(a, 20), Gravity.CENTER));
             it.addView(iconBox, new LinearLayout.LayoutParams(dp(a, 28), dp(a, 28)));
-            TextView label = single(text(a, (String) items[i][1], 14, on ? TEXT : MUTED));
+            TextView label = single(text(a, (String) items[i][1], 13, on ? ACCENT_TEXT : MUTED));
             label.setTypeface(sans(a, on ? 600 : 500));
+            label.setGravity(Gravity.CENTER);
             label.setPaddingRelative(dp(a, 6), 0, 0, 0);
-            it.addView(label);
+            it.addView(label, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             if (i == NAV_SESSIONS && sessionsBadge > 0) {
                 TextView b = text(a, String.valueOf(sessionsBadge), 11, ON_ACCENT);
                 b.setTypeface(sans(a, 700));
