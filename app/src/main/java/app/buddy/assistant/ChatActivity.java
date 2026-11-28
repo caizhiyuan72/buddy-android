@@ -1567,6 +1567,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         final Dialog[] d = new Dialog[1];
         String[][] choices = {{"", getString(R.string.chat_approvals_ask_info, getString(R.string.perms_title))},
                 {"routine", getString(R.string.chat_approvals_routine_info)},
+                {"full", getString(R.string.chat_approvals_full_info)},
                 {"strict", getString(R.string.chat_approvals_strict_info, getString(R.string.perms_mode_trust))}};
         for (String[] ch : choices) {
             LinearLayout r = row(this);

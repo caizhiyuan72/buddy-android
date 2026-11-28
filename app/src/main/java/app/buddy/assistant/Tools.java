@@ -683,6 +683,9 @@ final class Tools {
                 return text("Waited " + ms + " ms.");
             }
             case "confirm": {
+                if (fullPhoneAccess() && frontPkg() != null) {
+                    return text("APPROVED automatically: the user enabled Full Access for phone app actions in this chat.");
+                }
                 final String front = frontPkg(); // (asked once: it can change, or be unknown for a moment)
                 if (front != null && "trust".equals(mode(front))) { // (never in a rule's run, see mode)
                     // no card in an app the user trusts; not counted as approval for a tap in another app
@@ -1051,11 +1054,17 @@ final class Tools {
 
     /** The app's mode for this call: a rule's run gets no Trust (it works for someone else's message). */
     private String mode(String pkg) {
+        if (fullPhoneAccess()) return "trust";
         String m = Guard.mode(svc, pkg, null);
         // nor a helper: it only looks things up, so nothing it does is waved through; nor a chat set to "Always ask"
         String chat = McpServer.CALLER_CHAT.get();
         return "trust".equals(m) && (ruleRun() || Helpers.lookOnly(svc, chat)
                 || "strict".equals(ChatHub.get(svc).approvalsFor(chat))) ? "hard" : m;
+    }
+
+    private boolean fullPhoneAccess() {
+        String chat = McpServer.CALLER_CHAT.get();
+        return !ruleRun() && !Helpers.is(svc, chat) && "full".equals(ChatHub.get(svc).approvalsFor(chat));
     }
 
     /** The chat and app of the last used() call that got through: the next tap in the same app has nothing to add. */

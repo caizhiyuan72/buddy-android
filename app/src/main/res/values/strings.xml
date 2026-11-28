@@ -526,6 +526,8 @@
     <string name="chat_approvals_strict_info">Also in apps set to %1$s, Buddy asks before sending, posting, buying or deleting.</string>
     <string name="chat_approvals_apps_set">Where the agent has acted, with each app\'s setting in %1$s. A change here counts in every chat.</string>
     <string name="chat_approvals_routine">Routine allowed</string>
+    <string name="chat_approvals_full">Full Access</string>
+    <string name="chat_approvals_full_info">Skip Buddy approval cards for phone app actions in this chat, including sending, buying and deleting. Android may still require confirmation.</string>
     <string name="chat_approvals_routine_info">Routine steps go ahead in every app without a card: sending a message, or a step the reviewer would ask about. Each one is noted in the chat. Paying, buying, deleting, installing, passwords and security settings still ask you, and so does everything in banking and payment apps, Settings and app stores.</string>
     <string name="chat_approvals_strict">Always ask</string>
     <string name="chat_approvals_apps">Apps in this chat</string>

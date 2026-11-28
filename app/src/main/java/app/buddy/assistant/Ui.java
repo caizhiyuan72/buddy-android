@@ -432,6 +432,7 @@ final class Ui {
     /** The choice's short name: Ask, Routine allowed, Always ask. */
     static String approvalsName(Context c, String choice) {
         return c.getString("routine".equals(choice) ? R.string.chat_approvals_routine
+                : "full".equals(choice) ? R.string.chat_approvals_full
                 : "strict".equals(choice) ? R.string.chat_approvals_strict : R.string.chat_approvals_ask);
     }
 

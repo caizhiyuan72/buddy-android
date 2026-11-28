@@ -491,6 +491,8 @@
     <string name="chat_approvals_strict_info">即使在设为“%1$s”的应用中，Buddy 也会在发送、发布、购买或删除前询问。</string>
     <string name="chat_approvals_apps_set">智能体操作过的应用，以及各应用在“%1$s”中的设置。在这里更改会对所有对话生效。</string>
     <string name="chat_approvals_routine">允许常规操作</string>
+    <string name="chat_approvals_full">Full Access</string>
+    <string name="chat_approvals_full_info">跳过此对话中手机应用操作的 Buddy 审批卡片，包括发送、购买和删除。Android 仍可能要求确认。</string>
     <string name="chat_approvals_routine_info">常规步骤在所有应用中直接进行，不弹卡片：发送消息，或审核者会询问的步骤。每一步都会记录在对话中。付款、购买、删除、安装、密码和安全设置仍会询问你，银行和支付应用、设置及应用商店中的一切操作也是如此。</string>
     <string name="chat_approvals_strict">始终询问</string>
     <string name="chat_approvals_apps">此对话中的应用</string>
