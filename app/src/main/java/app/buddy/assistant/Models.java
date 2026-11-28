@@ -281,11 +281,12 @@ final class Models {
     static String[][] efforts(Sessions.Session s) {
         String ref = effective(s);
         Providers.P p = Providers.of(ref);
+        boolean customCodex = p != null && "codex".equals(key(s.backend));
         java.util.List<String> levels;
         if (p != null) {
             // a service's model: what the agent accepts at all, less what the service says the model lacks
             levels = agentEfforts(s.backend);
-            if (levels.isEmpty() && "codex".equals(key(s.backend))) {
+            if (levels.isEmpty() && customCodex) {
                 // An API-only Codex connection can work before Codex reports its model list.
                 levels = split("low,medium,high,xhigh,max");
             }
@@ -294,7 +295,7 @@ final class Models {
             if (e != null && e.length() > 0) {
                 java.util.Set<String> has = new java.util.HashSet<>();
                 for (int j = 0; j < e.length(); j++) has.add(e.optString(j));
-                if ("codex".equals(key(s.backend)) && has.contains("max") && !levels.contains("max")) {
+                if (customCodex && has.contains("max") && !levels.contains("max")) {
                     levels.add("max");
                 }
                 levels.retainAll(has);
@@ -307,8 +308,11 @@ final class Models {
         }
         if (levels.isEmpty()) return null;
         String[][] out = new String[levels.size() + 1][];
-        out[0] = new String[]{"", BuddyApp.str(R.string.models_effort_auto)};
-        for (int i = 0; i < levels.size(); i++) out[i + 1] = new String[]{levels.get(i), effortLabel(levels.get(i))};
+        out[0] = new String[]{"", customCodex ? "Auto" : BuddyApp.str(R.string.models_effort_auto)};
+        for (int i = 0; i < levels.size(); i++) {
+            String level = levels.get(i);
+            out[i + 1] = new String[]{level, customCodex ? englishEffortLabel(level) : effortLabel(level)};
+        }
         return out;
     }
 
@@ -341,22 +345,34 @@ final class Models {
             case "high": return BuddyApp.str(R.string.models_effort_high);
             case "xhigh": return BuddyApp.str(R.string.models_effort_xhigh);
             case "max": return BuddyApp.str(R.string.models_effort_max);
-            default: return Character.toUpperCase(e.charAt(0)) + e.substring(1);
+            default: return englishEffortLabel(e);
         }
+    }
+
+    private static String englishEffortLabel(String effort) {
+        if ("xhigh".equals(effort)) return "XHigh";
+        return Character.toUpperCase(effort.charAt(0)) + effort.substring(1);
+    }
+
+    private static String selectedEffortLabel(Sessions.Session s) {
+        if ("codex".equals(key(s.backend)) && Providers.of(effective(s)) != null) {
+            return englishEffortLabel(s.effort);
+        }
+        return BuddyApp.str(R.string.models_chip_effort, s.effort);
     }
 
     /** "agent · model · effort" for a chat's chip. */
     static String summary(Sessions.Session s) {
         int ctx = contextPercent(s); // only once it matters: past half full
         return s.brainName() + " · " + shownModel(s)
-                + (s.effort.isEmpty() ? "" : " · " + BuddyApp.str(R.string.models_chip_effort, s.effort))
+                + (s.effort.isEmpty() ? "" : " · " + selectedEffortLabel(s))
                 + (ctx >= 50 ? " · " + BuddyApp.str(R.string.models_chip_context, ctx) : "");
     }
 
     /** "model · effort" for the chip in a chat's message box: the agent's name is in the title and the box's hint. */
     static String chip(Sessions.Session s) {
         int ctx = contextPercent(s);
-        return shownModel(s) + (s.effort.isEmpty() ? "" : " · " + BuddyApp.str(R.string.models_chip_effort, s.effort))
+        return shownModel(s) + (s.effort.isEmpty() ? "" : " · " + selectedEffortLabel(s))
                 + (ctx >= 50 ? " · " + BuddyApp.str(R.string.models_chip_context, ctx) : "");
     }
 
