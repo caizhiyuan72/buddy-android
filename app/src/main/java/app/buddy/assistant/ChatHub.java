@@ -1961,6 +1961,20 @@ final class ChatHub {
         }
         if (kind == Bubble.Kind.BUDDY && !viewing.contains(ses) && ses.parent.isEmpty()) ses.unread = true;
         Sessions.Msg m = ses.messages.get(ses.messages.size() - 1);
+        if (kind == Bubble.Kind.STEP) {
+            Sessions.Session active = ses.running ? ses : null;
+            if (active == null && ses.team != null && ses.parent.isEmpty()) {
+                for (Sessions.Session member : Team.all(this, ses.id)) {
+                    if (!member.running) continue;
+                    active = member;
+                    break;
+                }
+            }
+            if (active != null) {
+                m.stepRunChat = active.id;
+                m.stepRunId = active.runId;
+            }
+        }
         for (Listener l : new ArrayList<>(listeners)) l.onMessage(ses, m);
     }
 

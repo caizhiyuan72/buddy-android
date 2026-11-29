@@ -51,6 +51,9 @@ final class Sessions {
         boolean heard;
         /** Not saved: Buddy's own line that started a turn of the leader (Team.carryOn): a turn begins here, as at a user's message. */
         boolean turn;
+        /** In-memory origin of a step, used to attach live status to the current run. */
+        String stepRunChat;
+        int stepRunId;
 
         /**
          * Can be edited and asked again (issue #44): the user's own message, to the chat's agent alone (in a team chat, a

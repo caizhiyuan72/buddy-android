@@ -448,7 +448,7 @@ final class TeamUi {
     /** What a member does now, as its chip and its card say it. */
     static String state(Context c, Sessions.Session h) {
         if (h == null || h.messages.isEmpty()) return c.getString(R.string.team_ready);
-        if (h.running) return c.getString(R.string.helper_working); // (not its command: the strip has no room for it)
+        if (h.running) return c.getString(R.string.helper_working);
         return c.getString("failed".equals(h.outcome) ? R.string.helper_failed : "stopped".equals(h.outcome) ? R.string.helper_stopped
                 : R.string.helper_done);
     }
@@ -622,7 +622,7 @@ final class TeamUi {
         }
     }
 
-    /** The picture of a structure on its tile, for the setup's first question and the strip's button. */
+    /** The picture of a structure on its tile, for the setup's first question and the toolbar button. */
     static View shape(Context c, String structure, int w, int h) {
         FrameLayout tile = new FrameLayout(c);
         tile.setBackground(rounded(c, CARD, 12));
@@ -983,22 +983,6 @@ final class TeamUi {
             card.addView(l, full());
         }
         return card;
-    }
-
-    /** One in the team bar: its mark (ringed in the chat it is), and what it does now in a word. */
-    static View barItem(Context c, String name, int color, String word, boolean working, boolean here) {
-        LinearLayout r = row(c);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout ring = new FrameLayout(c);
-        if (here) ring.setBackground(outlinedOval(c, 0x00000000, color, 2));
-        ring.addView(avatar(c, name, color, 20), new FrameLayout.LayoutParams(dp(c, 20), dp(c, 20), Gravity.CENTER));
-        r.addView(ring, new LinearLayout.LayoutParams(dp(c, 28), dp(c, 28)));
-        TextView w = single(text(c, word, 12, working || here ? TEXT : MUTED));
-        if (working) w.setTypeface(sans(c, 600));
-        w.setPaddingRelative(dp(c, 4), 0, dp(c, 10), 0);
-        r.addView(w);
-        r.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        return r;
     }
 
     /**
