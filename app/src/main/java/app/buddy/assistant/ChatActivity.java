@@ -413,6 +413,53 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     /** The chat's messages from scratch. */
+    private int renderedRun;
+    private java.util.Map<Sessions.Msg, Sessions.Msg> foldedThoughts = java.util.Collections.emptyMap();
+    private final java.util.Map<Sessions.Msg, java.util.List<Sessions.Msg>> thoughtsByStep = new java.util.IdentityHashMap<>();
+    private final java.util.Map<Sessions.Msg, Boolean> toolChoices = new java.util.WeakHashMap<>();
+
+    private java.util.Map<Sessions.Msg, Sessions.Msg> processReplies(int from) {
+        java.util.Map<Sessions.Msg, Sessions.Msg> folded = new java.util.IdentityHashMap<>();
+        boolean currentTurn = true;
+        boolean laterReply = false;
+        boolean replyAfterStep = false;
+        Sessions.Msg step = null;
+        for (int i = ses.messages.size() - 1; i >= from; i--) {
+            Sessions.Msg message = ses.messages.get(i);
+            if (message.kind == Bubble.Kind.USER || message.turn) {
+                currentTurn = false;
+                laterReply = replyAfterStep = false;
+                step = null;
+                continue;
+            }
+            if (message.kind == Bubble.Kind.STEP) {
+                step = message;
+                replyAfterStep = laterReply;
+            } else if (message.kind == Bubble.Kind.BUDDY && !message.text.trim().isEmpty()) {
+                boolean liveStep = currentTurn && ses.running && step != null
+                        && ses.id.equals(step.stepRunChat) && ses.runId == step.stepRunId;
+                if (step != null && (replyAfterStep || liveStep) && message.fromName.isEmpty()
+                        && message.files.isEmpty() && message.linux.isEmpty()) {
+                    folded.put(message, step);
+                }
+                laterReply = true;
+            } else if (message.kind != Bubble.Kind.BUDDY) {
+                step = null;
+            }
+        }
+        return folded;
+    }
+
+    /** Redraws only when an earlier reply changes between a bubble and a tool row. */
+    private boolean updateProcessReplies() {
+        renderedRun = ses.running ? ses.runId : 0;
+        int from = Math.max(0, ses.messages.size() - shownBack);
+        java.util.Map<Sessions.Msg, Sessions.Msg> next = processReplies(from);
+        if (next.equals(foldedThoughts)) return false;
+        showAll();
+        return true;
+    }
+
     private void showAll() {
         messages.removeAllViews();
         log = null;
@@ -468,10 +515,13 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             });
             messages.addView(load, full());
         }
+        renderedRun = ses.running ? ses.runId : 0;
+        foldedThoughts = processReplies(from);
+        thoughtsByStep.clear();
         foundView = null;
         for (Sessions.Msg m : new java.util.ArrayList<>(ses.messages.subList(from, ses.messages.size()))) {
             show(m);
-            if (m == found && messages.getChildCount() > 0) foundView = messages.getChildAt(messages.getChildCount() - 1);
+            if (m == found && !foldedThoughts.containsKey(m) && messages.getChildCount() > 0) foundView = messages.getChildAt(messages.getChildCount() - 1);
         }
         lastShown = lastMsg();
         renderLiveStatus();
@@ -692,7 +742,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 hint = null;
             }
             boolean follow = following || (msg.kind == Bubble.Kind.USER && justSent());
-            show(msg);
+            if (!updateProcessReplies()) show(msg);
             lastShown = msg;
             renderLiveStatus();
             // only when the user is at the end: reading earlier messages, a running chat pulled them down (issue #73)
@@ -2665,6 +2715,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 || ses.awake || ses.schedule != null || !ses.allowed.isEmpty() ? ACCENT_TEXT : MUTED));
         if (hint != null) hint.setText(hintText());
         input.setHint(ses.running ? getString(R.string.chat_input_hint_running) : getString(R.string.chat_input_hint, ses.brainName()));
+        if (renderedRun != (ses.running ? ses.runId : 0)) updateProcessReplies();
         renderLiveStatus();
         renderApproval();
         renderLater();
@@ -2940,6 +2991,12 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
      * in a frame of its colour, under its name, with the message it answers.
      */
     private void show(Sessions.Msg m) {
+        Sessions.Msg step = foldedThoughts.get(m);
+        if (step != null) {
+            round = null;
+            thoughtsByStep.computeIfAbsent(step, key -> new java.util.ArrayList<>()).add(m);
+            return;
+        }
         boolean framed = !m.fromName.isEmpty() && (m.kind == Bubble.Kind.BUDDY || m.kind == Bubble.Kind.ERROR);
         // a member's plain answer may join a round (see fold); anything else ends the round
         boolean foldable = framed && m.kind == Bubble.Kind.BUDDY && !m.from.isEmpty() && !m.direct && m.files.isEmpty()
@@ -3035,14 +3092,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             }
             LinearLayout col = column(this);
             col.setGravity(Gravity.END);
-            for (String id : m.files) {
-                LinearLayout.LayoutParams fp = wrap();
-                fp.gravity = Gravity.END;
-                fp.bottomMargin = dp(this, 4);
-                View av = attachmentView(id, true);
-                if (m.text.isEmpty()) messageMenuOnLongPress(av, m); // only files: copy, quote, edit, fork from them
-                col.addView(av, fp);
-            }
+            addThreadAttachments(col, m, true);
             for (String path : m.linux) { // a file in the chat's Linux tools: a chip that opens Files where it is
                 LinearLayout.LayoutParams fp = wrap();
                 fp.gravity = Gravity.END;
@@ -3070,14 +3120,46 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             return;
         }
         if (!m.text.isEmpty() || m.files.isEmpty()) show(m.kind, m.text, m);
-        if (m.kind == Bubble.Kind.BUDDY) { // pictures the reply names (see ChatHub.pictures), under it
-            for (String id : m.files) {
-                LinearLayout.LayoutParams fp = wrap();
-                fp.setMarginStart(dp(this, 4));
-                fp.topMargin = dp(this, 6);
-                messages.addView(attachmentView(id, true), fp);
+        if (m.kind == Bubble.Kind.BUDDY) addThreadAttachments(messages, m, false);
+    }
+
+    private void addThreadAttachments(LinearLayout parent, Sessions.Msg message, boolean outgoing) {
+        int images = 0;
+        for (String id : message.files) if (Attachments.isImage(id)) images++;
+        LinearLayout gallery = null;
+        for (String id : message.files) {
+            boolean image = Attachments.isImage(id);
+            View attachment = attachmentView(id, true, images > 1 ? 80 : 96);
+            if (outgoing && message.text.isEmpty()) messageMenuOnLongPress(attachment, message);
+            if (image && images > 1) {
+                if (gallery == null) {
+                    gallery = row(this);
+                    android.widget.HorizontalScrollView across = new android.widget.HorizontalScrollView(this);
+                    across.setHorizontalScrollBarEnabled(false);
+                    across.addView(gallery);
+                    parent.addView(across, attachmentParams(outgoing));
+                }
+                LinearLayout.LayoutParams tile = (LinearLayout.LayoutParams) attachment.getLayoutParams();
+                if (gallery.getChildCount() > 0) tile.setMarginStart(dp(this, 6));
+                gallery.addView(attachment, tile);
+            } else {
+                LinearLayout.LayoutParams lp = attachmentParams(outgoing);
+                if (image) lp.width = lp.height = dp(this, 96);
+                parent.addView(attachment, lp);
             }
         }
+    }
+
+    private LinearLayout.LayoutParams attachmentParams(boolean outgoing) {
+        LinearLayout.LayoutParams lp = wrap();
+        if (outgoing) {
+            lp.gravity = Gravity.END;
+            lp.bottomMargin = dp(this, 4);
+        } else {
+            lp.setMarginStart(dp(this, 4));
+            lp.topMargin = dp(this, 6);
+        }
+        return lp;
     }
 
     /** A sent message's file in Linux tools: its name and where it is, as an attachment's chip looks. */
@@ -3308,7 +3390,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         }
         for (final String id : new java.util.ArrayList<>(pending)) {
             FrameLayout f = new FrameLayout(this);
-            f.addView(attachmentView(id, false));
+            f.addView(attachmentView(id, false, 64));
             ImageButton x = new ImageButton(this);
             x.setImageResource(R.drawable.ms_close);
             x.setImageTintList(ColorStateList.valueOf(0xFFFFFFFF));
@@ -3331,26 +3413,26 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     /** A photo thumbnail (rounded) or a file chip; tapping opens it in another app. */
-    private View attachmentView(final String id, boolean inThread) {
+    private View attachmentView(final String id, boolean inThread, int size) {
         View v;
         if (Attachments.isImage(id)) {
             ImageView iv = new ImageView(this);
-            int side = dp(this, inThread ? 180 : 64);
+            int side = dp(this, size);
             android.graphics.Bitmap b = Attachments.thumb(this, id, side);
             if (b != null) iv.setImageBitmap(b);
-            else iv.setBackground(rounded(this, CARD2, 14));
+            iv.setBackground(rounded(this, CARD2, 14));
+            if (inThread) iv.setForeground(outlined(this, android.graphics.Color.TRANSPARENT, 14, OUTLINE, 1));
+            iv.setContentDescription(Attachments.name(id));
             if (inThread) Attachments.playGif(this, id, iv, b);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setClipToOutline(true);
             iv.setOutlineProvider(new android.view.ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, android.graphics.Outline o) {
-                    o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(ChatActivity.this, inThread ? 18 : 14));
+                    o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(ChatActivity.this, 14));
                 }
             });
-            int h = side;
-            if (inThread && b != null && b.getWidth() > 0) h = Math.min(dp(this, 240), side * b.getHeight() / b.getWidth());
-            iv.setLayoutParams(new LinearLayout.LayoutParams(side, h));
+            iv.setLayoutParams(new LinearLayout.LayoutParams(side, side));
             v = iv;
         } else {
             LinearLayout chip = row(this);
@@ -3380,21 +3462,34 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         }
     }
 
+    private ToolLog toolLog(Sessions.Msg step) {
+        String runChat = step == null ? null : step.stepRunChat;
+        int runId = step == null ? 0 : step.stepRunId;
+        boolean newRun = runChat != null && log != null
+                && (!runChat.equals(log.runChat) || log.runId != runId);
+        if (log == null || newRun) {
+            if (log != null) log.finish();
+            log = new ToolLog(runChat, runId);
+            LinearLayout.LayoutParams lp = full();
+            lp.topMargin = dp(this, 12);
+            messages.addView(log.view, lp);
+        }
+        return log;
+    }
+
     /** m: the message drawn, for its long press and marks (null: none, e.g. a line added live). */
     private void show(Bubble.Kind kind, final String text, final Sessions.Msg m) {
         if (kind == Bubble.Kind.STEP) {
-            String runChat = m == null ? null : m.stepRunChat;
-            int runId = m == null ? 0 : m.stepRunId;
-            boolean newRun = runChat != null && log != null
-                    && (!runChat.equals(log.runChat) || log.runId != runId);
-            if (log == null || newRun) {
-                if (log != null) log.finish();
-                log = new ToolLog(runChat, runId);
-                LinearLayout.LayoutParams lp = full();
-                lp.topMargin = dp(this, 12);
-                messages.addView(log.view, lp);
+            ToolLog card = toolLog(m);
+            java.util.List<Sessions.Msg> thoughts = thoughtsByStep.remove(m);
+            if (thoughts != null) {
+                for (Sessions.Msg thought : thoughts) card.addThought(thought.text);
             }
-            log.add(text);
+            card.add(text, m);
+            if (found != null && thoughts != null && thoughts.contains(found)) {
+                foundView = card.view;
+                card.setOpen(true);
+            }
             return;
         }
         if (log != null) {
@@ -3823,6 +3918,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         final ImageView chevron;
         int n;
         boolean open, live, userToggled;
+        final java.util.List<Sessions.Msg> stepMessages = new java.util.ArrayList<>();
         View lastMark;
         /** The header's mark: a spinner while the run works, a check once it's done (as each step's). */
         final FrameLayout headMark = new FrameLayout(ChatActivity.this);
@@ -3856,6 +3952,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             head.setOnClickListener(v -> {
                 userToggled = true;
                 setOpen(!open);
+                for (Sessions.Msg step : stepMessages) toolChoices.put(step, open);
             });
             view.addView(head, full());
             status = single(text(ChatActivity.this, "", 12, ACCENT_TEXT));
@@ -3874,7 +3971,27 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             setOpen(false);
         }
 
-        void add(String step) {
+        void addThought(String thought) {
+            LinearLayout line = row(ChatActivity.this);
+            line.setPaddingRelative(0, dp(ChatActivity.this, 5), 0, dp(ChatActivity.this, 5));
+            line.addView(icon(ChatActivity.this, R.drawable.ms_chat_bubble, MUTED, 16));
+            TextView prose = text(ChatActivity.this, "", 14, TEXT2);
+            prose.setText(Ui.markdown(thought, null));
+            prose.setPaddingRelative(dp(ChatActivity.this, 8), 0, 0, 0);
+            line.addView(prose, weight1());
+            copyOnLongPress(line, thought);
+            rows.addView(line, full());
+        }
+
+        void add(String step, Sessions.Msg message) {
+            if (message != null) {
+                stepMessages.add(message);
+                Boolean choice = toolChoices.get(message);
+                if (!userToggled && choice != null) {
+                    userToggled = true;
+                    setOpen(choice);
+                }
+            }
             n++;
             count.setText(getResources().getQuantityString(R.plurals.chat_tool_calls, n, n));
             if (lastMark != null) swapToCheck(lastMark);
