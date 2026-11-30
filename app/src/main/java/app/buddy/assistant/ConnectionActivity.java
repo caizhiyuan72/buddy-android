@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -95,11 +96,11 @@ public class ConnectionActivity extends Screen implements Connections.Listener, 
         }
         body.removeAllViews();
         boolean oauth = Connections.signedIn(this, p.id);
-        TextView h = text(this, p.name, 28, TEXT);
+        TextView h = text(this, p.displayName(), 28, TEXT);
         h.setTypeface(sans(this, 700));
         body.addView(h, gap(4));
         // where it is and what it costs, as its row in Agents and models says it
-        TextView sub = text(this, p.host() + " · " + Connections.cost(this, p), 15, TEXT2);
+        TextView sub = text(this, (p.hasNote() ? p.name + " · " : "") + p.host() + " · " + Connections.cost(this, p), 15, TEXT2);
         body.addView(sub, gap(4));
 
         // status, and what's left where the service says (OpenRouter)
@@ -127,7 +128,9 @@ public class ConnectionActivity extends Screen implements Connections.Listener, 
         models(p);
 
         LinearLayout more = group(this);
-        more.addView(valueRow(getString(R.string.conn_edit), p.host(), v -> ServiceEditor.edit(this, p, q -> render())), full());
+        addToGroup(this, more, valueRow(getString(R.string.conn_note),
+                p.hasNote() ? p.note.trim() : getString(R.string.conn_note_empty), v -> editNote(p)), 16);
+        addToGroup(this, more, valueRow(getString(R.string.conn_edit), p.host(), v -> ServiceEditor.edit(this, p, q -> render())), 16);
         body.addView(more, gap(14));
 
         // off: the key stays saved, nothing uses it
@@ -154,18 +157,45 @@ public class ConnectionActivity extends Screen implements Connections.Listener, 
                 body.addView(b, bp);
             }
         }
-        Button rm = button(this, oauth ? getString(R.string.conn_sign_out, p.name) : getString(R.string.conn_remove, p.name), false);
+        Button rm = button(this, getString(oauth ? R.string.conn_sign_out : R.string.conn_remove, p.displayName()), false);
         rm.setTextColor(ERR);
         rm.setBackgroundResource(ripple(this, false));
-        rm.setOnClickListener(v -> confirmSheet(this, getString(R.string.api_keys_remove_title, p.name),
+        rm.setOnClickListener(v -> confirmSheet(this, getString(R.string.api_keys_remove_title, p.displayName()),
                 getString(oauth ? R.string.conn_sign_out_text : R.string.api_keys_remove_text),
-                oauth ? getString(R.string.conn_sign_out, p.name) : getString(R.string.api_keys_remove), true, () -> {
+                oauth ? getString(R.string.conn_sign_out, p.displayName()) : getString(R.string.api_keys_remove), true, () -> {
                     Connections.remove(this, p.id);
                     finish();
                 }));
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(this, 52));
         rp.topMargin = dp(this, 8);
         body.addView(rm, rp);
+    }
+
+    private void editNote(Providers.P p) {
+        LinearLayout c = column(this);
+        c.addView(title(this, getString(R.string.conn_note_title), 18));
+        EditText et = ServiceEditor.noteField(this);
+        et.setText(p.note);
+        c.addView(et, gap(12));
+        Button save = button(this, getString(R.string.api_keys_save), true);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(this, 52));
+        sp.topMargin = dp(this, 14);
+        c.addView(save, sp);
+        Dialog d = bottomSheet(this, protect(c));
+        save.setOnClickListener(v -> {
+            p.note = et.getText().toString().trim();
+            try {
+                Providers.save(this, p, null);
+            } catch (Exception e) {
+                Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+                return;
+            }
+            ChatHub.get(this).changed();
+            Connections.changed();
+            render();
+            d.dismiss();
+        });
+        d.show();
     }
 
     /** {what to show, "ok" / "err" / "muted"}: the service's state in a few words (also the Agents and models row). */
@@ -205,7 +235,7 @@ public class ConnectionActivity extends Screen implements Connections.Listener, 
                 boolean ok = t.optBoolean("ok");
                 g.addView(result(ok, getString(ok ? R.string.conn_check_tools : R.string.conn_check_tools_failed),
                         t.optString("said")), full());
-                if (!ok) g.addView(warningText(getString(R.string.conn_no_tools_warning, p.name)), gap(8));
+                if (!ok) g.addView(warningText(getString(R.string.conn_no_tools_warning, p.displayName())), gap(8));
             }
             if (f != null) {
                 boolean ok = f.optBoolean("ok");
@@ -216,7 +246,7 @@ public class ConnectionActivity extends Screen implements Connections.Listener, 
             }
             String agent = r.optString("agent");
             String how = getString(R.string.conn_checked_how, r.optString("model"),
-                    agent.isEmpty() ? p.name : Account.nameOf(agent),
+                    agent.isEmpty() ? p.displayName() : Account.nameOf(agent),
                     android.text.format.DateUtils.getRelativeTimeSpanString(r.optLong("at")).toString());
             TextView hw = monoText(this, how, 12, MUTED);
             g.addView(hw, gap(10));
@@ -347,7 +377,7 @@ public class ConnectionActivity extends Screen implements Connections.Listener, 
     /** The model chats use from it: the service's default, and the agents' that use it. */
     private void pickModel(Providers.P p, String agent) {
         LinearLayout c = protect(column(this));
-        c.addView(title(this, getString(R.string.conn_for_chats_title, p.name), 18));
+        c.addView(title(this, getString(R.string.conn_for_chats_title, p.displayName()), 18));
         final Dialog[] d = new Dialog[1];
         org.json.JSONArray models = p.offered();
         List<Object[]> found = new ArrayList<>();

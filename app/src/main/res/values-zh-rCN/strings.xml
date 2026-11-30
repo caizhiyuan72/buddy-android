@@ -580,6 +580,13 @@
     <!-- Button, verb: use the model typed in the box. Keep short. -->
     <string name="chat_model_use">使用</string>
     <string name="chat_model_search">搜索模型</string>
+    <string name="chat_api_title">切换 API</string>
+    <string name="chat_api_subtitle">选择此对话使用的 API。对话会继续进行。</string>
+    <string name="chat_api_account">账号默认</string>
+    <string name="chat_api_account_sub">使用 %1$s 自带套餐或免费模型</string>
+    <string name="chat_api_other_agents">其他智能体可用（将切换智能体）</string>
+    <string name="chat_api_other_sub">切到 %1$s · %2$s</string>
+    <string name="chat_api_manage">管理 API 连接</string>
 
     <!-- Language sheet (long-press the mic) -->
     <!-- Title, followed by a list of languages to speak in. -->
@@ -2064,6 +2071,7 @@
     <string name="api_keys_key_keep_hint">API 密钥(留空则保留原密钥)</string>
     <string name="api_keys_key_hint">API 密钥</string>
     <string name="api_keys_name_hint">名称</string>
+    <string name="api_keys_note_hint">备注（可选，如：中转A / 备用Key）</string>
     <string name="api_keys_own_default">智能体自己的默认</string>
     <string name="api_keys_defaults_info">对话的模型为默认时所用的模型。智能体自己的默认模型使用其订阅。</string>
     <string name="api_keys_defaults">默认模型</string>
@@ -2635,6 +2643,9 @@
     <string name="conn_for_chats">用于对话</string>
     <string name="conn_for_chats_title">%1$s 的对话模型</string>
     <string name="conn_edit">地址和密钥</string>
+    <string name="conn_note">备注</string>
+    <string name="conn_note_empty">添加备注以便区分</string>
+    <string name="conn_note_title">设置备注</string>
     <string name="conn_use_for_new">用于新对话，在 %1$s 中</string>
     <string name="conn_used_now">新对话正在使用此项，在 %1$s 中。</string>
     <string name="conn_sign_out">退出 %1$s 账号</string>

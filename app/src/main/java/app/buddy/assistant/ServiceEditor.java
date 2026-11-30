@@ -38,8 +38,9 @@ final class ServiceEditor {
     private static void editor(Activity a, Providers.P p, String preset, Saved after) {
         boolean adding = p == null;
         LinearLayout c = column(a);
-        c.addView(title(a, adding ? a.getString(R.string.api_keys_add) : p.name, 18));
+        c.addView(title(a, adding ? a.getString(R.string.api_keys_add) : p.displayName(), 18));
         EditText name = field(a, a.getString(R.string.api_keys_name_hint), false);
+        EditText note = noteField(a);
         EditText key = field(a, "", true);
         EditText anthropic = field(a, a.getString(R.string.api_keys_anthropic_hint), false);
         EditText openai = field(a, a.getString(R.string.api_keys_openai_hint), false);
@@ -100,6 +101,7 @@ final class ServiceEditor {
             c.addView(menu, gap(a, 6));
         } else {
             name.setText(p.name);
+            note.setText(p.note);
             anthropic.setText(p.anthropic);
             openai.setText(p.openai);
         }
@@ -107,6 +109,7 @@ final class ServiceEditor {
         anthropic.addTextChangedListener(typed);
         openai.addTextChangedListener(typed);
         c.addView(name, gap(a, 12));
+        c.addView(note, gap(a, 8));
         c.addView(key, gap(a, 8));
         c.addView(anthropic, gap(a, 8));
         c.addView(openai, gap(a, 8));
@@ -183,17 +186,16 @@ final class ServiceEditor {
             // a local server without a key keeps an empty one, so the relay still finds the service
             String old = adding ? "" : Secrets.get(a, Providers.secretName(p.id));
             final String fn = n, useKey = !k.isEmpty() ? k : old != null ? old : localOnly(an, oa) ? "" : null;
+            String remark = note.getText().toString().trim();
+            boolean same = !adding && k.isEmpty() && an.equals(p.anthropic) && oa.equals(p.openai);
             save.setEnabled(false);
-            status.setVisibility(View.VISIBLE);
-            status.setText(R.string.api_keys_saving);
+            status.setVisibility(same ? View.GONE : View.VISIBLE);
+            if (!same) status.setText(R.string.api_keys_saving);
             // the key is checked by listing the service's models with it: they're what the pickers offer
             new Thread(() -> {
                 org.json.JSONArray models = null;
                 String err = null;
-                try { // a new name isn't a reason to ask a service again; a server of your own is, since it costs
-                    // nothing and you may have added models to it
-                    boolean same = !adding && k.isEmpty() && an.equals(p.anthropic) && oa.equals(p.openai) && p.models.length() > 0
-                            && !localOnly(an, oa);
+                try {
                     models = same ? p.models : Providers.list(useKey, an, oa);
                 } catch (Exception e) {
                     err = e.getMessage();
@@ -208,22 +210,23 @@ final class ServiceEditor {
                         return;
                     }
                     Providers.P q = adding ? new Providers.P(Providers.newId(fn)) : p;
-                    final String oldAn = adding ? "" : p.anthropic, oldOa = adding ? "" : p.openai;
                     q.name = fn;
+                    q.note = remark;
                     q.anthropic = an;
                     q.openai = oa;
-                    q.models = m;
+                    if (!same) q.models = m;
                     try {
-                        Providers.save(a, q, !k.isEmpty() ? k : adding || old == null ? useKey : null);
+                        Providers.save(a, q, !same && (adding || !k.isEmpty() || old == null) ? useKey : null);
                     } catch (Exception e) {
                         save.setEnabled(true);
+                        status.setVisibility(View.VISIBLE);
                         status.setText(e.getMessage());
                         return;
                     }
-                    // a key pasted in place of one OpenRouter made for Buddy isn't that one: no "sign out", no note
+                    // A pasted key replaces a key OpenRouter made for Buddy, so the sign-in UI no longer applies.
                     if (!k.isEmpty()) Connections.setSignedIn(a, q.id, false);
                     // a new key, or new addresses, is checked (see Connections.check)
-                    Connections.saved(a, q, adding || !k.isEmpty() || !an.equals(oldAn) || !oa.equals(oldOa));
+                    Connections.saved(a, q, !same);
                     d.dismiss();
                     if (after != null) after.onSaved(q);
                 });
@@ -235,7 +238,7 @@ final class ServiceEditor {
     /** Which of the service's models the pickers show: a search box and a tick per model. */
     static void chooseModels(Activity a, Providers.P p, Runnable after) {
         LinearLayout c = column(a);
-        c.addView(title(a, a.getString(R.string.api_keys_choose_title, p.name), 18));
+        c.addView(title(a, a.getString(R.string.api_keys_choose_title, p.displayName()), 18));
         c.addView(text(a, a.getString(R.string.api_keys_choose_info), 13, MUTED), gap(a, 4));
         EditText search = field(a, a.getString(R.string.api_keys_choose_search), false);
         c.addView(search, gap(a, 10));
@@ -318,6 +321,12 @@ final class ServiceEditor {
         if (h == null) return "API";
         h = h.replaceFirst("^api\\.", "").replaceFirst("\\..*$", "");
         return h.isEmpty() ? "API" : h.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + h.substring(1);
+    }
+
+    static EditText noteField(Activity a) {
+        EditText et = field(a, a.getString(R.string.api_keys_note_hint), false);
+        et.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        return et;
     }
 
     private static EditText field(Activity a, String hint, boolean secret) {

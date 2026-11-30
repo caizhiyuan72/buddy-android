@@ -19,6 +19,7 @@ final class Providers {
     static final class P {
         final String id;
         String name = "", anthropic = "", openai = "";
+        String note = "";
         /** [{id, name, window, efforts}] (see Relay.models). */
         JSONArray models = new JSONArray();
         /** The model a chat on Default uses when this service is an agent's default ("": the first listed). */
@@ -89,6 +90,28 @@ final class Providers {
             String h = android.net.Uri.parse(!openai.isEmpty() ? openai : anthropic).getHost();
             return h == null ? "" : h;
         }
+
+        boolean hasNote() {
+            return note != null && !note.trim().isEmpty();
+        }
+
+        String displayName() {
+            return hasNote() ? note.trim() : name;
+        }
+
+        String uniqueName() {
+            String d = displayName();
+            String h = host();
+            if (h.isEmpty()) return d;
+            synchronized (Providers.class) {
+                for (P other : Providers.all()) {
+                    if (!id.equals(other.id) && !OnPhone.ID.equals(other.id) && d.equalsIgnoreCase(other.displayName())) {
+                        return d + " · " + h;
+                    }
+                }
+            }
+            return d;
+        }
     }
 
     /** Presets for the editor: name, Anthropic-style address, OpenAI-style address, Chat Completions only. */
@@ -139,6 +162,7 @@ final class Providers {
                 JSONObject o = a.getJSONObject(i);
                 P p = new P(o.getString("id"));
                 p.name = o.optString("name");
+                p.note = o.optString("note");
                 p.anthropic = o.optString("anthropic");
                 p.openai = o.optString("openai");
                 p.model = o.optString("model");
@@ -257,7 +281,7 @@ final class Providers {
                 windows.put(m.getString("id"), new JSONObject().put("name", m.optString("name"))
                         .put("window", m.optLong("window")).put("image", pictures || m.optBoolean("image")));
             }
-            Linux.write(new File(dir, p.id + ".json"), new JSONObject().put("name", p.name)
+            Linux.write(new File(dir, p.id + ".json"), new JSONObject().put("name", p.displayName())
                     .put("anthropic", !p.anthropic.isEmpty())
                     .put("openai", p.openai.isEmpty() ? "" : p.chatOnly() ? "chat" : "responses")
                     .put("openai_own", !p.openai.isEmpty() && Relay.isOpenAi(p.openai)) // Codex keeps its extras there
@@ -267,7 +291,8 @@ final class Providers {
     }
 
     private static JSONObject json(P p) throws Exception {
-        return new JSONObject().put("id", p.id).put("name", p.name).put("anthropic", p.anthropic).put("openai", p.openai)
+        return new JSONObject().put("id", p.id).put("name", p.name).put("note", p.note)
+               .put("anthropic", p.anthropic).put("openai", p.openai)
                .put("model", p.model).put("shown", new JSONArray(p.shown)).put("off", p.off);
     }
 

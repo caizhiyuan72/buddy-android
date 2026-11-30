@@ -916,7 +916,7 @@ final class Account {
     /** "Services · DeepSeek, OpenRouter": the services this agent can use, for when it has no plan. */
     private String keyPlan() {
         StringBuilder b = new StringBuilder();
-        for (Providers.P p : Providers.forAgent(agent)) b.append(b.length() == 0 ? "" : ", ").append(p.name);
+        for (Providers.P p : Providers.forAgent(agent)) b.append(b.length() == 0 ? "" : ", ").append(p.uniqueName());
         return BuddyApp.str(R.string.account_plan_api_key_at, b.toString());
     }
 

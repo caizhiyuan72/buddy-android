@@ -33,7 +33,8 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     private ScrollView scroll;
     private TextView title, chipText, liveStatusText;
     private UsageGauge usage;
-    private LinearLayout agentChip;
+    private LinearLayout agentChip, apiChip;
+    private FrameLayout apiChipBox;
     /** The empty-chat hint, while the chat has no messages. */
     private TextView hint;
     private ImageButton send;
@@ -95,19 +96,28 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         title = single(title(this, ses.label(), 16));
         titles.addView(title);
         LinearLayout chips = row(this);
+        chips.setGravity(Gravity.CENTER_VERTICAL);
         // this chat's agent, by name: a tap hands the chat to another signed-in one (only the user does; issue #32)
         agentChip = protect(chip(this, ses.brainName()));
         agentChip.setPaddingRelative(dp(this, 7), dp(this, 3), dp(this, 3), dp(this, 3));
         // a name, not a model id: in the title's own font, which is also narrower ("Claude Code" then fits whole)
         ((TextView) agentChip.getChildAt(0)).setTypeface(sans(this, 500));
         agentChip.setOnClickListener(v -> chooseAgent());
-        // short of room (a long name, large text, the usage gauge), the name is what gets cut: the weight makes this
-        // chip the one that shrinks, so the two icon chips after it stay whole
-        LinearLayout.LayoutParams acp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        LinearLayout.LayoutParams acp = wrap();
         acp.setMarginEnd(dp(this, 5));
         chips.addView(agentChip, acp);
-        LinearLayout.LayoutParams cp = wrap();
+        // quick API switcher beside the agent chip: hidden until the user has API connections (progressive disclosure)
+        apiChip = protect(chip(this, ""));
+        apiChip.setPaddingRelative(dp(this, 7), dp(this, 3), dp(this, 3), dp(this, 3));
+        ((TextView) apiChip.getChildAt(0)).setTypeface(sans(this, 500));
+        apiChip.setOnClickListener(v -> chooseApi());
+        apiChipBox = new FrameLayout(this);
+        apiChipBox.addView(apiChip, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.START));
+        apiChipBox.setVisibility(View.GONE);
+        LinearLayout.LayoutParams kcp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        chips.addView(apiChipBox, kcp);
+        LinearLayout.LayoutParams cp = full();
         cp.topMargin = dp(this, 3);
         titles.addView(chips, cp);
         top.addView(titles, weight1());
@@ -828,6 +838,178 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         d[0].show();
     }
 
+    /** Enabled user API connections (excluding on-phone models). */
+    private java.util.List<Providers.P> enabledApis() {
+        java.util.List<Providers.P> out = new java.util.ArrayList<>();
+        for (Providers.P p : Providers.all()) {
+            if (!p.off && !OnPhone.ID.equals(p.id)) out.add(p);
+        }
+        return out;
+    }
+
+    /** Enabled user API connections this agent can run directly. */
+    private java.util.List<Providers.P> compatibleApis(String backend) {
+        java.util.List<Providers.P> out = new java.util.ArrayList<>();
+        for (Providers.P p : Providers.forAgent(backend)) {
+            if (!OnPhone.ID.equals(p.id)) out.add(p);
+        }
+        return out;
+    }
+
+    /** Whether this agent has its own non-service models (plan sign-in or built-in free models). */
+    private boolean agentHasOwnModels(String backend) {
+        return !("claude".equals(backend) || "codex".equals(backend) || "pi".equals(backend))
+                || SetupState.ownModels(this, backend);
+    }
+
+    /** Switch which API connection this chat uses right from the top bar. */
+    private void chooseApi() {
+        if (ses.running) return;
+        Providers.refresh(this);
+        final Dialog[] d = new Dialog[1];
+        LinearLayout c = column(this);
+        c.addView(title(this, getString(R.string.chat_api_title), 18));
+        TextView sub = text(this, getString(R.string.chat_api_subtitle), 13, MUTED);
+        sub.setPaddingRelative(0, dp(this, 2), 0, dp(this, 10));
+        c.addView(sub);
+
+        String eff = Models.effective(ses);
+        Providers.P curApi = Providers.of(eff);
+        String curModel = curApi != null ? Providers.model(eff) : "";
+
+        // 1. Current agent's own account/plan (only when it has built-in models)
+        if (agentHasOwnModels(ses.backend)) {
+            LinearLayout r = row(this);
+            r.setPaddingRelative(dp(this, 4), dp(this, 10), dp(this, 4), dp(this, 10));
+            r.setBackgroundResource(ripple(this, false));
+            r.addView(radio(curApi == null));
+            LinearLayout t = column(this);
+            t.setPaddingRelative(dp(this, 14), 0, 0, 0);
+            t.addView(title(this, getString(R.string.chat_api_account), 15));
+            t.addView(single(text(this, getString(R.string.chat_api_account_sub, ses.brainName()), 12, MUTED)));
+            r.addView(t, weight1());
+            r.setOnClickListener(v -> {
+                d[0].dismiss();
+                if (curApi == null) return;
+                String target = "";
+                if (Providers.of(Models.agentDefault(ses.backend)) != null) {
+                    // Agent default points to an API, so pick the first built-in model to stay off the service.
+                    for (String[] m : Models.forBackend(ses.backend)) {
+                        if (m[0] != null && !m[0].isEmpty() && !m[0].startsWith("@")) {
+                            target = m[0];
+                            break;
+                        }
+                    }
+                }
+                hub.setModel(ses, target);
+                refresh();
+            });
+            c.addView(r, full());
+        }
+
+        // 2. Compatible API connections for the current agent (seamless, no handover)
+        java.util.List<Providers.P> compat = compatibleApis(ses.backend);
+        for (final Providers.P p : compat) {
+            boolean on = curApi != null && curApi.id.equals(p.id);
+            LinearLayout r = row(this);
+            r.setPaddingRelative(dp(this, 4), dp(this, 10), dp(this, 4), dp(this, 10));
+            r.setBackgroundResource(ripple(this, false));
+            r.addView(radio(on));
+            LinearLayout t = column(this);
+            t.setPaddingRelative(dp(this, 14), 0, 0, 0);
+            t.addView(title(this, p.uniqueName(), 15));
+            String meta = p.hasNote() ? (p.host().isEmpty() ? p.name : p.name + " · " + p.host()) : p.host();
+            if (!meta.isEmpty()) t.addView(single(monoText(this, meta, 12, MUTED)));
+            r.addView(t, weight1());
+            r.setOnClickListener(v -> {
+                d[0].dismiss();
+                if (on) return;
+                String targetModel = !curModel.isEmpty() && p.modelInfo(curModel) != null ? curModel : p.defaultModel();
+                hub.setModel(ses, Providers.ref(p, targetModel));
+                refresh();
+            });
+            c.addView(r, full());
+        }
+
+        // 3. APIs belonging to other agents (progressive disclosure: collapsed when current agent already has APIs)
+        java.util.List<Providers.P> others = new java.util.ArrayList<>();
+        if (ses.parent.isEmpty()) {
+            for (Providers.P p : enabledApis()) {
+                if (!p.fits(ses.backend) && !Connections.runsIn(this, p).isEmpty()) others.add(p);
+            }
+        }
+        if (!others.isEmpty()) {
+            final LinearLayout otherBox = column(this);
+            for (final Providers.P p : others) {
+                final String targetAgent = Connections.runsIn(this, p);
+                LinearLayout r = row(this);
+                r.setPaddingRelative(dp(this, 4), dp(this, 10), dp(this, 4), dp(this, 10));
+                r.setBackgroundResource(ripple(this, false));
+                r.addView(radio(false));
+                LinearLayout t = column(this);
+                t.setPaddingRelative(dp(this, 14), 0, 0, 0);
+                t.addView(title(this, p.uniqueName(), 15));
+                String host = p.host().isEmpty() ? p.name : p.host();
+                t.addView(single(text(this, getString(R.string.chat_api_other_sub, Account.nameOf(targetAgent), host), 12, MUTED)));
+                r.addView(t, weight1());
+                r.setOnClickListener(v -> {
+                    d[0].dismiss();
+                    if (!SetupState.signedIn(this, targetAgent)) {
+                        Toast.makeText(this, getString(R.string.setup_set_up_first, Account.nameOf(targetAgent)), Toast.LENGTH_SHORT).show();
+                        startActivity(new android.content.Intent(this, SignInActivity.class).putExtra("agent", targetAgent));
+                        return;
+                    }
+                    hub.switchAgent(ses, targetAgent);
+                    hub.setModel(ses, Providers.ref(p, p.defaultModel()));
+                    showAll();
+                    refresh();
+                });
+                otherBox.addView(r, full());
+            }
+            if (compat.isEmpty()) {
+                TextView sl = sectionLabel(this, getString(R.string.chat_api_other_agents));
+                sl.setPaddingRelative(0, dp(this, 12), 0, dp(this, 2));
+                c.addView(sl);
+                c.addView(otherBox, full());
+            } else {
+                otherBox.setVisibility(View.GONE);
+                LinearLayout toggle = row(this);
+                toggle.setGravity(Gravity.CENTER_VERTICAL);
+                toggle.setPaddingRelative(dp(this, 4), dp(this, 12), dp(this, 4), dp(this, 8));
+                toggle.setBackgroundResource(ripple(this, false));
+                TextView tl = text(this, getString(R.string.chat_api_other_agents), 13, MUTED);
+                tl.setTypeface(sans(this, 600));
+                toggle.addView(tl, weight1());
+                ImageView chev = icon(this, R.drawable.ms_expand_more, MUTED, 18);
+                toggle.addView(chev);
+                toggle.setOnClickListener(v -> {
+                    boolean show = otherBox.getVisibility() != View.VISIBLE;
+                    otherBox.setVisibility(show ? View.VISIBLE : View.GONE);
+                    chev.setRotation(show ? 180f : 0f);
+                });
+                c.addView(toggle, full());
+                c.addView(otherBox, full());
+            }
+        }
+
+        LinearLayout manage = row(this);
+        manage.setGravity(Gravity.CENTER_VERTICAL);
+        manage.setPaddingRelative(dp(this, 4), dp(this, 14), dp(this, 4), dp(this, 6));
+        manage.setBackgroundResource(ripple(this, false));
+        TextView ml = text(this, getString(R.string.chat_api_manage), 14, ACCENT_TEXT);
+        ml.setTypeface(sans(this, 600));
+        manage.addView(ml, weight1());
+        manage.addView(icon(this, R.drawable.ms_chevron_right, ACCENT_TEXT, 18));
+        manage.setOnClickListener(v -> {
+            d[0].dismiss();
+            startActivity(new android.content.Intent(this, SetupActivity.class).putExtra("page", "agents"));
+        });
+        c.addView(manage, full());
+
+        d[0] = bottomSheet(this, c);
+        d[0].show();
+    }
+
     /** Pick this chat's model; the conversation continues with the new one. */
     private void chooseModel() {
         final Dialog[] d = new Dialog[1];
@@ -906,7 +1088,10 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 if (!o[0].equals(ses.model)) hub.setModel(ses, o[0]);
             });
             c.addView(r, full());
-            found.add(new Object[]{r, modelKey(o), heading});
+            Providers.P mp = Providers.of(o[0]);
+            String key = mp == null ? modelKey(o)
+                    : (modelKey(o) + " " + mp.uniqueName() + " " + mp.name).toLowerCase(java.util.Locale.ROOT);
+            found.add(new Object[]{r, key, heading});
         }
         LinearLayout other = row(this);
         other.setPaddingRelative(0, dp(this, 10), 0, 0);
@@ -2696,6 +2881,24 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             agentChip.setEnabled(canSwitch);
             agentChip.setClickable(canSwitch);
             agentChip.getChildAt(1).setVisibility(canSwitch ? View.VISIBLE : View.GONE);
+        }
+        if (apiChip != null && apiChipBox != null) {
+            Providers.P curApi = Providers.of(Models.effective(ses));
+            java.util.List<Providers.P> apis = ses.parent.isEmpty() ? enabledApis() : compatibleApis(ses.backend);
+            boolean showApi = curApi != null || !apis.isEmpty();
+            apiChipBox.setVisibility(showApi ? View.VISIBLE : View.GONE);
+            if (showApi) {
+                TextView at = (TextView) apiChip.getChildAt(0);
+                ImageView ai = (ImageView) apiChip.getChildAt(1);
+                at.setText(curApi != null ? curApi.uniqueName() : getString(R.string.chat_api_account));
+                at.setTextColor(curApi != null ? ACCENT_TEXT : TEXT2);
+                ai.setImageTintList(ColorStateList.valueOf(curApi != null ? ACCENT_TEXT : MUTED));
+                apiChip.setBackground(outlined(this, curApi != null ? ACCENT_SOFT : CARD, 14, LINE, 1));
+                boolean canSwitchApi = !ses.running && (apis.size() > 1 || (apis.size() == 1 && (curApi == null || agentHasOwnModels(ses.backend))));
+                apiChip.setEnabled(canSwitchApi);
+                apiChip.setClickable(canSwitchApi);
+                ai.setVisibility(canSwitchApi ? View.VISIBLE : View.GONE);
+            }
         }
         int used = Usage.peak(this, ses.backend);
         usage.set(used);

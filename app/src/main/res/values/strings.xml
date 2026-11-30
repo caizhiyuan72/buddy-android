@@ -645,6 +645,13 @@
     <!-- Button, verb: use the model typed in the box. Keep short. -->
     <string name="chat_model_use">Use</string>
     <string name="chat_model_search">Search models</string>
+    <string name="chat_api_title">Switch API</string>
+    <string name="chat_api_subtitle">Pick which API this chat uses. The conversation continues.</string>
+    <string name="chat_api_account">Account</string>
+    <string name="chat_api_account_sub">%1$s\'s built-in plan or free models</string>
+    <string name="chat_api_other_agents">Other agents</string>
+    <string name="chat_api_other_sub">Switch to %1$s · %2$s</string>
+    <string name="chat_api_manage">Manage API connections</string>
 
     <!-- Language sheet (long-press the mic) -->
     <!-- Title, followed by a list of languages to speak in. -->
@@ -2283,6 +2290,7 @@
     <string name="api_keys_defaults_info">What a chat uses when its model is Default. Its own default runs on the agent\'s plan.</string>
     <string name="api_keys_own_default">Its own default</string>
     <string name="api_keys_name_hint">Name</string>
+    <string name="api_keys_note_hint">Remark (optional, e.g. Work / Relay A)</string>
     <string name="api_keys_key_hint">API key</string>
     <string name="api_keys_key_keep_hint">API key (leave empty to keep it)</string>
     <!-- The key field of a service on the user's own computer or network (Ollama, LM Studio, llama.cpp), which needs none. -->
@@ -2950,6 +2958,9 @@
     <!-- %1$s: the service's name -->
     <string name="conn_for_chats_title">%1$s model for chats</string>
     <string name="conn_edit">Addresses and key</string>
+    <string name="conn_note">Remark</string>
+    <string name="conn_note_empty">Add a remark to tell APIs apart</string>
+    <string name="conn_note_title">API remark</string>
     <!-- A service's screen: the row that opens the list of its models to tick the ones the model pickers offer. Its value is conn_shown_count. -->
     <string name="conn_shown">Shown in pickers</string>
     <!-- %1$d: how many of its models the pickers show, %2$d: how many it has -->

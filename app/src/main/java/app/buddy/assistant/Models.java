@@ -121,7 +121,7 @@ final class Models {
         for (Providers.P p : svcs) {
             org.json.JSONArray models = p.offered();
             if (models.length() == 0) continue;
-            out.add(new String[]{null, p.name});
+            out.add(new String[]{null, p.uniqueName()});
             for (int i = 0; i < models.length(); i++) {
                 org.json.JSONObject m = models.optJSONObject(i);
                 out.add(new String[]{Providers.ref(p, m.optString("id")), m.optString("name")});
@@ -408,14 +408,14 @@ final class Models {
     /** The service the chat's model comes from (its name), or null for the agent's own. */
     static String via(Sessions.Session s) {
         Providers.P p = Providers.of(effective(s));
-        return p == null ? null : p.name;
+        return p == null ? null : p.uniqueName();
     }
 
     /** The chat's model for display: the one picked, or what "Default" really is when the agent told us. */
     static String shownModel(Sessions.Session s) {
         String eff = effective(s);
         Providers.P p = Providers.of(eff);
-        if (p != null) return BuddyApp.str(R.string.models_via, serviceModelName(p, Providers.model(eff)), p.name);
+        if (p != null) return BuddyApp.str(R.string.models_via, serviceModelName(p, Providers.model(eff)), p.uniqueName());
         if (!eff.isEmpty()) return label(s.backend, eff); // the chat's pick, or the user's default for the agent
         if (!s.actualModel.isEmpty()) return BuddyApp.str(R.string.models_name_default, nameOf(s.backend, s.actualModel));
         return BuddyApp.str(R.string.models_default_model);
@@ -430,7 +430,7 @@ final class Models {
     static String defaultHint(Sessions.Session s) {
         String d = agentDefault(s.backend);
         Providers.P p = Providers.of(d);
-        if (p != null) return BuddyApp.str(R.string.models_via, Providers.model(d), p.name);
+        if (p != null) return BuddyApp.str(R.string.models_via, Providers.model(d), p.uniqueName());
         if (!d.isEmpty()) return label(s.backend, d);
         if (!s.actualModel.isEmpty()) return BuddyApp.str(R.string.models_default_now, nameOf(s.backend, s.actualModel));
         return defaultHint(s.backend);
@@ -467,7 +467,7 @@ final class Models {
     static String label(String backend, String model) {
         if (model == null || model.isEmpty()) return BuddyApp.str(R.string.models_default);
         Providers.P p = Providers.of(model);
-        if (p != null) return BuddyApp.str(R.string.models_via, serviceModelName(p, Providers.model(model)), p.name);
+        if (p != null) return BuddyApp.str(R.string.models_via, serviceModelName(p, Providers.model(model)), p.uniqueName());
         String[] row = row(backend, model);
         return row != null ? row[1] : pretty(model);
     }

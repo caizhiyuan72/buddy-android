@@ -326,7 +326,7 @@ public class AddConnectionActivity extends Screen implements Account.Listener, C
         for (Providers.P p : Providers.all()) {
             if (!p.local() || OnPhone.ID.equals(p.id)) continue; // (the models on this phone have their own tab)
             if (mine == null) mine = section(getString(R.string.conn_servers_yours));
-            serviceRow(mine, p.name, shortLink((p.openai.isEmpty() ? p.anthropic : p.openai).replaceFirst("^https?://", "")),
+            serviceRow(mine, p.uniqueName(), shortLink((p.openai.isEmpty() ? p.anthropic : p.openai).replaceFirst("^https?://", "")),
                     Connections.runs(this, p), p, v -> open(p));
         }
         List<String[]> local = new ArrayList<>();

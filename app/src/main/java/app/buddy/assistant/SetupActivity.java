@@ -331,7 +331,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         java.util.List<String> keyAgents = new java.util.ArrayList<>();
         if (misfit != null) {
             java.util.List<String> keys = new java.util.ArrayList<>(), fit = new java.util.ArrayList<>();
-            for (Providers.P k : Providers.all()) if (!OnPhone.ID.equals(k.id)) keys.add(k.name);
+            for (Providers.P k : Providers.all()) if (!OnPhone.ID.equals(k.id)) keys.add(k.uniqueName());
             for (Account a : Account.ALL) {
                 if (!Providers.forAgent(a.agent).isEmpty()) {
                     keyAgents.add(a.agent);
@@ -379,7 +379,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         boolean offerOther = !installed && misfit != null && !keyAgents.isEmpty() && acc.step != Account.Step.INSTALLING;
         if (offerOther) {
             java.util.List<String> keys = new java.util.ArrayList<>(), fit = new java.util.ArrayList<>();
-            for (Providers.P k : Providers.all()) if (!OnPhone.ID.equals(k.id)) keys.add(k.name);
+            for (Providers.P k : Providers.all()) if (!OnPhone.ID.equals(k.id)) keys.add(k.uniqueName());
             for (String a : keyAgents) fit.add(Account.nameOf(a));
             installText += "\n\n" + getString(R.string.setup_step_signin_key_mismatch, acc.name(),
                     android.text.TextUtils.join(", ", keys), android.text.TextUtils.join(", ", fit));
@@ -534,7 +534,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             wr.addView(icon(this, R.drawable.ms_warning, ERR, 20));
             LinearLayout wt = column(this);
             wt.setPaddingRelative(dp(this, 12), 0, 0, 0);
-            wt.addView(text(this, getString(R.string.conn_no_tools_warning, p.name), 14, TEXT2));
+            wt.addView(text(this, getString(R.string.conn_no_tools_warning, p.displayName()), 14, TEXT2));
             TextView see = text(this, getString(R.string.agents_see_what), 14, ACCENT_TEXT);
             see.setTypeface(sans(this, 600));
             see.setMinHeight(dp(this, 44));
@@ -727,11 +727,12 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             // left, where it says), what it costs
             Connections.refreshBalance(this, p, false);
             String runs = Connections.runs(this, p);
+            if (p.hasNote() && !p.note.trim().equalsIgnoreCase(p.name)) runs = p.name + " · " + runs;
             String[] st = ConnectionActivity.status(this, p);
             String bal = Connections.balance(p.id);
             if ("ok".equals(st[1]) && bal != null && !bal.isEmpty()) st = new String[]{bal, "text"};
             int color = "ok".equals(st[1]) ? OK : "err".equals(st[1]) ? ERR : "text".equals(st[1]) ? TEXT : MUTED;
-            out.add(new Object[]{letterTile(p.name), p.name, runs, st[0], color, Connections.cost(this, p),
+            out.add(new Object[]{letterTile(p.displayName()), p.uniqueName(), runs, st[0], color, Connections.cost(this, p),
                     (View.OnClickListener) v -> startActivity(new Intent(this, ConnectionActivity.class).putExtra("id", p.id))});
         }
         // the models on this phone, in one row (they share a screen and an engine): by name when there's one,
@@ -780,7 +781,8 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
 
     /** A service's tile: its first letter. */
     private View letterTile(String name) {
-        TextView t = text(this, name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(locale(this)), 16, TEXT);
+        String first = name.isEmpty() ? "?" : new String(Character.toChars(name.codePointAt(0)));
+        TextView t = text(this, first.toUpperCase(locale(this)), 16, TEXT);
         t.setTypeface(sans(this, 700));
         t.setGravity(Gravity.CENTER);
         t.setBackground(rounded(this, CARD2, 11));
