@@ -18,6 +18,7 @@ public class NotificationWatcher extends NotificationListenerService {
     @Override
     public void onListenerConnected() {
         instance = this;
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> CoreService.ensure(this));
         try {
             AutoPause.onNotifications(getActiveNotifications());
         } catch (Exception ignored) {

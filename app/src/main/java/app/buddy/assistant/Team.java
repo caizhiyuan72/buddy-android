@@ -221,8 +221,12 @@ final class Team {
 
     /** What the leader is told with each message of a chat with a team. English, as all that agents are told. */
     static String brief(Team t, Sessions.Session parent) {
+        Context c = BuddyApp.context();
+        boolean canDelegate = ToolSwitch.on(c, "team", parent);
+        boolean canChange = ToolSwitch.on(c, "team_change", parent);
+        if (!canDelegate && !canChange) return "";
         StringBuilder b = new StringBuilder("[This chat has a team that you lead. ");
-        b.append(LEAD.equals(t.structure) ? "Leader + workers: split a task into parts, give each worker its part (several "
+        if (canDelegate) b.append(LEAD.equals(t.structure) ? "Leader + workers: split a task into parts, give each worker its part (several "
                 + "at once in one team call), check their work and put it together."
                 : CHECK.equals(t.structure) ? "Doer + checker: the doer does the work, the checker reviews it, and you pass "
                 + "the checker's findings back to the doer until it passes."
@@ -237,22 +241,22 @@ final class Team {
                     .append(m.goal.isEmpty() ? "" : ": " + ChatHub.clip(m.goal, 300));
         }
         if (t.members.isEmpty()) b.append("none yet");
-        b.append(". Hand work to them with the team tool (to, message): each is an agent of its own that remembers what it "
-                + "did here before, so say only what is new, and what it answers shows in the chat under its name. ");
+        b.append(". ");
+        if (canDelegate) b.append("Hand work to them with the team tool (to, message). Send only new instructions. "
+                + "Each member remembers its work and answers under its own name. ");
         b.append(LOOK.equals(t.workspace) ? "Members only look things up and report: you make every change yourself. "
                 : SEP.equals(t.workspace) ? "Each member works in a folder of its own (its report says where): you bring the results together. "
                 : "Members work like you, in this chat's folder, on the same files: give them parts that don't clash. ");
-        b.append(NONE.equals(t.apps) ? "Members have no phone screen: only the background browser"
-                + (parent.dev ? " and Linux tools" : "") + ". "
+        b.append(NONE.equals(t.apps) ? "Members have no phone screen. "
                 : TURN.equals(t.apps) ? "Members may use the same app: one at a time, the others wait for it. "
                 : "An app can only be open in one place: never give two members work in the same app at the same time. ");
         if (!t.handoff.isEmpty()) b.append("Hand-off: ").append(ChatHub.clip(t.handoff, 400)).append(". ");
         if (!t.rules.isEmpty()) b.append("The team's rules (pass them on where they matter): ").append(ChatHub.clip(t.rules, 800)).append(". ");
-        b.append("A quick question you can answer yourself needs no member. The user can also write to members directly. "
-                + "For a part no member suits, add a member with the team tool (add); remove the ones you added and no "
-                + "longer need with team_change (remove). Other changes to the team (team_change) only when the user asks for them. "
-                + "These are phone tools: where your tools "
-                + "carry their server's name, they are mcp__phone__team, mcp__phone__team_change and mcp__phone__ask.]\n\n");
+        b.append("The user can also write to members directly. ");
+        if (canDelegate && canChange) b.append("For a part no member suits, add one with team (add) "
+                + "and remove them with team_change (remove) when their work is done. ");
+        if (canChange) b.append("Use team_change for other changes only when the user asks. ");
+        b.append("]\n\n");
         return b.toString();
     }
 
@@ -305,11 +309,13 @@ final class Team {
                 : "- You work like the chat's agent: you may make and change things. What you send, post, buy or delete "
                 + "comes to the user on a card first, in your name.\n")
                 + "- You can't ask the user questions: where something is unclear, decide sensibly and say what you assumed.\n"
-                + (screen ? (TURN.equals(t.apps) ? "- You have a hidden phone screen of your own. An app another member "
+                + (screen && Tools.SCREEN.stream().anyMatch(name -> ToolSwitch.on(BuddyApp.context(), name, parent))
+                ? (TURN.equals(t.apps) && ToolSwitch.on(BuddyApp.context(), "open_app", parent)
+                ? "- You have a hidden phone screen of your own. An app another member "
                 + "uses is yours when it is free: open_app waits for it.\n"
                 : "- You have a hidden phone screen of your own. Stay in the app or site your part names: an app can only "
                 + "be open in one place, and other members may use the others.\n")
-                : "- You have no phone screen: use the browser_* tools" + (parent.dev ? " and your Linux tools" : "") + ".\n")
+                : "- You have no phone screen available for this task.\n")
                 + (!parent.dev ? "" : look ? "- Files: read what you need; make nothing outside " + Helpers.folder(h.id) + " (create it first).\n"
                 : SEP.equals(t.workspace) ? "- Files: you work in a folder of your own (where you start). The chat's own "
                 + "work is in /root/.buddy/work" + (parent.folder.isEmpty() ? "" : "/" + parent.folder) + ": read there what "
@@ -419,7 +425,7 @@ final class Team {
         if (!h.running) h.background = screen;
         hub.sessions.save(h);
         if (from == null) { // the user's own message lifts a Stop, as one to the chat's own agent does
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc != null) svc.allowControl();
         }
         String who = from == null ? "[From the user, directly]\n" : "[From the leader]\n";
@@ -495,7 +501,7 @@ final class Team {
     }
 
     /** The team tool: tells members something and waits for what they answer; without a message, waits for the ones still working. */
-    static String tool(final BuddyService svc, String chat, JSONObject a) throws Exception {
+    static String tool(final BuddyRuntime svc, String chat, JSONObject a) throws Exception {
         final ChatHub hub = ChatHub.get(svc);
         final Sessions.Session parent = hub.sessions.find(chat);
         if (parent == null || !parent.parent.isEmpty()) return "Only the chat's own agent leads a team.";
@@ -648,7 +654,7 @@ final class Team {
             endScheduled(hub, parent);
             return;
         }
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         // not after a Stop (the chat's, or the bubble's on everything: phone control is taken back then), a failed
         // turn, or too many turns of its own
         boolean held = "stopped".equals(parent.outcome) || "failed".equals(parent.outcome) || parent.carriedOn >= MAX_CARRY_ON
@@ -712,7 +718,7 @@ final class Team {
     /** The members' chats a team call waits for now: what they answer meanwhile, the leader gets from that call. */
     private static final java.util.Set<String> AWAITED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    private static String await(BuddyService svc, final ChatHub hub, final Sessions.Session parent, List<Sessions.Session> l,
+    private static String await(BuddyRuntime svc, final ChatHub hub, final Sessions.Session parent, List<Sessions.Session> l,
                                 String note) throws InterruptedException {
         List<String> ids = new ArrayList<>();
         for (Sessions.Session h : l) ids.add(h.id);
@@ -758,7 +764,7 @@ final class Team {
      * The agent gave up on this team call (its own time limit) and works on: nobody gets what the call returns, so
      * what the members answered since it began isn't the leader's yet. Its next digest, or carryOn, tells it.
      */
-    private static String gaveUp(BuddyService svc, final ChatHub hub, final Sessions.Session parent, List<Sessions.Session> l,
+    private static String gaveUp(BuddyRuntime svc, final ChatHub hub, final Sessions.Session parent, List<Sessions.Session> l,
                                  List<String> ids, final int from) {
         AWAITED.removeAll(ids);
         final java.util.Set<String> members = new java.util.HashSet<>();
@@ -831,7 +837,7 @@ final class Team {
      * changes how the team works, comes to the user on a card first; goals, the hand-off and rules are theirs already
      * (they just said them).
      */
-    static String change(final BuddyService svc, String chat, final JSONObject a) throws Exception {
+    static String change(final BuddyRuntime svc, String chat, final JSONObject a) throws Exception {
         final ChatHub hub = ChatHub.get(svc);
         final Sessions.Session parent = hub.sessions.find(chat);
         if (parent == null || !parent.parent.isEmpty()) return "Only the chat's own agent leads a team.";
@@ -874,7 +880,7 @@ final class Team {
     }
 
     /** team_change's changes on t; card gets a line for each the user is asked about, gone the members that go. */
-    private static String apply(BuddyService svc, Sessions.Session parent, Team t, JSONObject a, List<String> card, List<String> gone) {
+    private static String apply(BuddyRuntime svc, Sessions.Session parent, Team t, JSONObject a, List<String> card, List<String> gone) {
         JSONArray remove = a.optJSONArray("remove");
         for (int i = 0; remove != null && i < remove.length(); i++) {
             Member m = t.member(remove.optString(i));
@@ -966,7 +972,7 @@ final class Team {
      * opens on their screen with it, asks what they left open, and the team starts when they tap Start the team there.
      * With restore, the chat's last team as it was.
      */
-    static String start(final BuddyService svc, String chat, JSONObject a) throws Exception {
+    static String start(final BuddyRuntime svc, String chat, JSONObject a) throws Exception {
         final ChatHub hub = ChatHub.get(svc);
         final Sessions.Session parent = hub.sessions.find(chat);
         if (parent == null || !parent.parent.isEmpty()) return "Only the chat's own agent leads a team.";
@@ -1092,7 +1098,7 @@ final class Team {
     }
 
     /** A member's agent and model as the leader said them (agent, model), checked against what is signed in here. */
-    static String agentAndModel(BuddyService svc, Member m, JSONObject o, String fallback) {
+    static String agentAndModel(BuddyRuntime svc, Member m, JSONObject o, String fallback) {
         String previousAgent = m.agent, previousModel = m.model;
         String agentSaid = o.optString("agent").trim();
         if (!agentSaid.isEmpty()) {

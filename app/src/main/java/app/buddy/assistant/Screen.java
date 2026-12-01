@@ -37,7 +37,7 @@ abstract class Screen extends Activity {
     }
 
     /** How many of Buddy's screens the user sees right now (started ones; main thread). */
-    private static int open;
+    private static volatile int open;
 
     /** One of Buddy's own screens is open: the bubble can keep out of its way (see Bubble.applyEnabled). */
     static boolean anyOpen() {
@@ -50,6 +50,7 @@ abstract class Screen extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        CoreService.ensure(this);
         if (counted) return; // (it stayed counted while the phone's screen was off: see onStop)
         // only a screen that has the user's whole display: not Buddy in half of a split screen or in a small window,
         // where the bubble belongs to the app beside it, and not a screen an agent opened on its hidden display
@@ -88,9 +89,9 @@ abstract class Screen extends Activity {
     }
 
     private static void bubbleFollows(long ms) {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc != null) svc.mainHandler().postDelayed(() -> {
-            if (BuddyService.get() == svc) svc.applyBubbleSetting();
+            if (BuddyRuntime.get() == svc) svc.applyBubbleSetting();
         }, ms);
     }
 

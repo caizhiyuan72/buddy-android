@@ -182,7 +182,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
 
     /** Refresh the preview after a face is picked. */
     private void faceChanged() {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc != null) svc.applyFace();
         if (!isFinishing() && !isDestroyed()) render();
     }
@@ -302,19 +302,10 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
 
     /** The setup card: what is still to do before Buddy works, or that all of it is done. */
     private void setupSection() {
-        boolean a11y = SetupState.accessibilityEnabled(this);
         String backend = Prefs.backend(this);
         Account acc = Account.of(backend);
         Step[] steps = new Step[5];
 
-        String a11yText = getString(R.string.setup_step_a11y_body);
-        if (!a11y && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            a11yText += "\n\n" + getString(R.string.setup_step_a11y_restricted);
-        }
-        steps[0] = step(getString(R.string.setup_step_a11y_title), a11yText, a11y,
-                a11y ? null : getString(R.string.setup_open_settings), v -> openAccessibilitySettings(this),
-                a11y || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ? null : getString(R.string.setup_app_info),
-                v -> openAppInfo(getPackageName()));
 
         boolean installed = SetupState.installed(this, backend);
         boolean signed = SetupState.signedIn(this, backend);
@@ -403,9 +394,9 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
 
         boolean replied = Prefs.hadReply(this);
         steps[4] = step(getString(R.string.setup_step_try_title), getString(replied ? R.string.setup_step_try_done
-                        : a11y && signed ? R.string.setup_step_try_body : R.string.setup_step_try_wait),
+                        : signed ? R.string.setup_step_try_body : R.string.setup_step_try_wait),
                 replied ? Boolean.TRUE : null, null, null, null, null);
-        setupCard(steps);
+        setupCard(java.util.Arrays.copyOfRange(steps, 1, steps.length));
 
     }
 
@@ -907,9 +898,12 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         cpp.topMargin = dp(this, 12);
         mcp.addView(copy, cpp);
         // those sessions on a hidden screen of their own, as a chat in background mode (issue #48)
-        mcp.addView(protect(switchRow(this, getString(R.string.setup_outside_background),
+        LinearLayout hiddenScreen = switchRow(this, getString(R.string.setup_outside_background),
                 getString(R.string.setup_outside_background_info), Prefs.outsideBackground(this),
-                on -> Prefs.setOutsideBackground(this, on))), topGap(12));
+                on -> Prefs.setOutsideBackground(this, on));
+        if (!Prefs.outsideBackground(this) && !SetupState.accessibilityEnabled(this))
+            hiddenScreen.setOnClickListener(v -> explainAccessibility(this));
+        mcp.addView(protect(hiddenScreen), topGap(12));
         addCard(mcp);
         tailnetCard();
 
@@ -1352,7 +1346,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         c.setPaddingRelative(dp(this, 16), dp(this, 14), dp(this, 16), dp(this, 14));
         LinearLayout head = row(this);
         head.addView(title(this, getString(R.string.setup_card_title), 17));
-        TextView n = monoText(this, done + "/5", 12, complete ? OK : ACCENT_TEXT);
+        TextView n = monoText(this, done + "/" + steps.length, 12, complete ? OK : ACCENT_TEXT);
         n.setTypeface(mono(this, 600));
         n.setPaddingRelative(dp(this, 8), dp(this, 2), 0, 0);
         head.addView(n, weight1());
@@ -1371,7 +1365,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         final int doneF = done;
         bar.post(() -> {
             FrameLayout.LayoutParams fp = (FrameLayout.LayoutParams) fill.getLayoutParams();
-            fp.width = bar.getWidth() * doneF / 5;
+            fp.width = bar.getWidth() * doneF / steps.length;
             fill.setLayoutParams(fp);
         });
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(this, 6));

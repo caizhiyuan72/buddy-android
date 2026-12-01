@@ -67,7 +67,7 @@ final class StepLog {
     }
 
     /** One action of a chat's run, and a screenshot of how the screen looks right after it. */
-    static void record(BuddyService svc, String chat, String tool, JSONObject args, String result, boolean picture) {
+    static void record(BuddyRuntime svc, String chat, String tool, JSONObject args, String result, boolean picture) {
         File d = chat == null ? null : current.get(chat);
         if (d == null) return;
         int n = counts.merge(chat, 1, Integer::sum);
@@ -99,7 +99,7 @@ final class StepLog {
     }
 
     /** A small JPEG of the screen, a moment after the action (the screen needs it to settle). */
-    private static void shoot(BuddyService svc, String chat, File out) {
+    private static void shoot(BuddyRuntime svc, String chat, File out) {
         try {
             Thread.sleep(600);
             if (Background.on(svc, chat) && Background.displayOf(chat) != Display.DEFAULT_DISPLAY) {

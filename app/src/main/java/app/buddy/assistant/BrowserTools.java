@@ -28,11 +28,11 @@ final class BrowserTools {
     private static final Pattern RISKY_DIALOG = Pattern.compile("(?iu)\\b(delete|remove|pay|purchase|buy|order|send|post|publish|"
             + "unsubscribe|cancel|transfer|erase|supprimer|payer|envoyer|löschen|bezahlen|senden|eliminar|pagar|enviar)\\b");
 
-    private final BuddyService svc;
+    private final BuddyRuntime svc;
     /** When the agent was told a page warns that leaving loses what's typed, by chat: going again within 5 min leaves. */
     private final Map<String, Long> leaveWarned = new ConcurrentHashMap<>();
 
-    BrowserTools(BuddyService svc) {
+    BrowserTools(BuddyRuntime svc) {
         this.svc = svc;
     }
 

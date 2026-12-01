@@ -387,19 +387,17 @@ final class Connections {
     }
 
     /**
-     * Buddy's own part of an agent's first request, in tokens (about 4 characters each): the phone tools it offers
-     * (as the user has them switched on) and Buddy's instructions. The agent adds its own prompt and tools on top,
+     * Buddy's base input at the default settings, in tokens (about 4 characters each): the offered schema,
+     * MCP instructions and assembled Buddy prompt. The agent adds its own prompt and tools on top,
      * which Buddy can't see, so this can only say a model is too small, not that it's big enough. 0 when Buddy's
      * service isn't running (it holds the tool list).
      */
     static long buddyTokens(Context c) {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null) return 0;
         try {
-            long chars = svc.listTools().toString().length();
-            try (InputStream in = c.getAssets().open("linux/system-prompt.md")) {
-                chars += read(in).length();
-            }
+            ToolPrompt prompt = svc.toolPrompt();
+            long chars = prompt.schema.toString().length() + prompt.mcp().length() + prompt.agent(c).length();
             return chars / 4;
         } catch (Exception e) {
             return 0;

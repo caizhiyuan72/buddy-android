@@ -2,6 +2,11 @@ plugins {
     id("com.android.application")
 }
 
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
+}
+
 // Version lives in BuildInfo.java so the Gradle and on-device (build.sh) builds always agree.
 val buildInfo = file("src/main/java/app/buddy/assistant/BuildInfo.java").readText()
 val appVersionName = Regex("""VERSION = "([^"]+)"""").find(buildInfo)!!.groupValues[1]

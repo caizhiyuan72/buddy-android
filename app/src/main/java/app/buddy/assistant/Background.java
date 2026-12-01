@@ -1,6 +1,13 @@
 package app.buddy.assistant;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.RemoteInput;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.util.DisplayMetrics;
 import android.view.Display;
@@ -114,6 +121,7 @@ final class Background {
     /** Does a call for this key (a chat id, or an outside key) work on a hidden screen? */
     static boolean onFor(Context c, String key) {
         if (!outside(key)) return on(c, key);
+        if (!ToolSwitch.accessibilityReady()) return false;
         // (asked from within the session's call, which counts as one going)
         if (outsideOnScreen.contains(key) && idle(key, 1)) outsideOnScreen.remove(key);
         return !outsideOnScreen.contains(key) && setUp(c) && (ROUTINES.equals(key) || Prefs.outsideBackground(c));
@@ -170,7 +178,7 @@ final class Background {
 
     /**
      * An outside session that used the phone on the real screen within ms (and wasn't stopped): it may tap there again
-     * after thinking a while, so the user's touch still pauses it (see BuddyService.onScreenTouched).
+     * after thinking a while, so the user's touch still pauses it (see BuddyRuntime.onScreenTouched).
      */
     static boolean outsideOnRealScreenWithin(long ms) {
         long now = System.currentTimeMillis();
@@ -225,7 +233,7 @@ final class Background {
      * The user stopped an outside session (the Sessions tab, or Stop on the "working" notification): its hidden screen
      * closes, its waiting cards are denied, and its calls are refused for a minute, which tells the agent to stop.
      */
-    static void stopOutside(BuddyService svc, String key) {
+    static void stopOutside(BuddyRuntime svc, String key) {
         outsideStopped.put(key, System.currentTimeMillis() + OUTSIDE_STOP_MS);
         outsideUsed.remove(key);
         outsideOnScreen.remove(key);
@@ -249,7 +257,7 @@ final class Background {
     }
 
     /** An outside session's app comes to the real screen; the session works there from now on (see onFor). */
-    static String bringOutsideToScreen(BuddyService svc, String key) {
+    static String bringOutsideToScreen(BuddyRuntime svc, String key) {
         String pkg = appOn(svc, key);
         android.content.Intent launch = pkg == null ? null : svc.getPackageManager().getLaunchIntentForPackage(pkg);
         if (launch != null && launch.getComponent() != null) {
@@ -265,7 +273,7 @@ final class Background {
 
     /** Does this chat work in the background (its switch is on and the phone is set up for it)? */
     static boolean on(Context c, String chat) {
-        if (chat == null || !setUp(c)) return false;
+        if (chat == null || !ToolSwitch.accessibilityReady() || !setUp(c)) return false;
         Sessions.Session s = ChatHub.get(c).sessions.find(chat);
         return s != null && s.background;
     }
@@ -309,7 +317,7 @@ final class Background {
      */
     static boolean hasApp(String chat) {
         final int d = displayOf(chat);
-        final BuddyService svc = BuddyService.get();
+        final BuddyRuntime svc = BuddyRuntime.get();
         if (d == Display.DEFAULT_DISPLAY || svc == null) return false;
         long now = android.os.SystemClock.elapsedRealtime();
         long[] seen = hasAppSeen.get(chat);
@@ -326,7 +334,7 @@ final class Background {
         return seen != null && seen[1] == 1;
     }
 
-    private static boolean hasAppNow(BuddyService svc, int d) {
+    private static boolean hasAppNow(BuddyRuntime svc, int d) {
         try {
             java.util.List<android.view.accessibility.AccessibilityWindowInfo> l = svc.getWindowsOnAllDisplays().get(d);
             if (l != null) for (android.view.accessibility.AccessibilityWindowInfo w : l) {
@@ -403,7 +411,7 @@ final class Background {
     }
 
     /** The app in front on the chat's display (its package), or null. */
-    static String appOn(BuddyService svc, String chat) {
+    static String appOn(BuddyRuntime svc, String chat) {
         int d = displayOf(chat);
         if (d == Display.DEFAULT_DISPLAY) return null;
         List<AccessibilityWindowInfo> ws = svc.getWindowsOnAllDisplays().get(d);
@@ -419,7 +427,7 @@ final class Background {
      * works on the real screen from here on. Returns the app's package, or null when the display was empty. Not for
      * the main thread (it talks to the helper).
      */
-    static String bringToScreen(BuddyService svc, Sessions.Session ses) {
+    static String bringToScreen(BuddyRuntime svc, Sessions.Session ses) {
         String pkg = appOn(svc, ses.id);
         android.content.Intent launch = pkg == null ? null : svc.getPackageManager().getLaunchIntentForPackage(pkg);
         if (launch != null && launch.getComponent() != null) {
@@ -650,8 +658,8 @@ final class Background {
                     ports = adbPorts(c);
                 }
             }
-            BuddyService svc = BuddyService.get();
-            if (ports.isEmpty() && asked && svc != null) {
+            BuddyRuntime svc = BuddyRuntime.get();
+            if (ports.isEmpty() && asked && svc != null && svc.hasAccessibility()) {
                 walking = true;
                 int port;
                 try {
@@ -664,6 +672,8 @@ final class Background {
                 else ports = adbPorts(c);
             }
             if (ports.isEmpty()) {
+                if (!ToolSwitch.accessibilityReady())
+                    return "Wireless debugging is off. Turn it on in Android Settings → Developer options, then tap Start now in Buddy.";
                 return "Wireless debugging is off, and background mode needs it once after a restart of the phone: the "
                         + "user opens Buddy → Settings → Background mode and taps Start now (Wi-Fi must be connected)";
             }
@@ -970,7 +980,7 @@ final class Background {
 
     /**
      * The phone was restarted, which ended the helper, and the user asked Buddy to start it again by itself (main
-     * thread; called when the accessibility service connects and each time the phone is unlocked, and it does
+     * thread; called when the core runtime starts and each time the phone is unlocked, and it does
      * something once per boot). With the phone unlocked and on Wi-Fi (it waits RESTART_WIFI_MS for one), Buddy switches Wireless debugging on if the
      * phone gave it the right to, and starts the helper the way Start now does, only without walking Settings on the
      * user's screen. At most RESTART_TRIES tries per boot, a minute and then two apart, kept in Prefs so that Buddy
@@ -978,8 +988,8 @@ final class Background {
      * switch Wireless debugging on, Android took the switch back (on a Wi-Fi that isn't "always allowed" it asks the
      * user instead), or the pairing is gone. Nothing is said to the user; the Background mode screen shows why.
      */
-    static void afterRestart(final BuddyService svc) {
-        if (BuddyService.get() != svc || !Prefs.backgroundRestart(svc) || !setUp(svc) || restarting) return;
+    static void afterRestart(final BuddyRuntime svc) {
+        if (BuddyRuntime.get() != svc || !Prefs.backgroundRestart(svc) || !setUp(svc) || restarting) return;
         final int boot = boot(svc);
         if (boot < 0) return;
         if (Prefs.backgroundRestartBoot(svc) != boot) Prefs.setBackgroundRestartTries(svc, boot, 0);
@@ -1003,7 +1013,7 @@ final class Background {
     }
 
     /** One try. When to try again (ms from now), or 0: it runs, it waits for Wi-Fi, or it's given up for this boot. */
-    private static long restartTry(BuddyService svc, int boot) {
+    private static long restartTry(BuddyRuntime svc, int boot) {
         if (alive(svc)) { // nothing to do in this boot (the switch came on, or the service came back, with it running)
             Prefs.setBackgroundRestartTries(svc, boot, RESTART_TRIES);
             return 0;
@@ -1084,7 +1094,7 @@ final class Background {
      * No Wi-Fi after the restart: afterRestart goes on when one connects. If none does within RESTART_WIFI_MS, that
      * was it for this boot: Wireless debugging isn't switched on hours later, on whatever Wi-Fi the phone then finds.
      */
-    private static synchronized void waitForWifi(final BuddyService svc, final int boot) {
+    private static synchronized void waitForWifi(final BuddyRuntime svc, final int boot) {
         if (wifiWait != null) return;
         long now = android.os.SystemClock.elapsedRealtime();
         if (wifiUntil == 0) wifiUntil = now + RESTART_WIFI_MS; // (one wait in all: a Wi-Fi that comes and goes doesn't stretch it)
@@ -1157,13 +1167,14 @@ final class Background {
 
     /**
      * Set up: installs adb in Buddy's Linux if it isn't there, then waits (5 minutes) for the user to open "Pair
-     * device with pairing code" in Wireless debugging. Buddy's accessibility service reads the code and the port
-     * off that dialog, pairs, and starts the helper. Only this flow reads that dialog, and only while it waits.
+     * device with pairing code" in Wireless debugging. Buddy reads the dialog with accessibility when available,
+     * or the user enters the code from a notification while the dialog is open.
      */
-    static void beginSetup(final BuddyService svc) {
+    static void beginSetup(final BuddyRuntime svc) {
         if (step == Step.INSTALLING || step == Step.WAITING || step == Step.PAIRING || step == Step.STARTING) return;
         set(Step.INSTALLING, "");
         new Thread(() -> {
+            String pairingNotice = null;
             try {
                 if (!Linux.installed(svc)) {
                     set(Step.FAILED, svc.getString(R.string.background_needs_linux));
@@ -1197,19 +1208,28 @@ final class Background {
                 set(Step.WAITING, "");
                 // Buddy goes there itself; wherever that stops short, the user does the step and it carries on
                 final java.util.concurrent.atomic.AtomicBoolean walked = new java.util.concurrent.atomic.AtomicBoolean();
-                new Thread(() -> {
-                    try {
-                        openWireless(svc, true);
-                    } catch (Exception ignored) {
-                    } finally {
-                        walked.set(true);
-                    }
-                }).start();
+                if (svc.hasAccessibility()) {
+                    new Thread(() -> {
+                        try {
+                            openWireless(svc, true);
+                        } catch (Exception ignored) {
+                        } finally {
+                            walked.set(true);
+                        }
+                    }).start();
+                }
                 String[] found = null;
                 long inSettings = 0; // since when Settings has been in front with Buddy's walk over, unread
                 while (step == Step.WAITING && System.currentTimeMillis() < waitUntil && found == null) {
+                    if (!svc.hasAccessibility() && pairingNotice == null) {
+                        pairingNotice = showPairingNotice(svc);
+                        if (pairingNotice == null) {
+                            set(Step.FAILED, svc.getString(R.string.background_manual_notifications));
+                            return;
+                        }
+                    }
                     sleep(700);
-                    found = pairingDialog(svc);
+                    if (svc.hasAccessibility()) found = pairingDialog(svc);
                     if (found == null) found = typed;
                     // some phones don't let Buddy read that dialog (a Pixel on Android 17, issue #93): the user types
                     // the code into the bubble instead, over Settings, as the code only works while the dialog is open.
@@ -1221,7 +1241,8 @@ final class Background {
                     if (found != null || !walked.get() || !(settingsInFront || frontUnread)) inSettings = 0;
                     else if (inSettings == 0) inSettings = now;
                     long need = tappedPair || dialogSeen || frontUnread ? 20_000 : 90_000;
-                    if (found == null && !asking && asks < 3 && inSettings != 0 && now - inSettings > need && now > askAgainAt) {
+                    if (found == null && svc.hasAccessibility() && !asking && asks < 3
+                            && inSettings != 0 && now - inSettings > need && now > askAgainAt) {
                         asking = true;
                         asks++;
                         askForCode(svc, mine);
@@ -1263,8 +1284,56 @@ final class Background {
                 set(Step.READY, "");
             } catch (Exception e) {
                 set(Step.FAILED, String.valueOf(e.getMessage()));
+            } finally {
+                if (pairingNotice != null) {
+                    svc.getSystemService(NotificationManager.class).cancel(pairingNotice, PAIRING_NOTICE_ID);
+                    if (pairingNotice.equals(manualPairing)) manualPairing = null;
+                }
             }
         }).start();
+    }
+
+    private static final int PAIRING_NOTICE_ID = 1;
+    private static final String PAIRING_CODE = "pairing_code";
+    private static volatile String manualPairing;
+
+    private static String showPairingNotice(Context context) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        String channel = "wireless_pairing";
+        manager.createNotificationChannel(new NotificationChannel(channel,
+                context.getString(R.string.background_pairing_channel), NotificationManager.IMPORTANCE_DEFAULT));
+        if (!manager.areNotificationsEnabled()
+                || manager.getNotificationChannel(channel).getImportance() == NotificationManager.IMPORTANCE_NONE) return null;
+        String request = java.util.UUID.randomUUID().toString();
+        manualPairing = request;
+        Intent reply = new Intent(context, PairingReceiver.class)
+                .setData(android.net.Uri.fromParts("buddy-pairing", request, null));
+        PendingIntent send = PendingIntent.getBroadcast(context, 0, reply, PendingIntent.FLAG_MUTABLE);
+        String label = context.getString(R.string.background_pairing_input);
+        Notification.Action.Builder action = new Notification.Action.Builder(null, label, send)
+                .addRemoteInput(new RemoteInput.Builder(PAIRING_CODE).setLabel(label).build());
+        if (android.os.Build.VERSION.SDK_INT >= 31) action.setAuthenticationRequired(true);
+        manager.notify(request, PAIRING_NOTICE_ID, new Notification.Builder(context, channel)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(context.getString(R.string.background_pairing_channel))
+                .setContentText(context.getString(R.string.background_pairing_notification))
+                .setVisibility(Notification.VISIBILITY_PRIVATE).setTimeoutAfter(5 * 60_000L)
+                .addAction(action.build()).build());
+        return request;
+    }
+
+    public static final class PairingReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (manualPairing == null || intent.getData() == null
+                    || !manualPairing.equals(intent.getData().getSchemeSpecificPart())
+                    || step != Step.WAITING || System.currentTimeMillis() >= waitUntil) return;
+            android.os.Bundle reply = RemoteInput.getResultsFromIntent(intent);
+            CharSequence input = reply == null ? null : reply.getCharSequence(PAIRING_CODE);
+            String code = input == null ? null : codeIn(input.toString());
+            if (code != null) typed = new String[]{code, null};
+            else android.widget.Toast.makeText(context, R.string.background_pairing_input, android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     static void cancelSetup() {
@@ -1317,7 +1386,7 @@ final class Background {
     }
 
     /** The first node in a window of Settings that matches, or null. */
-    private static AccessibilityNodeInfo inSettings(BuddyService svc, Match m) {
+    private static AccessibilityNodeInfo inSettings(BuddyRuntime svc, Match m) {
         try {
             for (AccessibilityWindowInfo w : svc.getWindows()) {
                 AccessibilityNodeInfo root = w.getRoot();
@@ -1334,7 +1403,7 @@ final class Background {
         return n -> n.getText() != null && label.contentEquals(n.getText().toString().trim()) && n.isVisibleToUser();
     }
 
-    private static AccessibilityNodeInfo await(BuddyService svc, Match m, long ms) {
+    private static AccessibilityNodeInfo await(BuddyRuntime svc, Match m, long ms) {
         long until = System.currentTimeMillis() + ms;
         do {
             AccessibilityNodeInfo n = inSettings(svc, m);
@@ -1371,7 +1440,7 @@ final class Background {
         return 0;
     }
 
-    private static int openWireless(final BuddyService svc, boolean pairToo) {
+    private static int openWireless(final BuddyRuntime svc, boolean pairToo) {
         walkStopped = "";
         final String wireless = settingsLabel(svc, "enable_adb_wireless"), pair = settingsLabel(svc, "adb_pair_method_code_title");
         svc.runOnMain(() -> {
@@ -1453,7 +1522,7 @@ final class Background {
      * without one is asked again at once; "It isn't open yet", a closed question or none in time asks again later
      * (see beginSetup's wait). mine: the setup attempt it belongs to; in a later one it counts for nothing.
      */
-    private static void askForCode(BuddyService svc, final int mine) {
+    private static void askForCode(BuddyRuntime svc, final int mine) {
         new Thread(() -> {
             McpServer.CALLER_REMOTE.set("Buddy"); // (the card's label: Buddy's own question, of no chat or session)
             try {
@@ -1523,7 +1592,7 @@ final class Background {
      * dialog doesn't show it: Android 17 moved the address to a page of its own (issue #29), so it's found another
      * way (see pairingPorts).
      */
-    private static String[] pairingDialog(BuddyService svc) {
+    private static String[] pairingDialog(BuddyRuntime svc) {
         try {
             java.util.Set<String> apps = new java.util.LinkedHashSet<>();
             boolean settings = false, unread = false;

@@ -202,5 +202,38 @@ agy_unsigned_query_is_empty() {
 }
 agy_check agy_unsigned_query_is_empty
 
+# The helper reads the active chat's assembled prompt, preserves core safety on fallback, and refreshes
+# Codex when the tool settings change without adding the same prompt on every resumed turn.
+prompt_run() {
+  local ev="$H/events-prompt"
+  mkdir -p "$H/.buddy"
+  cp ../system-prompt.md "$H/.buddy/system-prompt.md"
+  printf '#!%s\n' "$H/bin/bash" > "$H/.local/bin/curl"
+  cat >> "$H/.local/bin/curl" <<'EOF'
+case "$*" in
+  *buddy/prompt*) printf '%s\n' "$PROMPT_RESPONSE" ;;
+  *) exit 2 ;;
+esac
+EOF
+  printf '#!%s\n' "$H/bin/bash" > "$H/.local/bin/codex"
+  cat >> "$H/.local/bin/codex" <<'EOF'
+printf '%s\n' "${!#}" > "$HOME/prompt-seen"
+echo '{"type":"thread.started","thread_id":"fixture"}'
+echo '{"type":"turn.completed"}'
+EOF
+  chmod +x "$H/.local/bin/curl" "$H/.local/bin/codex"
+  HOME=$H BUDDY_TEST_EVENTS=$ev PROMPT_RESPONSE='{"result":{"system":"Enabled: describe_tools and call_tool"}}' \
+    bash ../buddy-run test ask prompt codex 0 hi >/dev/null 2>&1 &&
+    grep -q 'Enabled: describe_tools and call_tool' "$H/prompt-seen" &&
+    HOME=$H BUDDY_TEST_EVENTS=$ev PROMPT_RESPONSE='{"result":{"system":"Enabled: describe_tools and call_tool"}}' \
+      bash ../buddy-run test ask prompt codex 0 hi >/dev/null 2>&1 &&
+    [ "$(cat "$H/prompt-seen")" = hi ] &&
+    HOME=$H BUDDY_TEST_EVENTS=$ev PROMPT_RESPONSE='{"error":{"message":"unavailable"}}' \
+      bash ../buddy-run test ask prompt codex 0 hi >/dev/null 2>&1 &&
+    grep -q 'BUDDY_USER_UPDATE' "$H/prompt-seen" &&
+    ! grep -q 'read_screen' "$H/prompt-seen"
+}
+agy_check prompt_run
+
 echo "$n fixtures and runs, $failed failed"
 [ "$n" -gt 0 ] && [ "$failed" -eq 0 ]

@@ -568,7 +568,7 @@ final class CodexLive {
      * taken (or the user is asked again), so they don't go to the chat as well.
      */
     private static boolean answerCard(Sessions.Session s, String words) {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         Bubble b = svc == null ? null : svc.bubble();
         if (b == null || b.pendingChat() != s) return false;
         String w = " " + words.toLowerCase(java.util.Locale.ROOT).replaceAll("[\\p{Punct}¿¡。、！？，]+", " ")

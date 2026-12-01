@@ -98,7 +98,7 @@ final class HiddenMute {
     /** Apps in front on a hidden screen and not on the real one; none with the switch off or the service gone. */
     private static Set<String> wanted() {
         Set<String> out = new HashSet<>();
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null || !Prefs.muteHidden(app) || !Background.setUp(app)) return out;
         for (String chat : Background.hiddenChats()) {
             String pkg = Background.appOn(svc, chat);
@@ -115,7 +115,7 @@ final class HiddenMute {
         return out;
     }
 
-    private static Set<String> onRealScreen(BuddyService svc) {
+    private static Set<String> onRealScreen(BuddyRuntime svc) {
         Set<String> out = new HashSet<>();
         try {
             List<AccessibilityWindowInfo> ws = svc.getWindowsOnAllDisplays().get(Display.DEFAULT_DISPLAY);

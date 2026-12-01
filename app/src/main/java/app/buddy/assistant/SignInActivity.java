@@ -340,7 +340,7 @@ public class SignInActivity extends Screen implements Account.Listener {
         d.setOnDismissListener(x -> {
             piCode = null;
             piState = null;
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc != null) svc.stopCodeWatch();
             if (run[0] != null) run[0].cancel();
         });
@@ -384,7 +384,7 @@ public class SignInActivity extends Screen implements Account.Listener {
                         };
                         piCode = take; // copied on the page, back here: it goes by itself (see onWindowFocusChanged)
                         // or straight from Anthropic's page, as Claude Code's own sign-in does: Buddy reads the screen
-                        BuddyService svc = BuddyService.get();
+                        BuddyRuntime svc = BuddyRuntime.get();
                         if (svc != null && piState != null) svc.watchForCode(java.util.regex.Pattern.compile(
                                 "[A-Za-z0-9_\\-]{16,}#" + java.util.regex.Pattern.quote(piState)), got -> {
                             take.accept(got);
@@ -521,7 +521,7 @@ public class SignInActivity extends Screen implements Account.Listener {
         String u = acc.url;
         if (u == null || u.equals(openedUrl)) return;
         openedUrl = u;
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc != null) svc.watchForLoginCode();
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));

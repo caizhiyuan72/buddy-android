@@ -63,13 +63,13 @@ final class SetupState {
 
     /** Index of the first unfinished step, or -1. */
     int next() {
-        for (int i = 0; i < done.length; i++) if (!done[i]) return i;
+        for (int i = 1; i < done.length; i++) if (!done[i]) return i;
         return -1;
     }
 
-    /** Chats can run once the service is on and the default agent is installed and signed in. */
+    /** Chats can run once the default agent is installed and signed in. */
     boolean canRun() {
-        return done[0] && done[2] && BuddyService.get() != null;
+        return done[2];
     }
 
     /**
@@ -78,7 +78,7 @@ final class SetupState {
      * don't let an app read that setting, and Buddy then kept asking for a switch that was on already.
      */
     static boolean accessibilityEnabled(Context c) {
-        if (BuddyService.get() != null) return true;
+        if (BuddyService.connected()) return true;
         ComponentName me = new ComponentName(c, BuddyService.class);
         String enabled = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
         if (enabled == null) return false;
@@ -111,6 +111,7 @@ final class SetupState {
      */
     static boolean needed(Context c, String id) {
         switch (id) {
+            case A11Y: return false;
             case NOTIFY: return android.os.Build.VERSION.SDK_INT >= 33;
             case LISTENER: return rulesWanted(c) || Prefs.pauseMediaForSpeech(c);
             case EXACT: return android.os.Build.VERSION.SDK_INT >= 31 && timedTasks(c);

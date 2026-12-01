@@ -24,7 +24,7 @@ public final class AssistActivity extends Activity {
             finish();
             return;
         }
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         Bubble bubble = svc == null ? null : svc.bubble();
         if (bubble != null) bubble.assist();
         else startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

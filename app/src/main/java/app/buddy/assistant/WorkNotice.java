@@ -19,7 +19,7 @@ final class WorkNotice implements ChatHub.Listener {
             EXTRA_OUTSIDE = "outside";
     private static final int ID = 11;
 
-    private final BuddyService svc;
+    private final BuddyRuntime svc;
     /** The chats it names now (null: not showing), so it's posted again only when they change. */
     private String shown;
     /** Nothing was posted or cleared yet: a notice left by an earlier process (killed mid-run) may still be there. */
@@ -29,7 +29,7 @@ final class WorkNotice implements ChatHub.Listener {
 
     private final Runnable recheck = this::update;
 
-    WorkNotice(BuddyService svc) {
+    WorkNotice(BuddyRuntime svc) {
         this.svc = svc;
     }
 

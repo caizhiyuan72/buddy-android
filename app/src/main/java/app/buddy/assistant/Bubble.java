@@ -52,7 +52,7 @@ final class Bubble implements ChatHub.Listener {
         }
     }
 
-    private final BuddyService svc;
+    private final BuddyRuntime svc;
     private final Handler main = new Handler(Looper.getMainLooper());
     private ChatHub hub;
     private Sessions sessions;
@@ -79,7 +79,7 @@ final class Bubble implements ChatHub.Listener {
         }
     };
 
-    Bubble(BuddyService svc) {
+    Bubble(BuddyRuntime svc) {
         this.svc = svc;
     }
 

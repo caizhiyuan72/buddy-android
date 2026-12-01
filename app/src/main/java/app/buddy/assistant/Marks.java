@@ -81,7 +81,7 @@ final class Marks {
 
     private static final long FOLLOW_MS = 350, DONE_SHOWN_MS = 1100;
 
-    private final BuddyService svc;
+    private final BuddyRuntime svc;
     private final WindowManager wm;
     private final float d;
     /** On the screen right now. */
@@ -100,9 +100,9 @@ final class Marks {
             labelBg = new Paint(Paint.ANTI_ALIAS_FLAG), labelEdge = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
-    Marks(BuddyService svc) {
+    Marks(BuddyRuntime svc, BuddyService accessibility) {
         this.svc = svc;
-        this.wm = svc.getSystemService(WindowManager.class);
+        this.wm = accessibility.getSystemService(WindowManager.class);
         this.d = svc.getResources().getDisplayMetrics().density;
         for (Paint p : new Paint[]{halo, line, aura, labelEdge}) {
             p.setStyle(Paint.Style.STROKE);

@@ -67,7 +67,7 @@ final class BackgroundPanel extends LinearLayout {
         show.setMinimumHeight(dp(a, 36));
         show.setPaddingRelative(dp(a, 14), 0, dp(a, 14), 0);
         show.setOnClickListener(v -> {
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc == null) return;
             show.setEnabled(false);
             new Thread(() -> {
@@ -140,7 +140,7 @@ final class BackgroundPanel extends LinearLayout {
         loading = true;
         final int width = dp(a, large ? 150 : 56) * 2;
         new Thread(() -> {
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             byte[] jpg = Background.frame(a.getApplicationContext(), ses.id, width, 70);
             final Bitmap b = jpg == null ? null : BitmapFactory.decodeByteArray(jpg, 0, jpg.length);
             final String pkg = svc == null ? null : Background.appOn(svc, ses.id);

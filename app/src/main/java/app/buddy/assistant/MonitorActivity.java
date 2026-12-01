@@ -154,7 +154,7 @@ public class MonitorActivity extends Screen implements ChatHub.MonitorListener {
 
     /** The outside sessions working now (or still on a hidden screen): rebuilt when that set changes, else refreshed. */
     private void refreshOutside() {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         java.util.List<String> keys = svc == null ? new java.util.ArrayList<>() : Background.outsideWorking();
         java.util.List<String> sorted = new java.util.ArrayList<>(keys);
         java.util.Collections.sort(sorted); // which sessions, not their order: taking turns doesn't rebuild the rows
@@ -222,7 +222,7 @@ public class MonitorActivity extends Screen implements ChatHub.MonitorListener {
         btns.setPaddingRelative(0, dp(this, 10), 0, 0);
         Button bring = button(this, getString(R.string.monitor_outside_bring), false);
         bring.setOnClickListener(v -> {
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc == null) return;
             new Thread(() -> Background.bringOutsideToScreen(svc, key)).start();
         });
@@ -231,7 +231,7 @@ public class MonitorActivity extends Screen implements ChatHub.MonitorListener {
         Button stop = button(this, getString(R.string.control_stop), false);
         stop.setTextColor(ERR);
         stop.setOnClickListener(v -> {
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc == null) return;
             Background.stopOutside(svc, key);
             Toast.makeText(this, R.string.monitor_outside_stopped, Toast.LENGTH_LONG).show();
@@ -261,7 +261,7 @@ public class MonitorActivity extends Screen implements ChatHub.MonitorListener {
         visible = true;
         hub.monitor = this;
         pulse.start();
-        if (BuddyService.get() == null) {
+        if (BuddyRuntime.get() == null) {
             runningEmpty.setText(R.string.monitor_service_off);
             return;
         }

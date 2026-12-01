@@ -28,8 +28,6 @@ final class Helper {
             {"linux/arecord", "/usr/local/bin/rec", "755"}, // SoX's recorder, same arguments that matter (-r, -c)
             {"linux/system-prompt.md", "/root/.buddy/system-prompt.md", "600"},
             {"linux/GUIDE.md", "/root/.buddy/GUIDE.md", "644"}, // Buddy's user guide, for questions about Buddy itself
-            {"linux/browser-prompt.md", "/root/.buddy/browser-prompt.md", "600"},
-            {"linux/lite-prompt.md", "/root/.buddy/lite-prompt.md", "600"}, // a lite chat's short prompt (see Lite)
             {"linux/onphone-get", "/root/bin/onphone-get", "700"}, // fetches models on this phone (see OnPhone)
             {"linux/AGENTS.md", "/root/.buddy/work/AGENTS.md", "600"},
             {"linux/android-app/SKILL.md", "/root/.buddy/work/.claude/skills/android-app/SKILL.md", "600"},
@@ -110,13 +108,6 @@ final class Helper {
 
     /** The user's App permissions choices, which buddy-run appends to the agent's instructions. */
     static void writePermissions(Context c) {
-        // the background browser's instructions go along only while it's on (buddy-run looks for this file)
-        File on = new File(Linux.root(c), "root/.buddy/browser-on");
-        try {
-            if (Browser.available(c)) on.createNewFile();
-            else on.delete();
-        } catch (IOException ignored) {
-        }
         StringBuilder trusted = new StringBuilder();
         for (java.util.Map.Entry<String, String> e : Prefs.appSafetyAll(c).entrySet()) {
             if ("trust".equals(e.getValue())) trusted.append("- ").append(appName(c, e.getKey())).append(" (").append(e.getKey()).append(")\n");

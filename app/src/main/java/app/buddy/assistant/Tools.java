@@ -39,7 +39,7 @@ final class Tools {
     /** Screenshots are scaled so their shorter side is at most this, the same in portrait and landscape. */
     private static final int SCREENSHOT_SHORT_SIDE = 720;
 
-    private final BuddyService svc;
+    private final BuddyRuntime svc;
     private final Object lock = new Object();
     private final List<AccessibilityNodeInfo> lastNodes = new ArrayList<>();
     /** The display lastNodes were read on. */
@@ -51,7 +51,7 @@ final class Tools {
     private final BrowserTools browser;
     private final PhoneTools phone;
 
-    Tools(BuddyService svc) {
+    Tools(BuddyRuntime svc) {
         this.svc = svc;
         browser = new BrowserTools(svc);
         phone = new PhoneTools(svc);
@@ -431,6 +431,40 @@ final class Tools {
         return t;
     }
 
+    JSONArray enabled(Sessions.Session chat) throws JSONException {
+        boolean connected = svc.hasAccessibility();
+        JSONArray all = list();
+        JSONArray enabled = new JSONArray();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject tool = all.getJSONObject(i);
+            String name = tool.getString("name");
+            if (ToolSwitch.offered(svc, name, chat) && allowedInChat(name, chat)) enabled.put(tool);
+        }
+        return ToolDiscovery.available(enabled, connected);
+    }
+
+    String accessibilityFailure(String name, JSONObject args) {
+        return accessibilityFailure(name, args, svc.hasAccessibility());
+    }
+
+    static String accessibilityFailure(String name, JSONObject args, boolean connected) {
+        if (connected) return null;
+        JSONArray highlight = args.optJSONArray("highlight"), browser = args.optJSONArray("browser_highlight");
+        if ("ask".equals(name) && highlight != null && highlight.length() > 0 && (browser == null || browser.length() == 0))
+            return ToolSwitch.accessibilityUnavailable("ask with screen highlights");
+        if (!ToolSwitch.usableWithAccessibility(name, false)) return ToolSwitch.accessibilityUnavailable(name);
+        return null;
+    }
+
+    private boolean allowedInChat(String name, Sessions.Session chat) {
+        if (chat == null || ToolSwitch.LOCKED.contains(name)) return true;
+        if (Triggers.ruleRun(chat.id) && (name.startsWith("browser_") || RULE_NO.contains(name)
+                || SCHEDULING.contains(name) || PhoneTools.NOT_IN_RULES.contains(name))) return false;
+        if (chat.parent.isEmpty()) return true;
+        return !(chat.works ? WORKER_NO : HELPER_NO).contains(name)
+                && (!SCREEN.contains(name) || Background.on(svc, chat.id));
+    }
+
     static JSONObject tool(String name, String desc, JSONObject properties, String... required) throws JSONException {
         JSONObject schema = new JSONObject().put("type", "object").put("properties", properties);
         if (required.length > 0) {
@@ -487,6 +521,18 @@ final class Tools {
             "reply_notification", "schedule_message", "clipboard_write", "phone_shell", "add_notification_rule", "run_on_computer"));
 
     JSONObject call(String name, JSONObject a) throws Exception {
+        if (ToolDiscovery.CALL.equals(name)) {
+            Sessions.Session chat = ToolSwitch.caller(svc);
+            if (!ToolSwitch.onDemand(svc, chat)) return text("On-demand tools are off in this chat.");
+            ToolDiscovery.Invocation invocation = new ToolDiscovery.Invocation(a);
+            String unavailable = accessibilityFailure(invocation.name, invocation.arguments);
+            if (unavailable != null) return text(unavailable);
+            if (!ToolDiscovery.names(enabled(chat)).contains(invocation.name)) {
+                return text("Tool unavailable: " + invocation.name);
+            }
+            // Run the same entry point as a direct call, including limits, approvals, logs and user updates.
+            return call(invocation.name, invocation.arguments);
+        }
         // a team call's step shows as it comes in, whatever becomes of the call (also one that is refused): each
         // call is then one arrival and one report by its agent, and the two are told apart (see ChatHub.ownStep)
         if ("team".equals(name) || "team_change".equals(name)) {
@@ -564,8 +610,15 @@ final class Tools {
         if (revoked != null && !"notify".equals(name)) return text(revoked);
         String stopped = stoppedNow();
         if (stopped != null) return text(stopped); // the user stopped this session in Buddy
+        if (ToolDiscovery.DESCRIBE.equals(name)) {
+            Sessions.Session chat = ToolSwitch.caller(svc);
+            if (!ToolSwitch.onDemand(svc, chat)) return text("On-demand tools are off in this chat.");
+            return text(ToolDiscovery.describe(enabled(chat), a));
+        }
         // off in Settings (Tools and connections → Tools): the agent listed its tools before the user turned this one off
         if (!ToolSwitch.onForCaller(svc, name) && !Lite.MORE.equals(name)) return text(ToolSwitch.refusal(name));
+        String unavailable = accessibilityFailure(name, a);
+        if (unavailable != null) return text(unavailable);
         // find and collect scroll: not with scrolling off
         if (("find".equals(name) || "collect".equals(name)) && !ToolSwitch.onForCaller(svc, "scroll"))
             return text(ToolSwitch.refusal("scroll"));
@@ -591,7 +644,10 @@ final class Tools {
             if (SCREEN.contains(name) && !Background.on(svc, McpServer.CALLER_CHAT.get()))
                 return text(Helpers.refuse("you have no phone screen, only the browser_* tools"));
         }
-        if (Lite.MORE.equals(name)) return text(Lite.more(svc, a)); // lite mode loads a group of tools
+        if (Lite.MORE.equals(name)) {
+            if (ToolSwitch.onDemand(svc, ToolSwitch.caller(svc))) return text("Use describe_tools to find tools in this chat.");
+            return text(Lite.more(svc, a));
+        }
         // starting helpers or waiting for them isn't using the phone: no "Using your phone", no wait for a pause to end
         if ("team".equals(name)) return text(Team.tool(svc, McpServer.CALLER_CHAT.get(), a));
         if ("team_change".equals(name)) return text(Team.change(svc, McpServer.CALLER_CHAT.get(), a));
@@ -628,12 +684,13 @@ final class Tools {
         // (after the look above, which tells an idle session from a busy one)
         if (Background.outside(screenKey())) Background.outsideUsed(screenKey());
         // locked or dark, the screen shows nothing to read or tap: say so instead of acting blind
-        if (SCREEN.contains(name) && !background() && Triggers.locked(svc)) {
+        boolean needsUnlockedScreen = SCREEN.contains(name) && svc.hasAccessibility();
+        if (needsUnlockedScreen && !background() && Triggers.locked(svc)) {
             // a scheduled task's run asks the user to unlock and waits a little for them (null: unlocked, go on)
             String locked = Schedules.awaitUnlock(svc, McpServer.CALLER_CHAT.get(), name);
             if (locked != null) return text(locked);
         }
-        if (SCREEN.contains(name) && !background() && Triggers.locked(svc)) {
+        if (needsUnlockedScreen && !background() && Triggers.locked(svc)) {
             return text(Browser.available(svc) && !ruleRun()
                     ? "Phone is locked: only notification replies and the background browser work until the user unlocks. "
                     + "For web pages use the browser_* tools; for anything else, tell the user to unlock the phone."
@@ -657,7 +714,7 @@ final class Tools {
         svc.onToolActivity(name, background());
         String step = activity(name, a);
         if (step != null) svc.showActivity(step, pictureKey());
-        if (ACTIONS.contains(name)) svc.runOnMain(() -> svc.marks().clear()); // the screen is about to change
+        if (ACTIONS.contains(name)) svc.clearMarks(); // the screen is about to change
         if (PhoneTools.NAMES.contains(name)) return phone.call(name, a, ruleRun());
         switch (name) {
             case "read_screen": return text(readScreen());
@@ -705,7 +762,7 @@ final class Tools {
                 }
                 String answer = ask(summary, true, summary);
                 // covers the next risky tap (after a rule's countdown or its "Don't ask", only a send)
-                if (answer.startsWith("APPROVED")) Guard.approved(a.getString("summary"), BuddyService.selfApproved(answer));
+                if (answer.startsWith("APPROVED")) Guard.approved(a.getString("summary"), BuddyRuntime.selfApproved(answer));
                 return text(answer);
             }
             case "ask": {
@@ -725,6 +782,9 @@ final class Tools {
                 if (hl != null && hl.length() > 0 && Background.onFor(svc, screenKey())
                         && Background.displayOf(screenKey()) != Display.DEFAULT_DISPLAY)
                     return text(toScreen("the user has to do this step on the app themselves"));
+                Marks displayMarks = svc.marks();
+                if (hl != null && hl.length() > 0 && displayMarks == null)
+                    return text(ToolSwitch.accessibilityUnavailable("ask with screen highlights"));
                 List<Marks.Mark> marks = marks(hl);
                 // when every mark is a tap or a switch, seeing them all done answers the question; typing has no clear
                 // end, so a question with a field waits for the user's answer
@@ -732,13 +792,15 @@ final class Tools {
                 for (Marks.Mark m : marks) closes &= m.detectable() && !m.field;
                 final boolean auto = closes;
                 AtomicReference<String> stepDone = new AtomicReference<>();
-                if (!marks.isEmpty()) svc.runOnMain(() -> svc.marks().show(marks, "box", 0, r -> {
-                    if (auto && r.startsWith("DONE")) stepDone.set(r);
-                }));
+                if (!marks.isEmpty()) svc.runOnMain(() -> {
+                    if (svc.marks() == displayMarks) displayMarks.show(marks, "box", 0, r -> {
+                        if (auto && r.startsWith("DONE")) stepDone.set(r);
+                    });
+                });
                 try {
                     return text(svc.askQuestion(a.getString("question"), options, !marks.isEmpty(), stepDone::get));
                 } finally {
-                    if (!marks.isEmpty()) svc.runOnMain(() -> svc.marks().clear());
+                    if (!marks.isEmpty()) svc.runOnMain(displayMarks::clear);
                 }
             }
             case "phone_shell":
@@ -756,7 +818,7 @@ final class Tools {
             case "cancel_scheduled":
                 return text(Schedules.agentTool(svc, McpServer.CALLER_CHAT.get(), name, a));
             case "notify": {
-                svc.showStatus(a.getString("text"));
+                svc.notifyUser(a.getString("text"));
                 return text("Shown.");
             }
             case "reply_notification":
@@ -789,10 +851,11 @@ final class Tools {
                 return "There's no item [" + m.getJSONObject(i).getInt("ref") + "] on the page now. Call browser_read again.";
             }
         }
-        svc.runOnMain(() -> svc.startActivity(new Intent(svc, BrowserActivity.class).putExtra("key", key)
-                .putExtra("guided", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         String answer;
         try {
+            BuddyRuntime.PhoneLaunch launch = svc.openOnPhone(new Intent(svc, BrowserActivity.class).putExtra("key", key)
+                    .putExtra("guided", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            if (launch == BuddyRuntime.PhoneLaunch.UNAVAILABLE) return launch.report("open the highlighted browser");
             answer = svc.askQuestion(question, options, true, null);
         } finally {
             Browser.setMarks(key, null); // closes the browser Buddy opened for it
@@ -888,16 +951,20 @@ final class Tools {
 
     /** point_out: shows the marks, and with wait, blocks until the user did what they point at (or why not). */
     private String pointOut(JSONObject a) throws JSONException, InterruptedException {
+        Marks displayMarks = svc.marks();
+        if (displayMarks == null) return ToolSwitch.accessibilityUnavailable("point_out");
         List<Marks.Mark> marks = marks(a.optJSONArray("marks"));
         String style = a.optString("style", "box");
         final String shape = "circle".equals(style) || "arrow".equals(style) ? style : "box";
         long ms = Math.max(1, Math.min(300, a.optInt("seconds", a.optBoolean("wait") ? 180 : 60))) * 1000L;
         if (marks.isEmpty()) {
-            svc.runOnMain(() -> svc.marks().clear());
+            svc.runOnMain(displayMarks::clear);
             return "Marks removed.";
         }
         if (!a.optBoolean("wait")) {
-            svc.runOnMain(() -> svc.marks().show(marks, shape, ms, null));
+            svc.runOnMain(() -> {
+                if (svc.marks() == displayMarks) displayMarks.show(marks, shape, ms, null);
+            });
             return "Showing " + marks.size() + (marks.size() == 1 ? " mark" : " marks") + " for up to " + ms / 1000
                     + " s; they don't block the user's touches. When the user does what one points at, it turns green and "
                     + "goes. To wait for that, call point_out with wait=true, or ask with these marks in highlight.";
@@ -907,15 +974,21 @@ final class Tools {
         if (!watchable) return "Can't wait on these: Buddy can only see the user do it on elements from read_screen, not on bare points.";
         CountDownLatch over = new CountDownLatch(1);
         AtomicReference<String> how = new AtomicReference<>();
-        svc.runOnMain(() -> svc.marks().show(marks, shape, ms, r -> {
-            how.set(r);
-            over.countDown();
-        }));
+        svc.runOnMain(() -> {
+            if (svc.marks() == displayMarks) displayMarks.show(marks, shape, ms, r -> {
+                how.set(r);
+                over.countDown();
+            });
+            else {
+                how.set(ToolSwitch.accessibilityUnavailable("point_out"));
+                over.countDown();
+            }
+        });
         java.util.function.BooleanSupplier gone = McpServer.CALLER_GONE.get();
         long end = System.currentTimeMillis() + ms + 3000;
         while (!over.await(1, TimeUnit.SECONDS)) {
             if ((gone != null && gone.getAsBoolean()) || System.currentTimeMillis() > end) {
-                svc.runOnMain(() -> svc.marks().clear("NOT DONE: Buddy stopped waiting."));
+                svc.runOnMain(() -> displayMarks.clear("NOT DONE: Buddy stopped waiting."));
                 over.await(2, TimeUnit.SECONDS);
                 break;
             }
@@ -1001,9 +1074,12 @@ final class Tools {
     /** Whether a package has an icon to open (App permissions lists those): asked of the system once each. */
     private static final java.util.Map<String, Boolean> LAUNCHABLE = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static final java.util.Set<String> SCREEN = new java.util.HashSet<>(java.util.Arrays.asList(
+    static final java.util.Set<String> SCREEN = new java.util.HashSet<>(java.util.Arrays.asList(
             "read_screen", "tap", "long_press", "type_text", "scroll", "swipe", "press", "open_app", "open_url",
             "screenshot", "point_out", "wait_for", "do_steps", "collect", "find", "routine"));
+
+    private static final java.util.Set<String> RULE_NO = new java.util.HashSet<>(java.util.Arrays.asList(
+            "update_buddy", "install_apk", "wait_for_install", "phone_shell", "run_on_computer"));
 
     /** What a working helper (which works like its chat, see Helpers) still may not: what belongs to the chat itself. */
     private static final java.util.Set<String> WORKER_NO = new java.util.HashSet<>(java.util.Arrays.asList(
@@ -1165,9 +1241,9 @@ final class Tools {
             final String forChat = chat;
             String answer = svc.askRuleReply(svc.getString(R.string.tools_card_reply, n.who(), n.app, text), chat,
                     () -> Triggers.wroteAgain(forChat) || Triggers.userAnswered(forChat));
-            if (BuddyService.STALE.equals(answer)) return Triggers.userAnswered(chat) ? answeredItself(n) : wroteAgain(chat, n);
-            if (answer.startsWith(BuddyService.LATER)) {
-                Triggers.later(svc, chat, text, answer.substring(BuddyService.LATER.length()));
+            if (BuddyRuntime.STALE.equals(answer)) return Triggers.userAnswered(chat) ? answeredItself(n) : wroteAgain(chat, n);
+            if (answer.startsWith(BuddyRuntime.LATER)) {
+                Triggers.later(svc, chat, text, answer.substring(BuddyRuntime.LATER.length()));
                 noteInChat(chat, svc.getString(R.string.card_note_later));
                 return "Not sent yet: the user didn't answer in time, so Buddy keeps your reply in their Waiting list, "
                         + "where they'll send, change or skip it. Don't call reply_notification again; end the run and say "
@@ -2933,6 +3009,8 @@ final class Tools {
     }
 
     private boolean gesture(Stroke path, long durationMs) throws InterruptedException {
+        AutoPause pause = svc.autoPauser();
+        if (pause == null) return false;
         if (background()) { // the helper touches the chat's display; nothing of the real screen is in the way
             boolean ok = Background.gesture(svc, screenKey(), path.points, durationMs);
             Thread.sleep(250);
@@ -2945,7 +3023,7 @@ final class Tools {
             GestureDescription g = new GestureDescription.Builder()
                     .addStroke(new GestureDescription.StrokeDescription(path, 0, durationMs)).build();
             if (svc.paused()) return false; // the user took the phone since this call began
-            svc.autoPauser().ownGesture(durationMs); // Buddy's own touch: not the user taking the phone
+            pause.ownGesture(durationMs); // Buddy's own touch: not the user taking the phone
             boolean dispatched = svc.dispatchGesture(g, new AccessibilityService.GestureResultCallback() {
                 @Override
                 public void onCompleted(GestureDescription d) {
@@ -3117,9 +3195,13 @@ final class Tools {
             return "Opened " + bestLabel + " (" + best + ") on " + (Background.outside(screenKey()) ? "your" : "this chat's") + " background screen. Call read_screen to see it.";
         }
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        svc.startActivity(launch);
+        BuddyRuntime.PhoneLaunch result = svc.openOnPhone(launch);
+        if (result != BuddyRuntime.PhoneLaunch.OPENED) {
+            if (result == BuddyRuntime.PhoneLaunch.UNAVAILABLE) Team.releaseApp(McpServer.CALLER_CHAT.get(), best);
+            return result.report("open " + bestLabel);
+        }
         Thread.sleep(1500);
-        return "Opened " + bestLabel + " (" + best + "). Call read_screen to see it.";
+        return "Opened " + bestLabel + " (" + best + ")." + (svc.hasAccessibility() ? " Call read_screen to see it." : "");
     }
 
     private long installedVersion(String pkg) {
@@ -3157,7 +3239,7 @@ final class Tools {
                 svc.showStatus(svc.getString(R.string.tools_status_installed));
                 return "Installed " + pkg + " (versionCode " + v + "). The user confirmed the install.";
             }
-            if (installerOnScreen()) lastSeen = System.currentTimeMillis();
+            if (!svc.hasAccessibility() || installerOnScreen()) lastSeen = System.currentTimeMillis();
             else if (System.currentTimeMillis() - lastSeen > 12000) {
                 return "Not installed yet, and the installer is no longer on screen (the user may have closed it or "
                         + "switched apps). Call install_apk again, then wait_for_install again.";
@@ -3203,15 +3285,21 @@ final class Tools {
             }
         }
         if (!svc.getPackageManager().canRequestPackageInstalls()) {
-            Background.startOnUserScreen(svc, new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+            BuddyRuntime.PhoneLaunch launch = svc.openOnPhone(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     android.net.Uri.parse("package:" + svc.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return "Buddy isn't allowed to install apps yet. Android's settings page for that is open now: ask the user to "
+            if (launch == BuddyRuntime.PhoneLaunch.UNAVAILABLE) return launch.report("open Android's install settings");
+            return "Buddy isn't allowed to install apps yet. "
+                    + (launch == BuddyRuntime.PhoneLaunch.OPENED ? "Android's settings page is open. "
+                        : launch.report("open Android's install settings") + " ")
+                    + "Ask the user to "
                     + "turn on 'Allow from this source' for Buddy, wait until they say it's done, then call install_apk again.";
         }
-        Background.startOnUserScreen(svc, new Intent(Intent.ACTION_VIEW)
+        BuddyRuntime.PhoneLaunch launch = svc.openOnPhone(new Intent(Intent.ACTION_VIEW)
                 .setDataAndType(FilesProvider.apkUri(), "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION));
-        return "The installer is open. The user must tap Install/Update and confirm (you can't). Call wait_for_install now.";
+        if (launch == BuddyRuntime.PhoneLaunch.UNAVAILABLE) return launch.report("open the installer");
+        return (launch == BuddyRuntime.PhoneLaunch.OPENED ? "The installer is open. " : launch.report("open the installer") + " ")
+                + "The user must tap Install/Update and confirm. Call wait_for_install to check.";
     }
 
     /** Buddy's own updates (see {@link Updates}). */
@@ -3275,9 +3363,10 @@ final class Tools {
             Thread.sleep(1500);
             return "Opened " + url + " on " + (Background.outside(screenKey()) ? "your" : "this chat's") + " background screen. Call read_screen to see it.";
         }
-        svc.startActivity(i);
+        BuddyRuntime.PhoneLaunch launch = svc.openOnPhone(i);
+        if (launch != BuddyRuntime.PhoneLaunch.OPENED) return launch.report("open the link");
         Thread.sleep(1500);
-        return "Opened " + url + ". Call read_screen to see it.";
+        return "Opened " + url + "." + (svc.hasAccessibility() ? " Call read_screen to see it." : "");
     }
 
     private JSONObject screenshot() throws Exception {

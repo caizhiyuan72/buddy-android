@@ -534,7 +534,11 @@ $(printf -- '- %s\n' "${ATT[@]}")]"
   fi
 fi
 
-SYSTEM=$(cat "$D/system-prompt.md" 2>/dev/null)
+# The run token selects the same chat and enabled inventory as this agent's MCP connection.
+SYSTEM=$(curl -fsS -m 5 -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"buddy/prompt"}' "$URL/mcp?chat=$SID" 2>/dev/null \
+  | jq -er '.result.system | select(type == "string" and length > 0)' 2>/dev/null)
+[ -n "$SYSTEM" ] || SYSTEM=$(sed '/^<!-- tools:/,$d' "$D/system-prompt.md" 2>/dev/null)
 # In a project folder, Codex, Antigravity and Copilot no longer read the workspace's AGENTS.md by themselves (measured
 # in a plain folder and in a git one; Claude Code, OpenCode and Pi still do, Grok never did): it comes with Buddy's
 # instructions, so the user's own lines in it (#61) hold in every project.
@@ -550,12 +554,6 @@ PERMS=$(cat "$D/permissions.md" 2>/dev/null)
 [ -n "$PERMS" ] && SYSTEM="$SYSTEM
 
 $PERMS"
-# the background browser (Settings): its tools and when to use them, while it is on; never in a rule run
-BROWSER=0
-[ -e "$D/browser-on" ] && [ "$DEV" != rule ] && BROWSER=1
-[ "$BROWSER" = 1 ] && SYSTEM="$SYSTEM
-
-$(cat "$D/browser-prompt.md" 2>/dev/null)"
 if [ "$DEV" = 1 ]; then
   SYSTEM="$SYSTEM
 
@@ -580,6 +578,11 @@ elif [ "$DEV" = 0 ]; then
 Linux tools are off in this chat: no shell commands or file edits. If the user asks for something that needs them
 (building an app, running commands), tell them to turn on Linux tools with the chip under this chat's title, then ask again."
 fi
+
+# Codex and Antigravity carry Buddy's first message in history. Refresh it after a settings change.
+buddy_prompt_stamp() {
+  printf '%s' "$1" | sha256sum | cut -d' ' -f1
+}
 
 # Buddy's shared skills (Settings, Skills) live in ~/.agents/skills, where Codex and OpenCode look: Claude Code gets a
 # link to each in its own folder (a skill of the same name already there wins), and links to removed ones go.
@@ -700,18 +703,24 @@ run_codex() {
   fi
   [ -n "${MODEL:-}" ] && cfg+=(-m "${SVCM:-$MODEL}")
   [ -n "${EFFORT:-}" ] && cfg+=(-c "model_reasoning_effort=\"$EFFORT\"")
-  local img=() f
+  local img=() f status stamp
   for f in "${IMGS[@]}"; do img+=("--image=$f"); done
   cd "$CWD" || return 1
+  stamp=$(buddy_prompt_stamp "$SYSTEM")
+  if [ ! -s "$S/codex-thread" ] || [ "$stamp" != "$(cat "$S/codex-system.stamp" 2>/dev/null)" ]; then
+    # codex exec has no system-prompt flag, so Buddy's current instructions lead the message.
+    prompt="$SYSTEM"$'\n\n---\n\nUser message from the Buddy bubble:\n'"$MSG"
+  fi
   if [ -s "$S/codex-thread" ]; then
     BUDDY_TOKEN=$TOKEN codex exec "${cfg[@]}" "${sandbox[@]}" --json --skip-git-repo-check \
       resume "${img[@]}" -- "$(cat "$S/codex-thread")" "$prompt" </dev/null 2>"$S/last-error.log"
   else
-    # codex exec has no system-prompt flag, so Buddy's instructions lead the first message.
-    prompt="$SYSTEM"$'\n\n---\n\nUser message from the Buddy bubble:\n'"$MSG"
     BUDDY_TOKEN=$TOKEN codex exec "${cfg[@]}" "${sandbox[@]}" "${img[@]}" --json --skip-git-repo-check \
       -- "$prompt" </dev/null 2>"$S/last-error.log"
   fi
+  status=$?
+  [ "$status" = 0 ] && printf '%s\n' "$stamp" > "$S/codex-system.stamp"
+  return "$status"
 }
 
 # Translate Codex's JSONL events into the Claude Code stream format the bubble understands.
@@ -774,21 +783,7 @@ stream_codex() {
 # auto-update or sharing. Normal mode sets shell and edits to "ask", which a non-interactive run
 # auto-rejects ("deny" would drop those tools, and OpenCode's free models refuse a changed tool set).
 run_opencode() {
-  # Lite mode (Buddy's Lite, for small models): a short prompt, and the phone tools come a dozen at first (Buddy's
-  # server gives this chat those, more_tools loads others); OpenCode's own tools, its skills and the user's other
-  # MCP servers are left out. A small model reads its whole prompt again at every step.
-  if [ "${LITE:-0}" = 1 ]; then
-    { cat "$D/lite-prompt.md"; [ -n "$PERMS" ] && printf '\n%s\n' "$PERMS"; } > "$S/system.md"
-  else
-  # OpenCode names MCP tools <server>_<tool>; small models otherwise call "read_screen" and give up
-  printf '%s\n\n%s\n' "$SYSTEM" "In this app the phone tools are named with a phone_ prefix: phone_read_screen, phone_tap, \
-phone_long_press, phone_type_text, phone_scroll, phone_swipe, phone_press, phone_open_app, phone_list_apps, phone_open_url, \
-phone_screenshot, phone_wait, phone_confirm, phone_ask, phone_notify, phone_reply_notification, phone_schedule_message, phone_list_scheduled, phone_cancel_scheduled, phone_update_buddy, phone_install_apk and phone_wait_for_install\
-$([ "$BROWSER" = 1 ] && printf '%s' ", and for the background browser phone_browser_open, phone_browser_read, phone_browser_click, \
-phone_browser_type, phone_browser_scroll, phone_browser_screenshot, phone_browser_back and phone_browser_tabs"). Always call them by \
-these exact names. Right at the start of a chat they can still be connecting: if one answers that there is no such \
-tool, it's not missing, call it again in your next step." > "$S/system.md"
-  fi
+  printf '%s\n\n%s\n' "$SYSTEM" 'OpenCode adds the phone_ prefix to Buddy MCP tool names. Use the registered name for the MCP call and the unprefixed name inside tool arguments.' > "$S/system.md"
   local cfg v2=0
   oc2 && v2=1
   # OpenCode 2 before 2.3 ignores instructions given through OPENCODE_CONFIG_CONTENT (the model never saw this
@@ -902,9 +897,6 @@ stream_opencode() {
 # with everything else (the sign-in, conversations) linked to the real ~/.gemini/antigravity-cli.
 # Only the phone tools (and the chat's attachments) are pre-approved; developer mode skips agy's permission checks,
 # like Codex's full access. timeoutSeconds: an approval card may wait for the user (10 minutes, as for the others).
-AGY_PHONE_TOOLS='["read_screen","tap","long_press","type_text","scroll","swipe","press","open_app","list_apps","open_url",
-"screenshot","wait","confirm","ask","notify","reply_notification","schedule_message","list_scheduled","cancel_scheduled",
-"update_buddy","install_apk","wait_for_install","point_out"]'
 run_agy() {
   local h=$S/agy-home g=$HOME/.gemini/antigravity-cli f list tools sigs
   mkdir -p "$h/.gemini/config" "$h/.gemini/antigravity-cli" "$g" "$HOME/.gemini/config"
@@ -926,7 +918,7 @@ run_agy() {
       '{mcpServers:({phone:{url:$url, headers:{Authorization:$auth}, timeoutSeconds:600}}
         + ($x | map({key:.name, value:{url:($base + .name), headers:{Authorization:$auth}, timeoutSeconds:600}}) | from_entries))}' \
       > "$h/.gemini/config/mcp_config.json" )
-  # the phone's tools as the server lists them (a newer Buddy may have more); the known list if that fails
+  # The chat's registered tools and their signatures.
   list=$(curl -s -m 10 -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
     -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \
     "$URL/mcp?chat=$SID")
@@ -936,22 +928,22 @@ run_agy() {
   sigs=$(jq -r '[.result.tools[] | (.inputSchema.required // []) as $req | "\(.name)(" + ((.inputSchema.properties // {})
     | keys_unsorted | map(. as $k | if ($req | index($k)) != null then $k else $k + "?" end) | join(", ")) + ")"]
     | join(", ")' <<<"$list" 2>/dev/null)
-  jq -n --argjson t "${tools:-$AGY_PHONE_TOOLS}" --arg files "$S/files" --arg brain "$h/.gemini/antigravity-cli/brain" \
+  jq -n --argjson t "${tools:-[]}" --arg files "$S/files" --arg brain "$h/.gemini/antigravity-cli/brain" \
     --argjson x "$EXTRA" \
     '{permissions:{allow:([$t[] | "mcp(phone/\(.))"] + [$x[] | .name as $n | (.tools // [])[] | "mcp(\($n)/\(.))"]
       + ["read_file(\($files))", "read_file(\($brain))"])}}' \
     > "$h/.gemini/antigravity-cli/settings.json"
-  local prompt=$MSG args names note
-  # agy has no system-prompt flag, so Buddy's instructions lead a new conversation's first message (as for Codex).
-  # It also lists MCP tools only by file: say how to call the phone's, or it goes looking (e.g. with ls, which a
-  # normal chat refuses, and then it stops).
-  [ -n "$sigs" ] || sigs=$(jq -r 'join(", ")' <<<"$AGY_PHONE_TOOLS" 2>/dev/null)
+  local prompt=$MSG args note stamp
+  # agy lists MCP tools by file. Include the current signatures so it can call them directly.
   note="In this app the phone tools are on the MCP server named \"phone\". Call them right away with call_mcp_tool \
-(ServerName \"phone\", the ToolName and its Arguments as listed here; ? marks an optional one): $sigs. You don't need \
+(ServerName \"phone\", ToolName and Arguments)${sigs:+. Available signatures (? means optional): $sigs}. You don't need \
 to read their descriptions first; only if an argument is unclear, read_file \
 $h/.gemini/antigravity-cli/mcp/phone/<tool>.json.$(mcp_extra_note)"
   [ "$DEV" = 1 ] || note="$note Shell commands are not available in this chat; don't try them."
-  [ -s "$S/agy-conversation" ] || prompt="$SYSTEM"$'\n\n'"$note"$'\n\n---\n\nUser message from the Buddy bubble:\n'"$MSG"
+  stamp=$(buddy_prompt_stamp "$SYSTEM"$'\n\n'"$note")
+  if [ ! -s "$S/agy-conversation" ] || [ "$stamp" != "$(cat "$S/agy-system.stamp" 2>/dev/null)" ]; then
+    prompt="$SYSTEM"$'\n\n'"$note"$'\n\n---\n\nUser message from the Buddy bubble:\n'"$MSG"
+  fi
   args=(-p "$prompt" --output-format stream-json)
   [ -s "$S/agy-conversation" ] && args+=(--conversation "$(cat "$S/agy-conversation")")
   [ -n "${MODEL:-}" ] && args+=(--model "$MODEL")
@@ -960,6 +952,7 @@ $h/.gemini/antigravity-cli/mcp/phone/<tool>.json.$(mcp_extra_note)"
   rm -f "$S/agy-error"
   cd "$CWD" && HOME=$h agy "${args[@]}" </dev/null 2>"$S/last-error.log"
   local status=$?
+  [ "$status" = 0 ] && printf '%s\n' "$stamp" > "$S/agy-system.stamp"
   # a token refresh that replaced the link with a file: keep the new token in the real folder
   f=$h/.gemini/antigravity-cli/antigravity-oauth-token
   [ -f "$f" ] && [ ! -L "$f" ] && mv -f "$f" "$g/antigravity-oauth-token" && ln -sfn "$g/antigravity-oauth-token" "$f"
@@ -1116,7 +1109,7 @@ run_grok() {
     | keys_unsorted | map(. as $k | if ($req | index($k)) != null then $k else $k + "?" end) | join(", ")) + ")"]
     | join(", ")' 2>/dev/null)
   note="In this app the phone tools are on the MCP server named \"phone\". Call them right away with use_tool \
-(tool_name \"phone__<tool>\", e.g. phone__read_screen, and tool_input with its arguments${sigs:+ as listed here; ? marks an \
+(tool_name \"phone__<tool>\" and tool_input with its arguments${sigs:+ as listed here; ? marks an \
 optional one: $sigs}). You don't need search_tool for them.$(mcp_extra_note | sed 's/use their tools/call them with use_tool as "<server>__<tool>"/')"
   [ "$DEV" = 1 ] || note="$note Shell commands are not available in this chat; don't try them."
   # --rules adds Buddy's instructions to grok's own, on every run (as --append-system-prompt does for Claude Code)

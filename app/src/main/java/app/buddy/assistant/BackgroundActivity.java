@@ -18,6 +18,7 @@ import static app.buddy.assistant.Ui.*;
  * and whether its helper runs. Only the user sets this up or removes it.
  */
 public class BackgroundActivity extends Screen {
+    private static final int PAIRING_NOTIFICATIONS = 18;
     private LinearLayout body;
     private Background.Step shown;
     private boolean opened; // Developer options, once per set-up
@@ -75,8 +76,8 @@ public class BackgroundActivity extends Screen {
             Background.Step s = Background.step();
             if (s == Background.Step.READY || s == Background.Step.FAILED) {
                 Background.listen(null);
-                BuddyService svc = BuddyService.get();
-                if (svc != null) svc.runOnMain(() -> svc.startActivity(new Intent(svc, BackgroundActivity.class)
+                BuddyRuntime svc = BuddyRuntime.get();
+                if (svc != null) svc.runOnMain(() -> svc.openOnPhone(new Intent(svc, BackgroundActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                                 | Intent.FLAG_ACTIVITY_SINGLE_TOP)));
             }
@@ -110,6 +111,25 @@ public class BackgroundActivity extends Screen {
         }
     }
 
+    private void beginPairing() {
+        if (!ToolSwitch.accessibilityReady() && android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, PAIRING_NOTIFICATIONS);
+            return;
+        }
+        opened = false;
+        Background.beginSetup(CoreService.ensure(this));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != PAIRING_NOTIFICATIONS) return;
+        if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) beginPairing();
+        else android.widget.Toast.makeText(this, R.string.background_manual_notifications, android.widget.Toast.LENGTH_LONG).show();
+    }
+
     private void render() {
         Background.Step s = Background.step();
         shown = s;
@@ -123,7 +143,10 @@ public class BackgroundActivity extends Screen {
             return;
         }
         LinearLayout steps = group(this);
-        for (int id : new int[]{R.string.background_step1, R.string.background_step2, R.string.background_step3}) {
+        int[] instructions = ToolSwitch.accessibilityReady()
+                ? new int[]{R.string.background_step1, R.string.background_step2, R.string.background_step3}
+                : new int[]{R.string.background_manual_steps};
+        for (int id : instructions) {
             TextView st = text(this, getString(id), 14, TEXT);
             st.setPaddingRelative(dp(this, 16), dp(this, 10), dp(this, 16), dp(this, 10));
             steps.addView(st, full());
@@ -157,15 +180,7 @@ public class BackgroundActivity extends Screen {
                 body.addView(why, gap(16));
             }
             Button go = button(this, getString(R.string.background_setup), true);
-            go.setOnClickListener(v -> {
-                BuddyService svc = BuddyService.get();
-                if (svc == null) {
-                    android.widget.Toast.makeText(this, R.string.background_needs_service, android.widget.Toast.LENGTH_LONG).show();
-                    return;
-                }
-                opened = false;
-                Background.beginSetup(svc);
-            });
+            go.setOnClickListener(v -> beginPairing());
             body.addView(go, big(18));
         }
         body.addView(text(this, getString(R.string.background_usb_note), 12, MUTED), gap(18));
@@ -197,15 +212,7 @@ public class BackgroundActivity extends Screen {
         final Button pair = button(this, getString(R.string.chat_bg_pair_again), false);
         pair.setVisibility(View.GONE);
         body.addView(pair, big(8));
-        pair.setOnClickListener(v -> {
-            BuddyService svc = BuddyService.get();
-            if (svc == null) {
-                android.widget.Toast.makeText(this, R.string.background_needs_service, android.widget.Toast.LENGTH_LONG).show();
-                return;
-            }
-            opened = false;
-            Background.beginSetup(svc);
-        });
+        pair.setOnClickListener(v -> beginPairing());
         Runnable check = () -> new Thread(() -> {
             boolean alive = Background.alive(this);
             boolean older = !alive && Background.olderRunning(this);
@@ -237,8 +244,8 @@ public class BackgroundActivity extends Screen {
             info.setText(R.string.background_starting);
             new Thread(() -> {
                 String why = Background.start(this, true);
-                BuddyService svc = BuddyService.get(); // Buddy may have walked Settings for it: back here
-                if (svc != null && !hasWindowFocus()) svc.runOnMain(() -> svc.startActivity(new Intent(svc, BackgroundActivity.class)
+                BuddyRuntime svc = BuddyRuntime.get(); // Buddy may have walked Settings for it: back here
+                if (svc != null && svc.hasAccessibility() && !hasWindowFocus()) svc.runOnMain(() -> svc.startActivity(new Intent(svc, BackgroundActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP)));
                 runOnUiThread(() -> {
                     if (why != null) {
@@ -257,6 +264,8 @@ public class BackgroundActivity extends Screen {
         check.run();
         LinearLayout sw = switchRow(this, getString(R.string.background_default), getString(R.string.background_default_info),
                 Prefs.backgroundDefault(this), on -> Prefs.setBackgroundDefault(this, on));
+        if (!Prefs.backgroundDefault(this) && !SetupState.accessibilityEnabled(this))
+            sw.setOnClickListener(v -> explainAccessibility(this));
         sw.setPaddingRelative(dp(this, 4), dp(this, 12), dp(this, 4), dp(this, 12));
         body.addView(sw, gap(14));
         // after a restart of the phone Buddy starts the helper again itself, where the phone lets it switch Wireless
@@ -286,7 +295,7 @@ public class BackgroundActivity extends Screen {
                         if (isFinishing()) return;
                         v.setEnabled(true);
                         if (can) {
-                            DebugLock.changed(BuddyService.get()); // one more try: Android's question comes up if it has one
+                            DebugLock.changed(BuddyRuntime.get()); // one more try: Android's question comes up if it has one
                             v.postDelayed(this::recreate, 6000); // (it tries after a moment, and the phone answers after another)
                             return;
                         }
@@ -304,7 +313,7 @@ public class BackgroundActivity extends Screen {
         LinearLayout lock = switchRow(this, getString(R.string.debug_lock), getString(R.string.debug_lock_info),
                 Prefs.debugLock(this), on -> {
                     Prefs.setDebugLock(this, on);
-                    DebugLock.changed(BuddyService.get());
+                    DebugLock.changed(BuddyRuntime.get());
                 });
         lock.setPaddingRelative(dp(this, 4), dp(this, 12), dp(this, 4), dp(this, 12));
         body.addView(lock, full());

@@ -36,14 +36,14 @@ public final class HiddenNotice extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
         if (ControlIndicator.ACTION_STOP.equals(intent.getAction())) {
-            BuddyService s = BuddyService.get();
+            BuddyRuntime s = BuddyRuntime.get();
             if (s != null) s.takeBackControl();
             return;
         }
         if (WorkNotice.ACTION_STOP.equals(intent.getAction())) { // Stop on "working in the background"
             // only the outside sessions when they were all it named (a chat on the real screen has its own Stop)
             if (!intent.getBooleanExtra(WorkNotice.EXTRA_OUTSIDE_ONLY, false)) ChatHub.get(c).stopAll();
-            BuddyService s = BuddyService.get(); // and the sessions from outside Buddy working on the phone
+            BuddyRuntime s = BuddyRuntime.get(); // and the sessions from outside Buddy working on the phone
             String[] named = intent.getStringArrayExtra(WorkNotice.EXTRA_OUTSIDE); // the ones it named
             if (s != null && named != null) for (String k : named) Background.stopOutside(s, k);
             return;
@@ -57,13 +57,13 @@ public final class HiddenNotice extends BroadcastReceiver {
             return;
         }
         if (AutoPause.ACTION_RESUME.equals(intent.getAction())) { // "Call ended": resume the paused task
-            BuddyService s = BuddyService.get();
+            BuddyRuntime s = BuddyRuntime.get();
             if (s != null) s.resumeFromShade();
             AutoPause.cancelCallEnded(c); // also when it had ended already
             return;
         }
         if (ACTION_RESUME.equals(intent.getAction())) {
-            BuddyService s = BuddyService.get();
+            BuddyRuntime s = BuddyRuntime.get();
             if (s != null && s.paused()) s.resumeFromShade();
             cancel(c);
             return;

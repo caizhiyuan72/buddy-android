@@ -64,7 +64,18 @@ public class ToolsActivity extends Screen {
         body.removeAllViews();
         body.addView(text(this, getString(chat == null ? R.string.tools_intro : R.string.tools_chat_intro), 13, MUTED),
                 full());
-        if (chat != null && !chat.tools.isEmpty()) { // back to what Settings says, for every tool
+        body.addView(switchRow(this, getString(R.string.tools_on_demand), getString(R.string.tools_on_demand_info),
+                ToolSwitch.onDemand(this, chat), on -> {
+                    if (chat == null) Prefs.setToolsOnDemand(this, on);
+                    else ChatHub.get(this).setToolsOnDemand(chat, on);
+                    build();
+                }), full());
+        body.addView(sectionLabel(this, getString(R.string.tools_presets)), full());
+        addPreset(R.string.tools_preset_programming, ToolSwitch.Preset.PROGRAMMING);
+        addPreset(R.string.tools_preset_basic, ToolSwitch.Preset.BASIC);
+        addPreset(R.string.tools_preset_phone, ToolSwitch.Preset.PHONE);
+        addPreset(R.string.tools_preset_all, ToolSwitch.Preset.ALL);
+        if (chat != null && (!chat.tools.isEmpty() || chat.toolsOnDemand != null)) {
             android.widget.Button same = outlinedButton(this, getString(R.string.tools_chat_reset), TEXT);
             same.setOnClickListener(v -> {
                 ChatHub.get(this).clearTools(chat);
@@ -76,9 +87,26 @@ public class ToolsActivity extends Screen {
             body.addView(same, sp);
         }
         for (String[] g : ToolSwitch.GROUPS) {
-            TextView label = sectionLabel(this, str("tools_group_" + g[0], g[0]));
-            label.setPaddingRelative(0, dp(this, 20), 0, dp(this, 8));
-            body.addView(label);
+            String label = str("tools_group_" + g[0], g[0]);
+            boolean adjustable = false, allOn = true;
+            for (int i = 1; i < g.length; i++) {
+                if (ToolSwitch.LOCKED.contains(g[i])) continue;
+                adjustable = true;
+                allOn &= ToolSwitch.on(this, g[i], chat);
+            }
+            boolean needsAccess = ToolSwitch.groupNeedsAccessibility(g);
+            LinearLayout heading = switchRow(this, accessibilityLabel(label, needsAccess),
+                    getString(adjustable ? R.string.tools_group_switch : R.string.tools_always_on),
+                    allOn, on -> {
+                if (canChange(on && needsAccess)) ToolSwitch.setGroup(this, chat, g, on);
+                build();
+            });
+            if (!adjustable) {
+                heading.getChildAt(1).setAlpha(0.5f);
+                heading.setOnClickListener(null);
+                heading.setClickable(false);
+            }
+            body.addView(heading, full());
             if ("browser".equals(g[0]) && !Browser.available(this)) {
                 TextView note = text(this, getString(R.string.tools_browser_off), 12, MUTED);
                 note.setPaddingRelative(dp(this, 4), 0, dp(this, 4), dp(this, 8));
@@ -94,15 +122,30 @@ public class ToolsActivity extends Screen {
         }
     }
 
+    private void addPreset(int label, ToolSwitch.Preset preset) {
+        boolean needsAccess = ToolSwitch.presetNeedsAccessibility(preset);
+        android.widget.Button button = outlinedButton(this, accessibilityLabel(getString(label), needsAccess), TEXT);
+        button.setOnClickListener(v -> {
+            if (canChange(needsAccess)) ToolSwitch.apply(this, chat, preset);
+            build();
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(this, 44));
+        lp.topMargin = dp(this, 4);
+        body.addView(button, lp);
+    }
+
     private View toolRow(String tool) {
         boolean locked = ToolSwitch.LOCKED.contains(tool);
         LinearLayout r = switchRow(this, str("tool_" + tool, tool), str("tool_" + tool + "_info", ""),
                 ToolSwitch.on(this, tool, chat), on -> {
-                    save(tool, on);
+                    if (canChange(on && ToolSwitch.requiresAccessibility(tool))) ToolSwitch.set(this, chat, tool, on);
+                    build();
                 });
         // the name agents call it by, for whoever reads their steps; and in a chat, whether the choice is its own
         boolean own = chat != null && chat.tools.containsKey(tool);
-        TextView name = monoText(this, own ? tool + " · " + getString(R.string.tools_chat_own) : tool, 11,
+        String label = accessibilityLabel(tool, ToolSwitch.requiresAccessibility(tool));
+        TextView name = monoText(this, own ? label + " · " + getString(R.string.tools_chat_own) : label, 11,
                 own ? ACCENT_TEXT : MUTED);
         name.setPaddingRelative(0, dp(this, 4), 0, 0);
         ((LinearLayout) r.getChildAt(0)).addView(name);
@@ -113,14 +156,14 @@ public class ToolsActivity extends Screen {
         return r;
     }
 
-    private void save(String tool, boolean on) {
-        if (chat == null) {
-            ToolSwitch.set(this, tool, on);
-            return;
-        }
-        // the chat's own choice; one that matches Settings again isn't kept as one
-        ChatHub.get(this).setTool(chat, tool, on == ToolSwitch.on(this, tool) ? null : on);
-        build();
+    private String accessibilityLabel(String label, boolean required) {
+        return required ? label + " · " + getString(R.string.tools_accessibility_needed) : label;
+    }
+
+    private boolean canChange(boolean requiresAccessibility) {
+        if (!requiresAccessibility || SetupState.accessibilityEnabled(this)) return true;
+        explainAccessibility(this);
+        return false;
     }
 
     /** tools_group_screen, tool_tap, tool_tap_info: named after the tool (no build step shrinks resources away). */

@@ -536,7 +536,7 @@ final class TeamUi {
             bring.setMinHeight(dp(c, 36));
             bring.setMinimumHeight(dp(c, 36));
             bring.setOnClickListener(v -> {
-                BuddyService svc = BuddyService.get();
+                BuddyRuntime svc = BuddyRuntime.get();
                 if (svc == null) return;
                 bring.setEnabled(false);
                 new Thread(() -> {

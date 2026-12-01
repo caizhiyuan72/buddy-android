@@ -143,7 +143,8 @@ final class Sessions {
         /** The tool groups its agent loaded with more_tools in lite mode (kept: a resumed run's history names them). */
         final java.util.Set<String> liteGroups = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
         /** Chat options → Tools: this chat's own on or off for a tool; the rest follow Settings (see ToolSwitch). */
-        final java.util.Map<String, Boolean> tools = new java.util.concurrent.ConcurrentHashMap<>();
+        volatile java.util.Map<String, Boolean> tools = new java.util.HashMap<>();
+        volatile Boolean toolsOnDemand;
         /**
          * Its start may be missing: it had hit the 150 messages Buddy kept until 2.2.28. The chat then offers to load
          * the earlier ones from its agent's own record (see ChatHub.restoreEarlier), once.
@@ -624,6 +625,7 @@ final class Sessions {
             if (!s.apps.isEmpty()) o.put("apps", new JSONArray(s.apps));
         }
         if (s.lite != null) o.put("lite", s.lite.booleanValue());
+        if (s.toolsOnDemand != null) o.put("on_demand", s.toolsOnDemand.booleanValue());
         if (!s.tools.isEmpty()) o.put("tools", new JSONObject(new java.util.HashMap<String, Object>(s.tools)));
         synchronized (s.liteGroups) {
             if (!s.liteGroups.isEmpty()) o.put("lite_groups", new JSONArray(s.liteGroups));
@@ -663,6 +665,7 @@ final class Sessions {
         s.chatFolder = o.optString("chat_folder");
         s.background = o.optBoolean("background");
         if (o.has("lite")) s.lite = o.optBoolean("lite");
+        if (o.has("on_demand")) s.toolsOnDemand = o.optBoolean("on_demand");
         JSONObject tl = o.optJSONObject("tools");
         if (tl != null) for (java.util.Iterator<String> k = tl.keys(); k.hasNext(); ) {
             String n = k.next();

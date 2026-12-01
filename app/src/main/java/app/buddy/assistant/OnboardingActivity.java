@@ -205,6 +205,7 @@ public class OnboardingActivity extends Screen implements Account.Listener {
                                 getString(R.string.onboarding_access_greyed_text), null, null);
                         secondary(getString(R.string.onboarding_app_info), v -> openAppInfo(getPackageName()));
                     }
+                    secondary(getString(R.string.tools_accessibility_later), v -> go(AGENTS));
                 }
                 break;
             case AGENTS:
@@ -342,7 +343,7 @@ public class OnboardingActivity extends Screen implements Account.Listener {
             p.topMargin = dp(this, 10);
             body.addView(r, p);
         }
-        primary(getString(R.string.onboarding_continue), v -> go(ACCESS));
+        primary(getString(R.string.onboarding_continue), v -> go(AGENTS));
     }
 
     private void agents(boolean ok) {
@@ -497,8 +498,8 @@ public class OnboardingActivity extends Screen implements Account.Listener {
     }
 
     private void tryIt() {
-        header(R.drawable.ms_check, getString(R.string.onboarding_try_title), getString(R.string.onboarding_try_text), true);
-        String prompt = getString(R.string.onboarding_try_prompt);
+        header(R.drawable.ms_check, getString(R.string.onboarding_try_title), getString(R.string.onboarding_try_basic_text), true);
+        String prompt = getString(R.string.onboarding_try_basic_prompt);
         TextView ex = monoText(this, getString(R.string.onboarding_try_prompt_quoted, prompt), 13, TEXT);
         ex.setPaddingRelative(dp(this, 14), dp(this, 12), dp(this, 14), dp(this, 12));
         ex.setBackground(rounded(this, CARD, 12));

@@ -53,7 +53,7 @@ final class Events {
     // ------------------------------------------------------------------ listening
 
     /** The service started: from now on these events can start runs. */
-    static void start(BuddyService svc) {
+    static void start(BuddyRuntime svc) {
         if (receiver != null) return;
         receiver = new BroadcastReceiver() {
             @Override
@@ -132,7 +132,7 @@ final class Events {
             wifiCallback = null;
         }
         // the service came up after the phone was unlocked (after a restart): that counts as today's first unlock
-        if (!svc.getSystemService(KeyguardManager.class).isKeyguardLocked() && BuddyService.screenOn(svc)) unlocked(svc);
+        if (!svc.getSystemService(KeyguardManager.class).isKeyguardLocked() && BuddyRuntime.screenOn(svc)) unlocked(svc);
     }
 
     static void stop(Context c) {

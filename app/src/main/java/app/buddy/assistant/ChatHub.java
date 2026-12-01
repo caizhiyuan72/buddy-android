@@ -702,13 +702,7 @@ final class ChatHub {
         if (text.isEmpty() && !hasFiles && sendingLinux == null) return null;
         Providers.P service = Providers.of(ses.model); // the chat's own pick: said, not quietly swapped for another model
         if (service != null && service.off) return app.getString(R.string.hub_service_off, service.name);
-        // the phone tools live in Buddy's accessibility service: without it the agent can't reach them and its run
-        // ends a few seconds in, which looked like Buddy's Linux had failed. Said as what it is (issue #54)
-        if (BuddyService.get() == null) {
-            BuddyService.restoreAccess(app); // dropped by Android: back on for the next message, where Buddy may
-            return app.getString(SetupState.accessibilityEnabled(app) ? R.string.hub_accessibility_dead
-                    : R.string.hub_accessibility_off);
-        }
+        BuddyRuntime svc = CoreService.ensure(app);
         String forAgent = prompt != null ? prompt : text.isEmpty() && hasFiles ? "Have a look at what I attached." : text;
         // the chat was switched to this agent: it begins anew, with the chat so far (before this message is added)
         // or it's a fork, or the user edited a message (issue #44): the agent starts fresh with the chat up to here
@@ -721,9 +715,8 @@ final class ChatHub {
                     + (sendingAlso == null ? "" : "[This message also went to " + sendingAlso + " directly: what they "
                     + "answer shows in the chat, so don't pass it on to them.]\n\n") + forAgent;
         }
-        BuddyService svc = BuddyService.get();
         // only the user's own message lifts a Stop: a queued rule run must not undo it
-        if (svc != null && prompt == null) svc.allowControl();
+        if (prompt == null) svc.allowControl();
         if (!sendingOwn) ses.carriedOn = 0; // (the user's word: the leader may carry on by itself again)
         final int[] run = {-1}; // this run's id, once it has started
         try {
@@ -992,7 +985,7 @@ final class ChatHub {
         boolean wasReseed = ses.reseed, wasInterrupted = ses.interrupted;
         String wasHandover = ses.handover;
         while (ses.messages.size() > index) ses.messages.remove(ses.messages.size() - 1);
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc != null && svc.bubble() != null) svc.bubble().redrawLater(ses); // the bubble's panel shows it whole again
         String wasTitle = ses.title;
         // the first message edited: a chat named after it (not by the user) is named after the new one
@@ -1084,17 +1077,28 @@ final class ChatHub {
         changed();
     }
 
-    /** Chat options → Tools: this chat's own on or off for a tool (null: as in Settings again). */
-    void setTool(Sessions.Session ses, String tool, Boolean on) {
-        if (on == null) ses.tools.remove(tool);
-        else ses.tools.put(tool, on);
+    /** A preset or group change is published together for tool calls on background threads. */
+    void setTools(Sessions.Session ses, java.util.Map<String, Boolean> changes) {
+        java.util.Map<String, Boolean> tools = new java.util.HashMap<>(ses.tools);
+        for (java.util.Map.Entry<String, Boolean> change : changes.entrySet()) {
+            if (change.getValue() == null) tools.remove(change.getKey());
+            else tools.put(change.getKey(), change.getValue());
+        }
+        ses.tools = tools;
+        sessions.save(ses);
+        changed();
+    }
+
+    void setToolsOnDemand(Sessions.Session ses, boolean on) {
+        ses.toolsOnDemand = on;
         sessions.save(ses);
         changed();
     }
 
     /** Chat options → Tools → Same as Settings. */
     void clearTools(Sessions.Session ses) {
-        ses.tools.clear();
+        ses.tools = java.util.Collections.emptyMap();
+        ses.toolsOnDemand = null;
         sessions.save(ses);
         changed();
     }
@@ -1359,7 +1363,7 @@ final class ChatHub {
             if (message != null) changed();
             return;
         }
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc != null) svc.stopPaused();
         try {
             Helper.run(app, "stop", ses.id);
@@ -1516,19 +1520,23 @@ final class ChatHub {
                     } else if ("tool_use".equals(c.optString("type"))) {
                         // a step that isn't the phone's (a Linux command, a file edit): the screen is the user's again
                         String tn = c.optString("name");
+                        JSONObject tin = c.optJSONObject("input");
+                        if ((TOOL_PREFIX + ToolDiscovery.CALL).equals(tn) && tin != null) {
+                            tn = TOOL_PREFIX + tin.optString("name");
+                            tin = tin.optJSONObject("arguments");
+                        }
                         if (tn.startsWith(TOOL_PREFIX)) ses.phoneToolAt = SystemClock.elapsedRealtime();
                         else if (!BOOKKEEPING.contains(tn)) ses.otherToolAt = SystemClock.elapsedRealtime();
                         ses.reseed = false; // its agent got the conversation and is at work on it
-                        String step = describeTool(c.optString("name"), c.optJSONObject("input"));
+                        String step = describeTool(tn, tin);
                         // (every agent's shell step comes here as Bash: see buddy-run's stream_<agent>)
-                        JSONObject tin = c.optJSONObject("input");
                         if ("Bash".equals(tn) && tin != null && !tin.optString("command").trim().isEmpty()) {
                             ses.cmd = tin.optString("command");
                             ses.cmdAt = SystemClock.elapsedRealtime();
                         } else if (step != null) {
                             ses.cmd = null;
                         }
-                        String full = step == null ? null : describeTool(c.optString("name"), c.optJSONObject("input"), true);
+                        String full = step == null ? null : describeTool(tn, tin, true);
                         boolean teamStep = tn.equals(TOOL_PREFIX + "team") || tn.equals(TOOL_PREFIX + "team_change");
                         if (full != null && teamStep && ses.stepsShown.remove(full)) {
                             // (Buddy showed it when the call came in: not twice)
@@ -1536,8 +1544,9 @@ final class ChatHub {
                             if (teamStep) ses.stepsReported.add(full); // (its call comes in after: not shown again then)
                             add(ses, Bubble.Kind.STEP, full);
                             ses.status = step;
-                            String n = c.optString("name");
-                            if (n.equals(TOOL_PREFIX + "confirm") || n.equals(TOOL_PREFIX + "ask")) CodexLive.agentWaiting(ses, step, c.optJSONObject("input"));
+                            if (tn.equals(TOOL_PREFIX + "confirm") || tn.equals(TOOL_PREFIX + "ask")) {
+                                CodexLive.agentWaiting(ses, step, tin);
+                            }
                         }
                     }
                 }
@@ -1695,7 +1704,7 @@ final class ChatHub {
         if (!ses.running) return send(ses, text, null);
         ses.carriedOn = 0; // (the user's word, while it works: its leader may carry on by itself again)
         // writing to the agent while paused in the browser's live view: the user is done there
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc != null && svc.pausedForBrowser()) svc.resume();
         synchronized (ses.notes) {
             ses.notes.add(text);
@@ -2079,11 +2088,11 @@ final class ChatHub {
         boolean now = runningCount() > 0;
         if (wasRunning && !now) {
             lastRunEndedAt = SystemClock.elapsedRealtime();
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc != null) svc.onRunsEnded();
         }
         wasRunning = now;
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc != null) svc.keepAwake().update(); // a long-task chat started, ended or changed its switch
         for (Listener l : new ArrayList<>(listeners)) l.onChatsChanged();
     }

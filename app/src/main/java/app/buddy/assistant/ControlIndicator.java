@@ -23,11 +23,11 @@ final class ControlIndicator {
     /** Idle time before it hides when no Buddy chat is running (e.g. a terminal session using the tools). */
     private static final long IDLE_EXTERNAL_MS = 15_000, IDLE_BUDDY_MS = 4_000, TICK_MS = 1_000;
 
-    private final BuddyService svc;
+    private final BuddyRuntime svc;
     private boolean active;
     private long lastActivity;
 
-    ControlIndicator(BuddyService svc) {
+    ControlIndicator(BuddyRuntime svc) {
         this.svc = svc;
     }
 

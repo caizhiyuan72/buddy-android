@@ -112,7 +112,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
     private final Runnable waitingChanged = this::render;
 
     private static void bubbleFollows() {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc != null && svc.bubble() != null) svc.bubble().applyEnabled();
     }
 
@@ -293,7 +293,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         }
 
         // approvals and questions waiting in the bubble, one row each: a tap opens the chat with its card
-        Bubble bubble = BuddyService.get() == null ? null : BuddyService.get().bubble();
+        Bubble bubble = BuddyRuntime.get() == null ? null : BuddyRuntime.get().bubble();
         List<String[]> cards = bubble == null ? new ArrayList<>() : bubble.openCards();
         if (!cards.isEmpty()) {
             list.addView(sectionHeader(getString(R.string.waiting_title), cards.size()));
@@ -812,7 +812,7 @@ public class MainActivity extends Screen implements ChatHub.Listener, Account.Li
         mb.setSpan(new android.text.style.TypefaceSpan(mono(this, 400)), ms, mb.length(), 0);
         meta.setText(mb);
         col.addView(meta);
-        Bubble b = BuddyService.get() == null ? null : BuddyService.get().bubble();
+        Bubble b = BuddyRuntime.get() == null ? null : BuddyRuntime.get().bubble();
         if (workingOrWaiting(ses, b)) {
             TextView s = single(monoText(this, waitingIn(ses, b) ? getString(R.string.main_chat_waiting)
                     : ses.status.isEmpty() ? getString(R.string.main_chat_working) : ses.status, 12, ACCENT_TEXT));

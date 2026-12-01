@@ -1375,6 +1375,15 @@ final class Ui {
 
     static final String PRIVACY_URL = "https://github.com/ghorbelhamdi/buddy-android/blob/main/docs/PRIVACY.md";
 
+    static void explainAccessibility(Activity activity) {
+        new android.app.AlertDialog.Builder(activity)
+                .setTitle(R.string.tools_accessibility_needed)
+                .setMessage(R.string.tools_accessibility_message)
+                .setNegativeButton(R.string.tools_accessibility_later, null)
+                .setPositiveButton(R.string.onboarding_access_open, (dialog, which) -> openAccessibilitySettings(activity))
+                .show();
+    }
+
     /**
      * Opens Android's accessibility settings, after the user has agreed to what Buddy's accessibility service does
      * (Google Play's prominent disclosure: shown in the app, before the permission, with an explicit choice).

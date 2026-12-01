@@ -130,7 +130,7 @@ final class WebDevices {
     private static final ThreadLocal<Boolean> NEXT_PHONE_ONLY = new ThreadLocal<>();
 
     /**
-     * BuddyService.card, as a card goes up: whether it's the phone's only. It is marked by the text it really shows
+     * BuddyRuntime.card, as a card goes up: whether it's the phone's only. It is marked by the text it really shows
      * (a reviewer's reason may have been added to what was asked), and counted: two cards can say the same.
      */
     static boolean cardShown(String shownText) {
@@ -153,11 +153,11 @@ final class WebDevices {
         return phoneOnly.containsKey(text) || (cs != null && cs.incognito);
     }
 
-    static String askOnPhone(BuddyService svc, String text) throws InterruptedException {
+    static String askOnPhone(BuddyRuntime svc, String text) throws InterruptedException {
         return askOnPhone(svc, text, false);
     }
 
-    static String askOnPhone(BuddyService svc, String text, boolean canAuto) throws InterruptedException {
+    static String askOnPhone(BuddyRuntime svc, String text, boolean canAuto) throws InterruptedException {
         NEXT_PHONE_ONLY.set(true);
         try {
             return svc.askConfirm(text, canAuto);
@@ -187,7 +187,7 @@ final class WebDevices {
         if (n.isEmpty() || n.length() > 40 || !Computers.validHost(h) || !Computers.validUser(u) || pt < 1 || pt > 65535)
             return new JSONObject().put("error", "Fill in a name, the computer's address and your user name there.");
         if (!Linux.installed(c)) return new JSONObject().put("error", "Adding a computer needs Buddy's Linux: install it on the phone first.");
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null) return new JSONObject().put("error", "Buddy's accessibility isn't on on the phone.");
         if (!adding.compareAndSet(false, true)) return new JSONObject().put("error", "Another computer is being added: answer that card first.");
         try {
@@ -209,7 +209,7 @@ final class WebDevices {
 
     /** A device asks to pair: the card names it, its address and the code its page shows. The key, or null. */
     private static String pair(Context c, String name, String code, InetAddress from) throws InterruptedException {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null) return null;
         String n = name == null ? "" : name.replaceAll("[^\\p{L}\\p{N} ._-]", "").trim();
         if (n.length() > 40) n = n.substring(0, 40);
@@ -283,7 +283,7 @@ final class WebDevices {
     }
 
     static <T> T onMain(Callable<T> work) {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         AtomicReference<T> out = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
         java.util.concurrent.atomic.AtomicBoolean gaveUp = new java.util.concurrent.atomic.AtomicBoolean(),
@@ -754,7 +754,7 @@ final class WebDevices {
         final long ver = now;
         JSONObject out = onMain(() -> {
             ChatHub hub = ChatHub.get(c);
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             Bubble bubble = svc == null ? null : svc.bubble();
             JSONArray chats = new JSONArray();
             for (Sessions.Session s : new ArrayList<>(hub.sessions.all)) {
@@ -967,7 +967,7 @@ final class WebDevices {
     private static JSONObject answer(JSONObject in) throws Exception {
         String shown = in.optString("text");
         String result = onMain(() -> {
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             Bubble b = svc == null ? null : svc.bubble();
             if (b == null || b.pendingConfirmText() == null || !b.pendingConfirmText().equals(shown)
                     || hidden(b)) return "that card isn't waiting any more";

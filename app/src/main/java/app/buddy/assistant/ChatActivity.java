@@ -1245,7 +1245,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     private boolean teamWaiting(Sessions.Session chat) {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         Bubble bubble = svc == null ? null : svc.bubble();
         return bubble != null && bubble.waitingIn(chat);
     }
@@ -1563,7 +1563,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             ownAsked = true;
             any = true;
             new Thread(() -> {
-                BuddyService svc = BuddyService.get();
+                BuddyRuntime svc = BuddyRuntime.get();
                 final String pkg = svc == null ? null : Background.appOn(svc, ses.id);
                 runOnUiThread(() -> {
                     ownAsked = false;
@@ -1595,7 +1595,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             c.loading = true;
             final int width = dp(this, 110) * 2;
             new Thread(() -> {
-                BuddyService svc = BuddyService.get();
+                BuddyRuntime svc = BuddyRuntime.get();
                 // which app is there is asked through the accessibility service the agents read screens with: only
                 // until the card has a picture, and for this chat's own card (it names the app), not every second
                 final boolean ask = c.chat.equals(ses.id) || !helperPictures.containsKey(c.chat);
@@ -1792,6 +1792,8 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         c.addView(info, full());
         final LinearLayout sw = switchRow(this, getString(R.string.chat_background), getString(R.string.chat_background_info),
                 ses.background, on -> hub.setBackground(ses, on));
+        if (!ses.background && !SetupState.accessibilityEnabled(this))
+            sw.setOnClickListener(v -> explainAccessibility(this));
         sw.setPaddingRelative(dp(this, 4), dp(this, 12), dp(this, 4), dp(this, 4));
         c.addView(sw, full());
         final Button act = button(this, "", true);
@@ -1832,7 +1834,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             act.setEnabled(!busy[0]);
         };
         final Runnable toChat = () -> { // Buddy walked Settings for it: back to this chat, not to a settings screen
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc != null && !hasWindowFocus()) svc.runOnMain(() -> svc.startActivity(
                     new android.content.Intent(svc, ChatActivity.class).putExtra("id", ses.id)
                             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
@@ -1840,7 +1842,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                                     | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)));
         };
         Runnable setUp = () -> { // set up or pair again from here: the sheet says the step, and the chat comes back at the end
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc == null) {
                 Toast.makeText(this, R.string.background_needs_service, Toast.LENGTH_LONG).show();
                 return;
@@ -2005,7 +2007,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             LinearLayout tt = column(this);
             tt.addView(title(this, getString(R.string.tools_title), 15));
             TextView ts = text(this, getString(R.string.tools_row, toolsOn, tools)
-                    + (ses.tools.isEmpty() ? "" : " · " + getString(R.string.tools_chat_own)), 13, MUTED);
+                    + (ses.tools.isEmpty() && ses.toolsOnDemand == null ? "" : " · " + getString(R.string.tools_chat_own)), 13, MUTED);
             ts.setPaddingRelative(0, dp(this, 2), 0, 0);
             tt.addView(ts);
             tr.addView(tt, weight1());
@@ -2988,7 +2990,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     private void renderApproval() {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         String ask = svc != null && svc.bubble() != null && svc.bubble().pendingChat() == ses ? svc.bubble().pendingConfirmText() : null;
         java.util.List<String> options = ask == null ? null : svc.bubble().pendingOptions();
         long[] countdown = ask == null ? new long[]{0, 0} : svc.bubble().countdown();
@@ -3063,7 +3065,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             b.setBackground(outlined(this, CARD2, 12, Theme.withAlpha(ACCENT, 0x40), 1));
             b.setOnClickListener(v -> {
-                BuddyService svc = BuddyService.get();
+                BuddyRuntime svc = BuddyRuntime.get();
                 if (svc != null && svc.bubble() != null) svc.bubble().pickFromApp(o);
                 renderApproval();
             });
@@ -3097,7 +3099,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
 
     /** answering: the same box types an answer to a question instead. */
     private void askChange(LinearLayout card, LinearLayout btns, boolean answering) {
-        BuddyService bs = BuddyService.get();
+        BuddyRuntime bs = BuddyRuntime.get();
         if (bs != null && bs.bubble() != null) bs.bubble().stopCountdown(); // no approving itself while the user writes
         btns.setVisibility(View.GONE);
         EditText what = new EditText(this);
@@ -3138,7 +3140,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 what.requestFocus();
                 return;
             }
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc != null && svc.bubble() != null) svc.bubble().changeFromApp(text);
             renderApproval();
         });
@@ -3160,13 +3162,13 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         t.setPaddingRelative(0, dp(this, 6), 0, 0);
         box.addView(t);
         box.setOnClickListener(v -> {
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             if (svc != null && svc.bubble() != null) svc.bubble().stopCountdown();
         });
         Runnable tick = new Runnable() {
             @Override
             public void run() {
-                BuddyService svc = BuddyService.get();
+                BuddyRuntime svc = BuddyRuntime.get();
                 long[] now = svc == null || svc.bubble() == null ? new long[]{0, 0} : svc.bubble().countdown();
                 long left = now[0] - android.os.SystemClock.elapsedRealtime();
                 if (now[0] == 0 || left <= 0) {
@@ -3184,7 +3186,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     }
 
     private void answer(boolean approved) {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc != null && svc.bubble() != null) svc.bubble().answerFromApp(approved);
         renderApproval();
     }

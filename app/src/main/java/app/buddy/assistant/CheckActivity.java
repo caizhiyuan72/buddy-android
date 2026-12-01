@@ -255,10 +255,10 @@ public class CheckActivity extends Screen {
 
     private List<Result> checks() {
         List<Result> r = new ArrayList<>();
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         // dropped by Android, and Buddy may switch it back on itself: that first, and a moment for it to connect
-        if (svc == null && (BuddyService.restoreAccess(this) || BuddyService.accessRestoring())) {
-            for (int i = 0; i < 15 && (svc = BuddyService.get()) == null; i++) {
+        if (!BuddyService.connected() && (BuddyService.restoreAccess(this) || BuddyService.accessRestoring())) {
+            for (int i = 0; i < 15 && !BuddyService.connected(); i++) {
                 try {
                     Thread.sleep(200);
                 } catch (InterruptedException ignored) {
@@ -266,8 +266,9 @@ public class CheckActivity extends Screen {
             }
         }
         String notBack = BuddyService.notRestored(); // (why Buddy didn't put it back itself: for the report)
-        r.add(new Result(getString(R.string.check_a11y), svc != null, svc != null ? null : getString(R.string.check_a11y_bad)
-                + (notBack == null ? "" : "\n(" + notBack + ")"),
+        boolean connected = BuddyService.connected();
+        r.add(new Result(getString(R.string.check_a11y), true, connected ? null : getString(R.string.tools_accessibility_optional)
+                + (!Prefs.accessWanted(this) || notBack == null ? "" : "\n(" + notBack + ")"),
                 getString(R.string.check_open_settings), () -> Ui.openAccessibilitySettings(this)));
 
         if (SetupState.rulesWanted(this)) {
@@ -310,7 +311,7 @@ public class CheckActivity extends Screen {
 
         boolean server = svc != null && health();
         r.add(new Result(getString(R.string.check_server), server, server ? null : getString(R.string.check_server_bad, McpServer.PORT),
-                getString(R.string.check_open_settings), () -> Ui.openAccessibilitySettings(this)));
+                getString(R.string.check_fix), () -> { CoreService.ensure(this); run(); }));
 
         String agent = Prefs.backend(this);
         Account acc = Account.of(agent);

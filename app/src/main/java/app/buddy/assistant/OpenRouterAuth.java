@@ -49,7 +49,7 @@ final class OpenRouterAuth {
      * Buddy's accessibility service): nothing would answer the callback.
      */
     static synchronized String start(boolean free) {
-        if (BuddyService.get() == null) return null;
+        if (BuddyRuntime.get() == null) return null;
         verifier = random(32);
         state = random(16);
         startedAt = System.currentTimeMillis();

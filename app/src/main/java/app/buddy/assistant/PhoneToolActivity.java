@@ -3,7 +3,6 @@ package app.buddy.assistant;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -21,17 +20,24 @@ public class PhoneToolActivity extends Activity {
             CALENDAR_PERMISSION = "calendar";
     private static final int REQ = 7;
 
-    private static CompletableFuture<Object> pending;
+    private static volatile Request pending;
+    private Request request;
     private boolean done;
 
+    private static final class Request {
+        final String id = java.util.UUID.randomUUID().toString();
+        final CompletableFuture<Object> result = new CompletableFuture<>();
+    }
+
     /** Opens the screen for this job and waits for its result (null when it didn't come in time). One at a time. */
-    static synchronized Object run(Context c, String job, String arg, int timeoutSeconds) throws InterruptedException {
-        CompletableFuture<Object> f = new CompletableFuture<>();
-        pending = f;
-        c.startActivity(new Intent(c, PhoneToolActivity.class).putExtra("job", job).putExtra("arg", arg)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+    static synchronized Object run(BuddyRuntime c, String job, int timeoutSeconds) throws InterruptedException {
+        Request current = new Request();
+        pending = current;
+        Intent open = new Intent(c, PhoneToolActivity.class).putExtra("job", job).putExtra("request", current.id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         try {
-            return f.get(timeoutSeconds, TimeUnit.SECONDS);
+            if (c.openOnPhone(open) == BuddyRuntime.PhoneLaunch.UNAVAILABLE) return null;
+            return current.result.get(timeoutSeconds, TimeUnit.SECONDS);
         } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
             return null;
         } finally {
@@ -42,8 +48,7 @@ public class PhoneToolActivity extends Activity {
     private void finish(Object result) {
         if (done) return;
         done = true;
-        CompletableFuture<Object> f = pending;
-        if (f != null) f.complete(result);
+        if (request != null) request.result.complete(result);
         finish();
         overridePendingTransition(0, 0);
     }
@@ -52,6 +57,12 @@ public class PhoneToolActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         String job = getIntent().getStringExtra("job");
+        Request current = pending;
+        if (current == null || !current.id.equals(getIntent().getStringExtra("request"))) {
+            finish();
+            return;
+        }
+        request = current;
         if (state != null) return; // recreated: the first one already started its job
         if (PHOTO.equals(job)) {
             FilesProvider.captureFile(this).delete();
@@ -76,7 +87,7 @@ public class PhoneToolActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
-        if (!focus || !CLIPBOARD.equals(getIntent().getStringExtra("job"))) return;
+        if (!focus || request == null || request != pending || !CLIPBOARD.equals(getIntent().getStringExtra("job"))) return;
         String text = "";
         try {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
@@ -107,9 +118,6 @@ public class PhoneToolActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (!done && isFinishing()) {
-            CompletableFuture<Object> f = pending;
-            if (f != null) f.complete(null);
-        }
+        if (!done && isFinishing() && request != null) request.result.complete(null);
     }
 }

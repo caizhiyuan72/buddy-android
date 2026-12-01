@@ -281,6 +281,7 @@ public final class Schedules extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         if (!ACTION_FIRE.equals(i.getAction())) return;
+        CoreService.ensure(c);
         if (i.hasExtra("later")) fireLater(c.getApplicationContext(), i.getStringExtra("id"), i.getStringExtra("later"));
         else fire(c.getApplicationContext(), i.getStringExtra("id"), i.getLongExtra("at", 0));
     }
@@ -289,6 +290,8 @@ public final class Schedules extends BroadcastReceiver {
     public static final class Boot extends BroadcastReceiver {
         @Override
         public void onReceive(Context c, Intent i) {
+            if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())
+                    || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) CoreService.ensure(c);
             sync(c.getApplicationContext());
         }
     }
@@ -484,7 +487,7 @@ public final class Schedules extends BroadcastReceiver {
                     because.remove(key);
                     continue;
                 }
-                BuddyService svc = BuddyService.get();
+                BuddyRuntime svc = BuddyRuntime.get();
                 String skip = svc == null ? app.getString(R.string.rules_log_no_service) // its server is how the agent works
                         : !SetupState.signedIn(app, s.backend) ? app.getString(R.string.rules_log_not_signed_in, s.brainName())
                         : s.running && l == null ? app.getString(R.string.schedule_skip_running) : null;
@@ -513,7 +516,7 @@ public final class Schedules extends BroadcastReceiver {
      * Another chat at work (they'd share the screen), a pause, Stop's minute, a card waiting for the user or no
      * internet: the task waits, as notification rules' runs do.
      */
-    private static boolean busy(ChatHub hub, BuddyService svc) {
+    private static boolean busy(ChatHub hub, BuddyRuntime svc) {
         return hub.runningCount() > 0 || Team.aboutToCarryOn(hub) || svc.paused() || (svc.bubble() != null && svc.bubble().confirming())
                 || svc.controlRevoked() != null || !online();
     }

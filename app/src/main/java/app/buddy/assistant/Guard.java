@@ -620,7 +620,7 @@ final class Guard {
         Rect r = new Rect();
         for (AccessibilityWindowInfo w : windows) {
             // Buddy's floating bubble and panel let taps through while a gesture runs (see
-            // BuddyService.setBubblePassThrough), so what counts is the app underneath
+            // BuddyRuntime.setBubblePassThrough), so what counts is the app underneath
             if (w.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue;
             w.getBoundsInScreen(r);
             if (!r.contains(x, y)) continue;

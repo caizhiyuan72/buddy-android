@@ -46,13 +46,13 @@ final class PhoneTools {
             "take_photo", "location", "notifications", "media", "calendar_events", "add_calendar_event", "call_log",
             "sms_list"));
     /** Not in a notification rule's run: they read the user's things or send something out. */
-    private static final java.util.Set<String> NOT_IN_RULES = new java.util.HashSet<>(java.util.Arrays.asList(
+    static final java.util.Set<String> NOT_IN_RULES = new java.util.HashSet<>(java.util.Arrays.asList(
             "clipboard_read", "share", "save_to_downloads", "take_photo", "location", "notifications", "calendar_events",
             "call_log", "sms_list"));
 
-    private final BuddyService svc;
+    private final BuddyRuntime svc;
 
-    PhoneTools(BuddyService svc) {
+    PhoneTools(BuddyRuntime svc) {
         this.svc = svc;
     }
 
@@ -163,7 +163,7 @@ final class PhoneTools {
         String answer = svc.askConfirm(svc.getString(R.string.tools_card_clipboard), false);
         if (!answer.startsWith("APPROVED")) return "Not read. " + answer;
         // Android lets only the app in front read the clipboard: a see-through screen of Buddy's reads it and closes
-        Object r = PhoneToolActivity.run(svc, PhoneToolActivity.CLIPBOARD, null, 10);
+        Object r = PhoneToolActivity.run(svc, PhoneToolActivity.CLIPBOARD, 10);
         if (r == null) return "Couldn't read the clipboard (Buddy couldn't come to the front). Ask the user to paste it.";
         String s = r.toString();
         return s.isEmpty() ? "The clipboard is empty, or holds no text." : "Clipboard:\n" + s;
@@ -197,7 +197,10 @@ final class PhoneTools {
         if (!a.optString("label").isEmpty()) i.putExtra(AlarmClock.EXTRA_MESSAGE, a.optString("label"));
         java.util.ArrayList<Integer> days = days(a.optString("days"));
         if (!days.isEmpty()) i.putExtra(AlarmClock.EXTRA_DAYS, days);
-        if (!start(i)) return "The phone's Clock app doesn't take alarms from other apps. Open it with open_app instead.";
+        if (i.resolveActivity(svc.getPackageManager()) == null)
+            return "The phone's Clock app doesn't take alarms from other apps. Open it with open_app instead.";
+        BuddyRuntime.PhoneLaunch launch = start(i);
+        if (launch != BuddyRuntime.PhoneLaunch.OPENED) return launch.report("set the alarm");
         return String.format(Locale.ROOT, "Alarm set for %02d:%02d%s in the Clock app.", h, min,
                 days.isEmpty() ? "" : " (repeating)");
     }
@@ -219,15 +222,15 @@ final class PhoneTools {
         Intent i = new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, s)
                 .putExtra(AlarmClock.EXTRA_SKIP_UI, true);
         if (!a.optString("label").isEmpty()) i.putExtra(AlarmClock.EXTRA_MESSAGE, a.optString("label"));
-        if (!start(i)) return "The phone's Clock app doesn't take timers from other apps. Open it with open_app instead.";
+        if (i.resolveActivity(svc.getPackageManager()) == null)
+            return "The phone's Clock app doesn't take timers from other apps. Open it with open_app instead.";
+        BuddyRuntime.PhoneLaunch launch = start(i);
+        if (launch != BuddyRuntime.PhoneLaunch.OPENED) return launch.report("start the timer");
         return "Timer started: " + (s >= 60 ? s / 60 + " min " : "") + (s % 60 > 0 || s < 60 ? s % 60 + " s" : "").trim() + ".";
     }
 
-    private boolean start(Intent i) {
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (i.resolveActivity(svc.getPackageManager()) == null) return false;
-        svc.runOnMain(() -> svc.startActivity(i));
-        return true;
+    private BuddyRuntime.PhoneLaunch start(Intent i) {
+        return svc.openOnPhone(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     // ------------------------------------------------------------- files
@@ -265,8 +268,9 @@ final class PhoneTools {
         if (!text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
         Intent chooser = Intent.createChooser(send, a.optString("title", null));
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        svc.runOnMain(() -> svc.startActivity(chooser));
-        return "The share sheet is open: the user picks the app. Nothing has been sent; if they asked you to send it "
+        BuddyRuntime.PhoneLaunch launch = svc.openOnPhone(chooser);
+        if (launch != BuddyRuntime.PhoneLaunch.OPENED) return launch.report("open the share sheet");
+        return "The share sheet is open. The user picks the app. Nothing has been sent; if they asked you to send it "
                 + "somewhere, the approval rules still apply in that app.";
     }
 
@@ -375,7 +379,7 @@ final class PhoneTools {
 
     private JSONObject takePhoto(String why) throws Exception {
         if (!why.isEmpty()) svc.showStatus(svc.getString(R.string.tools_photo_why, why));
-        Object r = PhoneToolActivity.run(svc, PhoneToolActivity.PHOTO, null, 180);
+        Object r = PhoneToolActivity.run(svc, PhoneToolActivity.PHOTO, 180);
         File shot = FilesProvider.captureFile(svc);
         if (!Boolean.TRUE.equals(r) || shot.length() == 0) return text("No photo: the user closed the camera, or it timed out.");
         // a copy in this chat's files, which the agent can open later
@@ -508,7 +512,7 @@ final class PhoneTools {
 
     private String calendarEvents(String from, int days) throws Exception {
         if (svc.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            Object r = PhoneToolActivity.run(svc, PhoneToolActivity.CALENDAR_PERMISSION, null, 120);
+            Object r = PhoneToolActivity.run(svc, PhoneToolActivity.CALENDAR_PERMISSION, 120);
             if (!Boolean.TRUE.equals(r)) return "The user didn't allow Buddy to read the calendar.";
         }
         java.util.Calendar start = java.util.Calendar.getInstance();
@@ -758,9 +762,11 @@ final class PhoneTools {
                 .putExtra(android.provider.CalendarContract.EXTRA_EVENT_ALL_DAY, allDay);
         if (!a.optString("location").isEmpty()) i.putExtra(android.provider.CalendarContract.Events.EVENT_LOCATION, a.optString("location"));
         if (!a.optString("notes").isEmpty()) i.putExtra(android.provider.CalendarContract.Events.DESCRIPTION, a.optString("notes"));
-        if (!start(i)) return "There's no calendar app on the phone that takes new events.";
-        return "The Calendar app is open with the event filled in: the user checks it and taps Save. Call read_screen to "
-                + "see it; don't tap Save for them unless they asked you to add it.";
+        if (i.resolveActivity(svc.getPackageManager()) == null)
+            return "There's no calendar app on the phone that takes new events.";
+        BuddyRuntime.PhoneLaunch launch = start(i);
+        if (launch != BuddyRuntime.PhoneLaunch.OPENED) return launch.report("open the event in Calendar so the user can save it");
+        return "The Calendar app is open with the event filled in. Ask the user to check it and tap Save.";
     }
 
     /** "2026-11-02 14:30" or "2026-11-02", the phone's time zone; null if neither. */
@@ -785,7 +791,7 @@ final class PhoneTools {
         if (!answer.startsWith("APPROVED")) return "Not shared. " + answer;
         if (svc.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED
                 && svc.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            Object r = PhoneToolActivity.run(svc, PhoneToolActivity.LOCATION_PERMISSION, null, 120);
+            Object r = PhoneToolActivity.run(svc, PhoneToolActivity.LOCATION_PERMISSION, 120);
             if (!Boolean.TRUE.equals(r)) return "The user didn't allow Buddy to use the location.";
         }
         LocationManager lm = (LocationManager) svc.getSystemService(Context.LOCATION_SERVICE);

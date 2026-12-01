@@ -111,15 +111,21 @@ public final class Updates extends BroadcastReceiver {
                     : "The downloaded file isn't a newer Buddy, so it wasn't opened.";
         }
         if (!c.getPackageManager().canRequestPackageInstalls()) {
-            Background.startOnUserScreen(c, new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+            BuddyRuntime.PhoneLaunch launch = openInstaller(c, new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return NEEDS_PERMISSION;
+            return launch == BuddyRuntime.PhoneLaunch.OPENED ? NEEDS_PERMISSION : launch.report("open the permission to install from Buddy");
         }
-        Background.startOnUserScreen(c, new Intent(Intent.ACTION_VIEW)
+        BuddyRuntime.PhoneLaunch launch = openInstaller(c, new Intent(Intent.ACTION_VIEW)
                 .setDataAndType(FilesProvider.apkUri(), "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION));
         cancel(c);
-        return OPENED;
+        return launch == BuddyRuntime.PhoneLaunch.OPENED ? OPENED : launch.report("open the installer and tap Update");
+    }
+
+    private static BuddyRuntime.PhoneLaunch openInstaller(Context context, Intent intent) {
+        if (context instanceof BuddyRuntime) return ((BuddyRuntime) context).openOnPhone(intent);
+        Background.startOnUserScreen(context, intent);
+        return BuddyRuntime.PhoneLaunch.OPENED;
     }
 
     // ------------------------------------------------------------ daily check

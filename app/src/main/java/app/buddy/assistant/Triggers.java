@@ -358,7 +358,7 @@ final class Triggers implements ChatHub.Listener {
         if (starting) return;
         long now = SystemClock.elapsedRealtime();
         if (queue.isEmpty() || !active.isEmpty()) return;
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null) { // its server is how the agent works the phone
             while (!queue.isEmpty()) log(queue.poll(), "error", app.getString(R.string.rules_log_no_service));
             return;
@@ -951,7 +951,7 @@ final class Triggers implements ChatHub.Listener {
      * A card waits for the user while the phone is locked or its screen is off. The bubble stays out of sight there
      * (approving needs the phone unlocked), so a notification says so and opens the chat, where the card is too.
      */
-    /** Sent by the notification's Approve and Deny (see approvalShown); BuddyService hears it. */
+    /** Sent by the notification's Approve and Deny (see approvalShown); BuddyRuntime hears it. */
     static final String ACTION_CARD = "app.buddy.assistant.CARD";
 
     /**
@@ -1141,7 +1141,7 @@ final class Triggers implements ChatHub.Listener {
     static boolean locked(Context c) {
         // the screen's own state, not PowerManager.isInteractive: that stays true while a background chat's display
         // (a power group of its own) is awake
-        return c.getSystemService(KeyguardManager.class).isKeyguardLocked() || !BuddyService.screenOn(c);
+        return c.getSystemService(KeyguardManager.class).isKeyguardLocked() || !BuddyRuntime.screenOn(c);
     }
 
     /** The agent and an approval countdown keep working with the screen off. */

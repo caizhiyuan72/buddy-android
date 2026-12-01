@@ -1933,7 +1933,7 @@
     <!-- %1$s = why: rules_log_no_service, rules_log_not_signed_in, or a technical error (often English). -->
     <string name="rules_log_error">Didn\'t run: %1$s</string>
     <!-- A reason after “Didn't run:”, so it starts lowercase. -->
-    <string name="rules_log_no_service">Buddy\'s accessibility service is off</string>
+    <string name="rules_log_no_service">Buddy’s chat service is unavailable</string>
     <!-- A reason after “Didn't run:”. %1$s = the agent, e.g. Claude Code. -->
     <string name="rules_log_not_signed_in">%1$s isn\'t signed in</string>
 
@@ -2124,7 +2124,7 @@
     <string name="check_helper">Buddy\'s helper</string>
     <string name="check_helper_bad">Linux has an older copy than this version of Buddy.</string>
     <string name="check_server">Phone tools server</string>
-    <string name="check_server_bad">Not answering on 127.0.0.1:%1$d. Turn Buddy off and on again in Accessibility settings.</string>
+    <string name="check_server_bad">Buddy’s chat service is not answering on 127.0.0.1:%1$d.</string>
     <string name="check_agent_version">Version %1$s</string>
     <string name="check_network">Internet</string>
     <string name="check_network_bad">Can\'t find %1$s. Check Wi-Fi or mobile data, or a VPN or private DNS that blocks it.</string>
@@ -2156,6 +2156,11 @@
     <string name="background_step1">1. Tap Set up. Buddy opens Developer options and finds Wireless debugging for you.</string>
     <string name="background_step2">2. It turns Wireless debugging on (Wi-Fi must be connected) and opens “Pair device with pairing code”.</string>
     <string name="background_step3">3. It reads the code, pairs, and brings you back here. If it stops somewhere, do that step yourself and Buddy carries on.</string>
+    <string name="background_manual_steps">Tap Set up. When Buddy is ready, open Developer options, turn on Wireless debugging and choose “Pair device with pairing code”. Keep the dialog open and enter the six-digit code in Buddy’s pairing notification.</string>
+    <string name="background_pairing_channel">Wireless debugging pairing</string>
+    <string name="background_pairing_input">Enter the six-digit code</string>
+    <string name="background_pairing_notification">Keep Android’s pairing dialog open while you enter its code here.</string>
+    <string name="background_manual_notifications">Allow Buddy’s pairing notifications to enter the code while Android’s pairing dialog stays open.</string>
     <!-- Button: starts the set-up. -->
     <string name="background_setup">Set up</string>
     <!-- Button while the set-up waits: opens Android's Developer options again. -->
@@ -2570,6 +2575,24 @@
     <string name="tools_chat_intro">Which tools this chat\'s agent gets. A switch here applies to this chat only; the rest follow Settings. A change applies from the next message.</string>
     <string name="tools_chat_own">this chat only</string>
     <string name="tools_chat_reset">Same as Settings</string>
+    <string name="tools_on_demand">Load tools on demand</string>
+    <string name="tools_on_demand_info">Agents discover and call enabled tools when needed. Applies from the next message.</string>
+    <string name="tools_presets">Tool presets</string>
+    <string name="tools_preset_programming">Minimal coding (no accessibility)</string>
+    <string name="tools_preset_basic">Basic assistant (no accessibility)</string>
+    <string name="tools_accessibility_needed">Needs accessibility</string>
+    <string name="tools_accessibility_optional">Optional for screen reading and control</string>
+    <string name="tools_accessibility_message">To use this feature, turn on Buddy in Android’s accessibility settings. Chats and basic tools work while it’s off.</string>
+    <string name="tools_accessibility_later">Later</string>
+    <string name="core_service_channel">Buddy assistant</string>
+    <string name="core_service_running">Available for chats and scheduled tasks</string>
+    <string name="core_message_channel">Assistant messages</string>
+    <string name="core_action_open">Tap to open what Buddy prepared</string>
+    <string name="onboarding_try_basic_prompt">What can you help me with?</string>
+    <string name="onboarding_try_basic_text">Send your first message to Buddy.</string>
+    <string name="tools_preset_phone">Phone control</string>
+    <string name="tools_preset_all">Enable all tools</string>
+    <string name="tools_group_switch">Toggle the whole group</string>
     <string name="setup_face_gif">A GIF or animated WebP moves on the bubble.</string>
     <string name="setup_face_anim">Animation</string>
     <string name="setup_face_anim_once">When unlocked</string>

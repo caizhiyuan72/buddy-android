@@ -912,8 +912,20 @@ final class Prefs {
         return sp(c).getBoolean("tool_on:" + tool, byDefault);
     }
 
-    static void setToolOn(Context c, String tool, boolean on) {
-        sp(c).edit().putBoolean("tool_on:" + tool, on).apply();
+    static void setTools(Context c, java.util.Map<String, Boolean> tools) {
+        SharedPreferences.Editor edit = sp(c).edit();
+        for (java.util.Map.Entry<String, Boolean> tool : tools.entrySet()) {
+            edit.putBoolean("tool_on:" + tool.getKey(), tool.getValue());
+        }
+        edit.apply();
+    }
+
+    static boolean toolsOnDemand(Context c) {
+        return sp(c).getBoolean("tools_on_demand", false);
+    }
+
+    static void setToolsOnDemand(Context c, boolean on) {
+        sp(c).edit().putBoolean("tools_on_demand", on).apply();
     }
 
     /** Terminal text size in sp (pinch to zoom). */

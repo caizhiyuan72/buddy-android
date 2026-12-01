@@ -49,7 +49,7 @@ final class DebugLock {
     private DebugLock() {
     }
 
-    static void start(BuddyService svc) {
+    static void start(BuddyRuntime svc) {
         if (started) return;
         started = true;
         main = new Handler(Looper.getMainLooper());
@@ -96,7 +96,7 @@ final class DebugLock {
     }
 
     /** After a moment: the phone switches it off and on itself around a Wi-Fi change. */
-    private static void later(BuddyService svc) {
+    private static void later(BuddyRuntime svc) {
         main.removeCallbacksAndMessages(null);
         main.postDelayed(() -> new Thread(() -> check(svc), "debug-lock").start(), SETTLE_MS);
     }
@@ -117,7 +117,7 @@ final class DebugLock {
         return false;
     }
 
-    private static synchronized void check(BuddyService svc) {
+    private static synchronized void check(BuddyRuntime svc) {
         if (on(svc)) {
             told = false;
             tried = false;
@@ -195,13 +195,13 @@ final class DebugLock {
     }
 
     /** The switch changed: act on it now (turned on by the user: one more try). */
-    static void changed(BuddyService svc) {
+    static void changed(BuddyRuntime svc) {
         tried = false;
         if (svc != null && main != null) later(svc);
     }
 
     /** The service ends: its watchers go with it, and the next one starts them again. */
-    static void stop(BuddyService svc) {
+    static void stop(BuddyRuntime svc) {
         if (!started) return;
         started = false;
         if (main != null) main.removeCallbacksAndMessages(null);

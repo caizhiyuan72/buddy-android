@@ -90,7 +90,7 @@ final class Tailnet {
      * the JSON `claude mcp add-json` takes; null when it isn't paired.
      */
     static String pair(Context c, String name, InetAddress from, InetAddress phone) throws InterruptedException {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null || !Prefs.tailnetTools(c) || from == null || !cgnat(from.getAddress())) return null;
         String n = name == null ? "" : name.replaceAll("[^A-Za-z0-9 ._-]", "").trim();
         if (n.length() > 40) n = n.substring(0, 40);

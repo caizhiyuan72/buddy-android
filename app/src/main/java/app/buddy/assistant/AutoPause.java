@@ -18,7 +18,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Pauses an agent that's operating the phone when the user takes the phone back (see BuddyService.autoPause): they
+ * Pauses an agent that's operating the phone when the user takes the phone back (see BuddyRuntime.autoPause): they
  * touch the screen, or a call rings or starts. Touches: a 1-pixel window nobody can see or touch hears about every
  * touch elsewhere, but not where it landed. Calls: the phone's audio mode and, with notification access, a call's
  * notification (only its category is looked at). Nothing is kept.
@@ -32,15 +32,17 @@ final class AutoPause {
     /** The call notifications showing right now (their keys), from NotificationWatcher. */
     private static final Set<String> calls = Collections.synchronizedSet(new HashSet<>());
 
-    private final BuddyService svc;
+    private final BuddyRuntime svc;
+    private final BuddyService accessibility;
     private View watcher;
     private boolean watching, inCall, pausedForCall;
     /** Until then (uptime ms) Buddy's own gesture may be touching the screen. */
     private volatile long ownUntil;
     private final Runnable poll = this::check;
 
-    AutoPause(BuddyService svc) {
+    AutoPause(BuddyRuntime svc, BuddyService accessibility) {
         this.svc = svc;
+        this.accessibility = accessibility;
     }
 
     /** An agent started operating the phone (main thread). */
@@ -58,7 +60,7 @@ final class AutoPause {
         watching = false;
         if (watcher != null) {
             try {
-                svc.getSystemService(WindowManager.class).removeView(watcher);
+                accessibility.getSystemService(WindowManager.class).removeView(watcher);
             } catch (Exception ignored) {
             }
             watcher = null;
@@ -91,7 +93,7 @@ final class AutoPause {
 
     private void addWatcher() {
         if (watcher != null) return;
-        View v = new View(svc);
+        View v = new View(accessibility);
         v.setOnTouchListener((view, e) -> {
             if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE) onOutside(e);
             return false;
@@ -103,7 +105,7 @@ final class AutoPause {
                 PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.TOP | Gravity.START;
         try {
-            svc.getSystemService(WindowManager.class).addView(v, p);
+            accessibility.getSystemService(WindowManager.class).addView(v, p);
             watcher = v;
         } catch (Exception ignored) { // no touch watching then; calls still pause
         }
@@ -129,8 +131,11 @@ final class AutoPause {
             return;
         }
         calls.add(s.getKey());
-        BuddyService svc = BuddyService.get();
-        if (svc != null) svc.runOnMain(() -> svc.autoPauser().check()); // at once: the call screen may cover the app
+        BuddyRuntime svc = BuddyRuntime.get();
+        if (svc != null) svc.runOnMain(() -> {
+            AutoPause current = svc.autoPauser();
+            if (current != null) current.check();
+        });
     }
 
     /** Notification access (re)connected: the call notifications showing now. */

@@ -143,7 +143,7 @@ final class Theme {
     static void changed(Context c) {
         applied = "";
         load(c);
-        BuddyService s = BuddyService.get();
+        BuddyRuntime s = BuddyRuntime.get();
         if (s != null) s.applyTheme();
     }
 

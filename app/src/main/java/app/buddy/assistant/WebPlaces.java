@@ -373,7 +373,7 @@ final class WebPlaces {
     static String runRoutine(Context c, JSONObject in) {
         String name = in.optString("name");
         if (Routines.find(c, name) == null) return "that routine isn’t there any more";
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null || svc.tools() == null) return "Buddy’s accessibility isn’t on on the phone";
         if (!Routines.RUNNING.compareAndSet(null, name)) return "“" + Routines.RUNNING.get() + "” is running: one routine at a time";
         Context app = c.getApplicationContext();
@@ -397,7 +397,7 @@ final class WebPlaces {
     static JSONObject screens(Context c) throws Exception {
         JSONObject out = WebDevices.onMain(() -> {
             JSONArray a = new JSONArray();
-            BuddyService svc = BuddyService.get();
+            BuddyRuntime svc = BuddyRuntime.get();
             for (Sessions.Session s : new ArrayList<>(ChatHub.get(c).sessions.all)) {
                 if (s.incognito || Background.displayOf(s.id) == Display.DEFAULT_DISPLAY) continue;
                 String pkg = svc == null ? null : Background.appOn(svc, s.id);
@@ -420,7 +420,7 @@ final class WebPlaces {
 
     /** Why a screen isn't shown now (a money app is in front of it), or null. */
     static String hiddenWhy(Context c, String which) {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null) return "Buddy’s accessibility isn’t on on the phone.";
         String pkg = "phone".equals(which) ? svc.foregroundPkg() : Background.appOn(svc, which);
         return pkg != null && Guard.moneyApp(c, pkg) ? "A money app is in front: that screen is only shown on the phone." : null;
@@ -437,7 +437,7 @@ final class WebPlaces {
      * waits and tries again on its own (Tools.screenshot).
      */
     static byte[] phone(int width) throws Exception {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null) return null;
         synchronized (shotLock) {
             long now = android.os.SystemClock.elapsedRealtime();

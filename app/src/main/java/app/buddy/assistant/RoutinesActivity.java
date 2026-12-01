@@ -224,7 +224,7 @@ public class RoutinesActivity extends Screen {
 
     /** Runs it now, off the main thread; the notification says how it went. */
     private void start(String name, JSONObject values) {
-        BuddyService svc = BuddyService.get();
+        BuddyRuntime svc = BuddyRuntime.get();
         if (svc == null || svc.tools() == null) {
             Toast.makeText(this, R.string.routines_need_access, Toast.LENGTH_LONG).show();
             return;
