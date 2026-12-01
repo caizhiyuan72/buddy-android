@@ -23,11 +23,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.buddy.assistant"
+        applicationId = (findProperty("buddyAppId") as String?) ?: "app.buddy.assistant"
         minSdk = 30
         targetSdk = 36
-        versionCode = appVersionCode
-        versionName = appVersionName
+        versionCode = (findProperty("buddyVersionCode") as String?)?.toInt() ?: appVersionCode
+        versionName = (findProperty("buddyVersionName") as String?) ?: appVersionName
     }
 
     // Release signing comes from environment variables (set as GitHub Actions secrets).
