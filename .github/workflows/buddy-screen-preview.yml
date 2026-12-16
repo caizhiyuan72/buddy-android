@@ -25,7 +25,7 @@ jobs:
       - name: Isolate preview local ports and launcher label
         run: |
           # Avoid competing for the main app's loopback ports (including the Linux helper).
-          git grep -IlZ -E '18765|18766' -- app/src linux | xargs -0 -r sed -i 's/18765/28765/g;s/18766/28766/g'
+          git grep -Ilz -E '18765|18766' -- app/src linux | xargs -0 -r sed -i 's/18765/28765/g;s/18766/28766/g'
           sed -i '/name="app_name"/s/>Buddy</>Buddy Screen</' app/src/main/res/values/strings.xml
           grep -q 'PORT = 28765' app/src/main/java/app/buddy/assistant/McpServer.java
           grep -q '28765' linux/buddy-run
