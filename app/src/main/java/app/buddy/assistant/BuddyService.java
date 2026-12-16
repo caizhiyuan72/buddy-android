@@ -9,6 +9,8 @@ import android.view.accessibility.AccessibilityEvent;
 public class BuddyService extends AccessibilityService {
     private static volatile BuddyService instance;
 
+    static BuddyService current() { return instance; }
+
     static boolean connected() {
         return instance != null;
     }

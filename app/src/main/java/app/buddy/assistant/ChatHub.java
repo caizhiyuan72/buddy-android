@@ -381,6 +381,20 @@ final class ChatHub {
         }
     }
 
+    String sendScreen(Sessions.Session ses, String request, boolean guide) {
+        if (ses.running || ses.background || ses.team != null || !ses.parent.isEmpty()
+                || sessions.find(ses.id) != ses || !BuddyService.connected()) return app.getString(R.string.screen_busy);
+        ScreenTurn turn = ScreenTurn.begin(ses.id, guide);
+        if (turn == null) return app.getString(R.string.screen_busy);
+        try {
+            Guard.forget(ses.id);
+            CoreService.ensure(app).allowControl();
+            return send(ses, request, null, turn.prompt(request), false);
+        } finally {
+            if (!ses.running) ScreenTurn.end(ses.id);
+        }
+    }
+
     /** Sends a message. Returns an error text, or null when sent. */
     String send(final Sessions.Session ses, String text) {
         return send(ses, text, null);
@@ -1282,6 +1296,7 @@ final class ChatHub {
      * for a session outside Buddy's chats and for a sub-agent, which only looks things up.
      */
     String approvalsFor(String chat) {
+        if (ScreenTurn.get(chat) != null) return "strict";
         Sessions.Session s = byId(chat);
         if (s != null && !s.parent.isEmpty()) { // a working member or sub-agent: its chat's "Always ask" holds for it too
             Sessions.Session p = s.works ? byId(s.parent) : null;
@@ -1351,6 +1366,8 @@ final class ChatHub {
     }
 
     void stop(Sessions.Session ses) {
+        ScreenTurn turn = ScreenTurn.get(ses.id);
+        if (turn != null) turn.cancel();
         ComposerMessage message = waitingMessages.get(ses);
         if (message != null) message.returned = true;
         if (ses.parent.isEmpty()) { // a stopped task's helpers stop with it, and its team's members
@@ -1721,7 +1738,7 @@ final class ChatHub {
      */
     /** The helper's mode for a chat's run: "1" with Linux tools, "0" without. */
     private static String devArg(Sessions.Session ses) {
-        return ses.dev ? "1" : "0";
+        return ses.dev && ScreenTurn.get(ses.id) == null ? "1" : "0";
     }
 
     private static String model(Sessions.Session ses) {
@@ -1900,6 +1917,7 @@ final class ChatHub {
      * long-task mode or a scheduled task's run (nobody may be watching) a notification says how it went.
      */
     private void runEnded(Sessions.Session ses) {
+        ScreenTurn.end(ses.id);
         Prefs.setBusy(app, ses.id, false);
         SpeechPause.runEnded();
         StepLog.runEnded(app, ses);

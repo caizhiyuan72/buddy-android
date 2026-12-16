@@ -1,0 +1,26 @@
+<resources>
+    <string name="screen_title">Screen assistant</string>
+    <string name="screen_short">Voice or text · guide or act</string>
+    <string name="screen_busy">Use an idle solo chat with background mode off.</string>
+    <string name="screen_drag">Drag controls</string>
+    <string name="screen_new">New request</string>
+    <string name="screen_ready">Screen assistant</string>
+    <string name="screen_waiting">Review request</string>
+    <string name="screen_starting">Switching apps</string>
+    <string name="screen_stop">Stop</string>
+    <string name="screen_exit">Exit</string>
+    <string name="screen_retry">Switch to the target app and tap + on the bar.</string>
+    <string name="screen_stopped">Stopped</string>
+    <string name="screen_tips">Open the target app first. Submitting returns to the previous app. Your model can see screen text and requested screenshots. Avoid sensitive screens. Review dictated text before submitting.</string>
+    <string name="screen_hint">Example: show where to enable dark mode</string>
+    <string name="screen_voice">Dictate</string>
+    <string name="screen_finish">Finish recording</string>
+    <string name="screen_shizuku">Try Shizuku for screenshots</string>
+    <string name="screen_grant">Check again after granting permission.</string>
+    <string name="screen_missing">Start Shizuku first. Accessibility capture is still available.</string>
+    <string name="screen_guide">Guide</string>
+    <string name="screen_act">Act</string>
+    <string name="screen_review">Finish recording and review the request.</string>
+    <string name="screen_access">Enable Buddy in Accessibility settings first.</string>
+    <string name="screen_fallback">Shizuku unavailable. Using accessibility capture.</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="screen_title">屏幕助手</string>
+    <string name="screen_short">语音或文字指令 · 屏幕指路与执行</string>
+    <string name="screen_busy">请使用空闲的单人聊天，关闭后台屏幕模式后再试</string>
+    <string name="screen_drag">拖动控制条</string>
+    <string name="screen_new">输入新指令</string>
+    <string name="screen_ready">屏幕助手</string>
+    <string name="screen_waiting">点此确认</string>
+    <string name="screen_starting">正在切换屏幕</string>
+    <string name="screen_stop">停止</string>
+    <string name="screen_exit">退出</string>
+    <string name="screen_retry">请先切到目标应用，再点控制条的 ＋</string>
+    <string name="screen_stopped">已中断</string>
+    <string name="screen_tips">先打开目标应用，再回到这里。提交后会切回上一应用。屏幕文字和必要的截图会交给当前模型，请避开敏感页面。语音先转文字，核对后再提交。</string>
+    <string name="screen_hint">例如，指出深色模式开关的位置</string>
+    <string name="screen_voice">语音输入</string>
+    <string name="screen_finish">结束录音</string>
+    <string name="screen_shizuku">尝试用 Shizuku 截图</string>
+    <string name="screen_grant">授权后请再次勾选</string>
+    <string name="screen_missing">请先启动 Shizuku。仍可用无障碍截图。</string>
+    <string name="screen_guide">指路</string>
+    <string name="screen_act">执行</string>
+    <string name="screen_review">请结束录音并核对指令</string>
+    <string name="screen_access">请先在系统无障碍设置中启用 Buddy 助手</string>
+    <string name="screen_fallback">Shizuku 截图不可用，已改用无障碍截图</string>
+</resources>

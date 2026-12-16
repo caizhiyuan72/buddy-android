@@ -70,6 +70,10 @@
         android:extractNativeLibs="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
+        <activity android:name=".ScreenCommand" android:exported="false"
+            android:excludeFromRecents="true" android:taskAffinity="${applicationId}.screen"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

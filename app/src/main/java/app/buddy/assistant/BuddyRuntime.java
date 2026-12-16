@@ -170,6 +170,7 @@ final class BuddyRuntime extends ContextWrapper implements McpServer.Handler {
 
     void detach(BuddyService service) {
         if (accessibility != service) return;
+        ScreenBar.close();
         accessibility = null;
         control.end();
         autoPause.stop();
@@ -221,6 +222,7 @@ final class BuddyRuntime extends ContextWrapper implements McpServer.Handler {
     private final BroadcastReceiver lockReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) ScreenBar.close();
             keepAwake.update(); // locked: the screen may sleep; unlocked: a long task keeps it on again
             if (bubble == null) return;
             if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) {
@@ -1045,6 +1047,7 @@ final class BuddyRuntime extends ContextWrapper implements McpServer.Handler {
         final boolean[] dimmed = {false};
         main.post(() -> {
             dimmed[0] = bubble.dimming();
+            ScreenBar.passThrough(on);
             bubble.setPassThrough(on);
             if (marks != null) marks.setPassThrough(on);
             done.countDown();

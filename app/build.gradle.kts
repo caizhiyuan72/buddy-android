@@ -76,3 +76,10 @@ android {
         buildConfig = false
     }
 }
+
+// The dependency-free on-device build and F-Droid keep the accessibility implementation.
+android.sourceSets.getByName("github").java.srcDir("src/shizuku/java")
+dependencies {
+    add("githubImplementation", "dev.rikka.shizuku:api:13.1.5")
+    add("githubImplementation", "dev.rikka.shizuku:provider:13.1.5")
+}

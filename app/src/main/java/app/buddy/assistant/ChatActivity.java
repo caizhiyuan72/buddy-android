@@ -1969,6 +1969,14 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         }
 
         LinearLayout control = optionsCard(c);
+        if (ses.parent.isEmpty()) {
+            control.addView(optionRow(R.drawable.ms_tune, R.string.screen_title,
+                    getString(R.string.screen_short), () -> {
+                        sheet[0].dismiss();
+                        ScreenCommand.open(this, ses.id);
+                    }), full());
+            control.addView(divider(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(this, 1)));
+        }
         LinearLayout background = optionRow(R.drawable.ms_layers, R.string.background_title, backgroundStatus(),
                 () -> { sheet[0].dismiss(); backgroundSheet(); });
         control.addView(background, full());

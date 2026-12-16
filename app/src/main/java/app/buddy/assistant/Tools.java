@@ -533,6 +533,9 @@ final class Tools {
             // Run the same entry point as a direct call, including limits, approvals, logs and user updates.
             return call(invocation.name, invocation.arguments);
         }
+        ScreenTurn turn = ScreenTurn.get(McpServer.CALLER_CHAT.get());
+        if (turn != null && !turn.allows(name)) return text(turn.stopped() ? "STOPPED by user."
+                : "Not available in this screen mode. Do not bypass this with another tool.");
         // a team call's step shows as it comes in, whatever becomes of the call (also one that is refused): each
         // call is then one arrival and one report by its agent, and the two are told apart (see ChatHub.ownStep)
         if ("team".equals(name) || "team_change".equals(name)) {
@@ -1699,6 +1702,8 @@ final class Tools {
 
     /** The user stopped this outside session while its call ran (the Sessions tab, the notification): STOPPED, else null. */
     private String stoppedNow() {
+        ScreenTurn turn = ScreenTurn.get(McpServer.CALLER_CHAT.get());
+        if (turn != null && turn.stopped()) return "STOPPED by user.";
         String k = screenKey();
         return Background.outside(k) ? Background.outsideStopped(k) : null;
     }
@@ -3387,11 +3392,20 @@ final class Tools {
 
     private JSONObject screenshotOnce() throws Exception {
         svc.setBubblePassThrough(true);
-        Thread.sleep(150);
         final CountDownLatch done = new CountDownLatch(1);
         final AtomicReference<Bitmap> shot = new AtomicReference<>();
         final AtomicReference<String> error = new AtomicReference<>();
         try {
+            ScreenTurn turn = ScreenTurn.get(McpServer.CALLER_CHAT.get());
+            Bitmap captured = ScreenCapture.frame(svc, turn);
+            if (captured != null) {
+                try {
+                    if (turn.stopped() || Triggers.locked(svc)) return text("Stopped before sharing screen.");
+                    return picture(captured);
+                } finally { captured.recycle(); }
+            }
+            Thread.sleep(150);
+            if (turn != null && (turn.stopped() || Triggers.locked(svc))) return text("Stopped before capture.");
             svc.takeScreenshot(Display.DEFAULT_DISPLAY, svc.getMainExecutor(), new AccessibilityService.TakeScreenshotCallback() {
                 @Override
                 public void onSuccess(AccessibilityService.ScreenshotResult r) {
@@ -3417,6 +3431,11 @@ final class Tools {
             svc.setBubblePassThrough(false);
         }
         Bitmap full = shot.get();
+        ScreenTurn currentTurn = ScreenTurn.get(McpServer.CALLER_CHAT.get());
+        if (currentTurn != null && (currentTurn.stopped() || Triggers.locked(svc))) {
+            if (full != null) full.recycle();
+            return text("Stopped before sharing screen.");
+        }
         if (full == null) throw new IllegalStateException(error.get() != null ? error.get() : "Screenshot timed out.");
         return picture(full);
     }
