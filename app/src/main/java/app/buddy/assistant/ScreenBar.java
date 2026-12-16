@@ -26,7 +26,7 @@ final class ScreenBar implements ChatHub.Listener {
     private final LinearLayout bar;
     private final TextView state, stop;
     private boolean pending, hidden, editing, waiting;
-    private int run = -1;
+    private int run = -1, ticket;
     private String result;
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
@@ -99,7 +99,7 @@ final class ScreenBar implements ChatHub.Listener {
 
     private void openChat() {
         service.startActivity(new Intent(service, ChatActivity.class).putExtra("id", session.id)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     private boolean ownsRun() {
@@ -116,7 +116,8 @@ final class ScreenBar implements ChatHub.Listener {
         else if (session.running) line = session.status.isEmpty() ? session.brainName() : session.status;
         else if (result != null) line = result;
         if (!line.contentEquals(state.getText())) state.setText(line);
-        stop.setText(pending || ownsRun() ? R.string.screen_stop : R.string.screen_exit);
+        String action = service.getString(pending || ownsRun() ? R.string.screen_stop : R.string.screen_exit);
+        if (!action.contentEquals(stop.getText())) stop.setText(action);
         bar.setVisibility(hidden || editing || Screen.anyOpen() ? View.INVISIBLE : View.VISIBLE);
     }
 
@@ -151,13 +152,14 @@ final class ScreenBar implements ChatHub.Listener {
     }
 
     private void queue(String input, boolean guide, boolean shizuku) {
+        final int expected = ++ticket;
         pending = true;
         result = null;
         if (shizuku) ScreenCapture.connect(service);
         else ScreenCapture.release();
         // Let the command window and keyboard leave before the first read. Never run on Buddy's own screen.
         main.postDelayed(() -> {
-            if (!pending || active != this) return;
+            if (!pending || active != this || ticket != expected) return;
             pending = false;
             if (Screen.anyOpen() || Triggers.locked(service) || session.running || BuddyService.current() != service) {
                 result = service.getString(R.string.screen_retry);
@@ -171,11 +173,12 @@ final class ScreenBar implements ChatHub.Listener {
     }
 
     private void cancel() {
+        ++ticket;
         pending = false;
         if (ownsRun()) hub.stop(session);
         result = service.getString(R.string.screen_stopped);
         BuddyRuntime runtime = BuddyRuntime.get();
-        if (runtime != null) runtime.clearMarks();
+        if (runtime != null && (ownsRun() || session.runId == run)) runtime.clearMarks();
         if (active == this) paint();
     }
 

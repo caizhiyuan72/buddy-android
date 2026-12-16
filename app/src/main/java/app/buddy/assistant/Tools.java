@@ -714,6 +714,8 @@ final class Tools {
             String held = svc.awaitResume(name);
             if (held != null) return text(held);
         }
+        stopped = stoppedNow();
+        if (stopped != null) return text(stopped);
         svc.onToolActivity(name, background());
         String step = activity(name, a);
         if (step != null) svc.showActivity(step, pictureKey());
@@ -3027,7 +3029,7 @@ final class Tools {
             final boolean[] ok = {false};
             GestureDescription g = new GestureDescription.Builder()
                     .addStroke(new GestureDescription.StrokeDescription(path, 0, durationMs)).build();
-            if (svc.paused()) return false; // the user took the phone since this call began
+            if (svc.paused() || stoppedNow() != null) return false; // user took control during this call
             pause.ownGesture(durationMs); // Buddy's own touch: not the user taking the phone
             boolean dispatched = svc.dispatchGesture(g, new AccessibilityService.GestureResultCallback() {
                 @Override
@@ -3391,12 +3393,12 @@ final class Tools {
     }
 
     private JSONObject screenshotOnce() throws Exception {
+        ScreenTurn turn = ScreenTurn.get(McpServer.CALLER_CHAT.get());
         svc.setBubblePassThrough(true);
         final CountDownLatch done = new CountDownLatch(1);
         final AtomicReference<Bitmap> shot = new AtomicReference<>();
         final AtomicReference<String> error = new AtomicReference<>();
         try {
-            ScreenTurn turn = ScreenTurn.get(McpServer.CALLER_CHAT.get());
             Bitmap captured = ScreenCapture.frame(svc, turn);
             if (captured != null) {
                 try {
@@ -3431,8 +3433,7 @@ final class Tools {
             svc.setBubblePassThrough(false);
         }
         Bitmap full = shot.get();
-        ScreenTurn currentTurn = ScreenTurn.get(McpServer.CALLER_CHAT.get());
-        if (currentTurn != null && (currentTurn.stopped() || Triggers.locked(svc))) {
+        if (turn != null && (turn.stopped() || Triggers.locked(svc))) {
             if (full != null) full.recycle();
             return text("Stopped before sharing screen.");
         }
