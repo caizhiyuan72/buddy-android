@@ -557,7 +557,7 @@ final class Guard {
      */
     static boolean allowable(android.content.Context c, String pkg) {
         return pkg != null && !NEVER_ALLOWED.matcher(pkg).find() && !moneyApp(c, pkg)
-                && !BuildInfo.class.getPackage().getName().equals(pkg);
+                && !buddyPackage(pkg, c == null ? null : c.getPackageName());
     }
 
     /**
@@ -648,8 +648,15 @@ final class Guard {
 
     /** Is this Buddy's own UI (its screens, the bubble, its approval card)? */
     static boolean isBuddy(AccessibilityNodeInfo n) {
-        return n != null && n.getPackageName() != null
-                && BuildInfo.class.getPackage().getName().contentEquals(n.getPackageName());
+        android.content.Context app = BuddyApp.context();
+        return n != null && buddyPackage(n.getPackageName(), app == null ? null : app.getPackageName());
+    }
+
+    // Preview builds have a separate application id. Protect both installations even when they coexist.
+    static boolean buddyPackage(CharSequence name, String installed) {
+        return name != null && (BuildInfo.class.getPackage().getName().contentEquals(name)
+                || "app.buddy.assistant.screen".contentEquals(name)
+                || (installed != null && installed.contentEquals(name)));
     }
 
     /**

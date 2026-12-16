@@ -7,6 +7,14 @@ import static org.junit.Assert.*;
 public class ScreenTurnTest {
     @After public void reset() { ScreenTurn.end("a"); ScreenTurn.end("b"); }
 
+    @Test public void protectInstalledAndOriginalApprovalScreens() {
+        assertTrue(Guard.buddyPackage("app.buddy.assistant.screen", "app.buddy.assistant"));
+        assertTrue(Guard.buddyPackage("app.buddy.assistant", "app.buddy.assistant.screen"));
+        assertTrue(Guard.buddyPackage("custom.buddy", "custom.buddy"));
+        assertFalse(Guard.buddyPackage("com.android.settings", "custom.buddy"));
+        assertFalse(Guard.buddyPackage(null, null));
+    }
+
     @Test public void guideCannotDrive() {
         ScreenTurn t = ScreenTurn.begin("a", true);
         for (String name : new String[]{"point_out", "read_screen", "screenshot", "wait_for"})
